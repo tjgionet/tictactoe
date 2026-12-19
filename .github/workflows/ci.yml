@@ -1,5 +1,7 @@
 # The product's checks. Owner-added: the factory's gate app has no workflows permission and never changes this file.
 # The gate merges a job's implementation only when every check on it has passed, one of them named "test" (this job).
+# Unit tests (tests/**/*.test.ts) and browser tests (tests/**/*.spec.ts, Playwright in headless Chromium, ADR-0024)
+# both run here. Screenshots and the Playwright report are uploaded on every run, pass or fail.
 name: CI
 
 on:
@@ -14,7 +16,7 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -22,4 +24,26 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.18"
-      - run: npm test
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Find the browser tests
+        id: browser
+        run: |
+          if [ -n "$(find tests -name '*.spec.ts' -print -quit)" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No browser tests yet."; fi
+      - name: Install Chromium for the browser tests
+        if: steps.browser.outputs.present == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        if: steps.browser.outputs.present == 'true'
+        run: npx playwright test
+      - name: Upload screenshots and the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-screenshots
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 30
