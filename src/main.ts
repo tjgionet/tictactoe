@@ -39,38 +39,77 @@ function checkWinner(b: string[]): string | null {
 }
 
 let gameOver = false;
+let boardDisabled = false;
 
-function handleCellClick(index: number) {
+function disableBoard(): void {
+  boardDisabled = true;
+  boardEl.setAttribute('data-disabled', 'true');
+  boardEl.style.pointerEvents = 'none';
+}
+
+function enableBoard(): void {
+  boardDisabled = false;
+  boardEl.removeAttribute('data-disabled');
+  boardEl.style.pointerEvents = '';
+}
+
+function handleCellClick(index: number): void {
   if (gameOver) return;
+  if (boardDisabled) return;
   if (board[index] !== '') return;
 
   // Player places X
   board[index] = 'X';
   updateCell(index);
 
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  // Check for win or draw after player move
+  if (checkWinner(board) !== null || board.every(c => c !== '')) {
     gameOver = true;
     return;
   }
 
-  // Bot places O
-  botMove();
+  // Disable board immediately after valid player move
+  disableBoard();
+
+  // Bot places O after a delay of 100-300 ms
+  const delay = 100 + Math.floor(Math.random() * 200);
+  setTimeout(() => {
+    botMove();
+  }, delay);
 }
 
-function botMove() {
+function botMove(): void {
+  // Sample empty cells at the moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-  if (empty.length === 0) return;
+
+  if (empty.length === 0) {
+    // No empty cells remain — re-enable board (game may already be over)
+    if (!gameOver) {
+      enableBoard();
+    }
+    return;
+  }
+
+  if (gameOver) {
+    return;
+  }
 
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
 
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  // Check for win or draw after bot move
+  if (checkWinner(board) !== null || board.every(c => c !== '')) {
     gameOver = true;
+    // Board stays disabled (game over)
+    return;
   }
+
+  // Re-enable board for next player move
+  enableBoard();
 }
 
-function updateCell(index: number) {
+function updateCell(index: number): void {
   const cell = cells[index];
   cell.setAttribute('data-mark', board[index]);
   cell.textContent = board[index];
