@@ -25,6 +25,7 @@ Requires: J-1. Anchors: `src/`, `index.html`.
 - Each cell's tap/click target is at least 80×80 px on a 375 px wide viewport
 - Empty cells are visually distinct from marked cells
 - The child's mark (X) and the bot's mark (O) are rendered in visually distinct styles so that an early reader can tell them apart at a glance
+- Each X and O symbol is rendered at a minimum of 40 px in height so that an early reader can recognise it at a glance without zooming
 
 ### J-3 Implement player move — child taps an empty cell to place their mark
 Requires: J-2. Anchors: `src/`.
@@ -39,9 +40,12 @@ Requires: J-3. Anchors: `src/`.
 
 - After every valid player move, if no win has been detected and at least one empty cell remains, the bot places its mark (O) in a randomly chosen empty cell
 - The bot never places its mark in an already-occupied cell
+- The board is explicitly disabled for player input immediately after a valid player move and remains disabled until the bot's mark has been placed and the subsequent win/draw check is complete
 - The bot's move is applied before the player can tap again
 - The bot does not place a mark when the game is already in a terminal state (win, loss, or draw)
+- The bot does not place a mark when no empty cells remain after the player's move, regardless of whether a formal draw has been announced yet
 - After the bot places its mark, a win/loss/draw check is performed before returning control to the player, so a bot-completing win is detected and announced immediately
+- The bot's move is applied within 500 ms of the player's valid tap so the response feels immediate to a young child
 
 ### J-5 Detect win, loss, and draw conditions and announce the result
 Requires: J-4. Anchors: `src/`.
@@ -51,6 +55,8 @@ Requires: J-4. Anchors: `src/`.
 - The bot winning displays a clear loss message
 - All nine cells filled with no winner displays a draw message
 - The announcement uses simple language appropriate for a 5-year-old
+- The result announcement is displayed in text at least 24 px in height and in a visually prominent area so that it is noticeable without an adult pointing it out
+- Each result state (win, loss, draw) is presented with a visually distinct treatment — such as differing colours or imagery — so that a pre-reader or early reader can distinguish outcomes without relying solely on reading the message text
 - The board becomes non-interactive immediately after a result is announced, so that subsequent taps on any cell have no effect
 
 ### J-6 Add single-tap new-game and rematch controls
@@ -60,3 +66,5 @@ Requires: J-5. Anchors: `src/`, `index.html`.
 - The new-game button is visible and tappable during an in-progress game so a child can abandon and restart with a single tap at any time
 - The same or equivalent button is prominently shown after a game ends so a rematch requires exactly one tap
 - The board and all state reset correctly when a new game is started
+- The new-game and rematch button's tap/click target is at least 80×80 px on a 375 px wide viewport so a young child with small hands can reliably tap it
+- When the new-game button is tapped while a bot move is pending or in flight, that pending bot move is cancelled and its result is never applied to the newly reset board
