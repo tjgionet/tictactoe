@@ -111,6 +111,9 @@ test.describe('J-3 Player move', () => {
     await cells.nth(0).tap();
     expect(await getMark(page, 0)).toBe('X');
 
+    // Let the bot's reply land first (J-4: 100–500 ms after the tap), so the snapshot includes it
+    await page.waitForFunction(() => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1, undefined, { timeout: 1000 });
+
     // Remember the whole board snapshot after first tap (including any bot move)
     const snapshot: string[] = [];
     for (let i = 0; i < 9; i++) snapshot.push(await getMark(page, i));
@@ -160,6 +163,8 @@ test.describe('J-3 Player move', () => {
         break;
       }
       rounds++;
+      // Let the bot reply before the next tap (J-4: within 500 ms; taps meanwhile are ignored)
+      await page.waitForTimeout(600);
 
       // Check if game is over: if tapping the next empty cell leaves it empty
       const nextEmpty = await firstEmpty(page);

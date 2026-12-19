@@ -341,8 +341,8 @@ test.describe('J-4 Bot move', () => {
     //   Math.random() = 5/8 → ~0.625 → idx = floor(0.625*8)=5 → cell[5]=6? Let's just push 5/8
     // X clicks 1 -> bot's empty = [2,3,4,5,7,8], Math.random() → idx=4 (cell 7)
     //   empty after X:0,1 O:6 = [2,3,4,5,7,8] length 6, want idx=4 → cell 7 → push 4/6
-    // X clicks 2 -> bot's empty = [3,4,5,8], Math.random() → idx=3 (cell 8)
-    //   empty after X:0,1,2 O:6,7 = [3,4,5,8] length 4, want idx=3 → cell 8 → push 3/4
+    // X clicks 3 -> bot's empty = [2,4,5,8], Math.random() → idx=3 (cell 8)
+    //   empty after X:0,1,3 O:6,7 = [2,4,5,8] length 4, want idx=3 → cell 8 → push 3/4
     // Bot places O at 8 → O wins (6,7,8 row)
 
     await page.evaluate(() => {
@@ -350,7 +350,7 @@ test.describe('J-4 Bot move', () => {
       (window as any).__randQueue.push(5/8);
       // Bot move 2: pick cell 7 from [2,3,4,5,7,8] → index 4 → 4/6 ≈ 0.666
       (window as any).__randQueue.push(4/6);
-      // Bot move 3: pick cell 8 from [3,4,5,8] → index 3 → 3/4 = 0.75
+      // Bot move 3: pick cell 8 from [2,4,5,8] → index 3 → 3/4 = 0.75
       (window as any).__randQueue.push(3/4);
     });
 
@@ -370,8 +370,9 @@ test.describe('J-4 Bot move', () => {
     );
     await page.screenshot({ path: 'tests/J-4/screenshots/13-after-move2.png' });
 
-    // X clicks cell 2 — bot should respond by placing O at cell 8, completing row 6-7-8 (O wins)
-    await cells(page).nth(2).click();
+    // X clicks cell 3 (not 2, which would win the top row for X first) — empty is then [2,4,5,8], and the bot's
+    // index 3 is cell 8, completing row 6-7-8 (O wins)
+    await cells(page).nth(3).click();
     await page.waitForFunction(
       () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 3,
       { timeout: 700 }
