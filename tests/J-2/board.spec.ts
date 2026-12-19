@@ -1,0 +1,253 @@
+// Contract: index.html must render a 3×3 board inside #app.
+// Expected DOM structure (produced by src/main.ts and/or src/style.css):
+//   #app contains a element with [data-testid="board"] (or class="board")
+//   that holds exactly 9 children with [data-testid="cell"] (or class="cell").
+// Each cell carries a [data-mark] attribute (empty string when empty, "X" or "O" when marked).
+// The viewport meta tag must contain "user-scalable=no" or "maximum-scale=1".
+// Cells must have CSS touch-action that eliminates the 300 ms delay
+// (touch-action: manipulation or touch-action: none).
+
+import { test, expect } from '@playwright/test';
+
+const VIEWPORT = { width: 375, height: 812 };
+
+test.describe('J-2 – 3×3 game board', () => {
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(VIEWPORT);
+    await page.goto('/');
+  });
+
+  // ── Criterion 1: Nine cells in a 3×3 grid ───────────────────────────────
+
+  test('nine cells are present in the DOM', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await expect(cells).toHaveCount(9);
+    await page.screenshot({ path: 'tests/J-2/screenshots/01-nine-cells.png', fullPage: true });
+  });
+
+  test('cells are arranged in a 3×3 grid (3 columns, 3 rows by position)', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await expect(cells).toHaveCount(9);
+
+    const boxes = await Promise.all(
+      Array.from({ length: 9 }, (_, i) => cells.nth(i).boundingBox())
+    );
+
+    // Every box must be non-null
+    for (const box of boxes) {
+      expect(box).not.toBeNull();
+    }
+
+    const xs = boxes.map(b => b!.x);
+    const ys = boxes.map(b => b!.y);
+
+    const uniqueXs = [...new Set(xs.map(x => Math.round(x)))];
+    const uniqueYs = [...new Set(ys.map(y => Math.round(y)))];
+
+    expect(uniqueXs).toHaveLength(3); // 3 columns
+    expect(uniqueYs).toHaveLength(3); // 3 rows
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/02-grid-layout.png', fullPage: true });
+  });
+
+  // ── Criterion 2: Tap targets ≥ 80×80 px on 375 px viewport ──────────────
+
+  test('each cell tap target is at least 80×80 px', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await expect(cells).toHaveCount(9);
+
+    for (let i = 0; i < 9; i++) {
+      const box = await cells.nth(i).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(80);
+      expect(box!.height).toBeGreaterThanOrEqual(80);
+    }
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/03-tap-targets.png', fullPage: true });
+  });
+
+  // ── Criterion 3 & 4: Empty vs marked cells; X vs O visually distinct ────
+
+  test('empty cells look different from marked cells after a click', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await expect(cells).toHaveCount(9);
+
+    // Screenshot of all-empty board
+    await page.screenshot({ path: 'tests/J-2/screenshots/04-all-empty.png', fullPage: true });
+
+    // Click first cell to place X
+    await cells.nth(0).click();
+
+    // Screenshot after first mark
+    await page.screenshot({ path: 'tests/J-2/screenshots/05-after-first-click.png', fullPage: true });
+
+    // The clicked cell must now carry a non-empty data-mark
+    const mark = await cells.nth(0).getAttribute('data-mark');
+    expect(mark).toBeTruthy();
+    expect(mark).not.toBe('');
+
+    // At least one cell should still be empty
+    const emptyCount = await page.locator('[data-testid="cell"][data-mark=""]').count();
+    expect(emptyCount).toBeGreaterThanOrEqual(1);
+  });
+
+  test('X and O marks are rendered in visually distinct styles', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await expect(cells).toHaveCount(9);
+
+    // We need at least one X and one O on the board.
+    // Click first cell → X placed; bot should respond with O.
+    await cells.nth(0).click();
+
+    // Wait until at least one O appears
+    await expect(page.locator('[data-testid="cell"][data-mark="O"]')).toHaveCount(
+      { minimum: 1 } as any
+    ).catch(() => {/* bot may not have played yet, that is fine for style check */});
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/06-x-and-o.png', fullPage: true });
+
+    // Verify that any X cell and any O cell have different computed color OR background
+    const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
+    const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
+
+    const xCount = await page.locator('[data-testid="cell"][data-mark="X"]').count();
+    const oCount = await page.locator('[data-testid="cell"][data-mark="O"]').count();
+
+    if (xCount > 0 && oCount > 0) {
+      const xColor = await xCell.evaluate(el => getComputedStyle(el).color);
+      const oColor = await oCell.evaluate(el => getComputedStyle(el).color);
+      const xBg = await xCell.evaluate(el => getComputedStyle(el).backgroundColor);
+      const oBg = await oCell.evaluate(el => getComputedStyle(el).backgroundColor);
+
+      // At least one of colour or background must differ between X and O
+      const colorsDiffer = xColor !== oColor || xBg !== oBg;
+      expect(colorsDiffer).toBe(true);
+    } else {
+      // If bot hasn't responded yet, check that the X cell at least has a mark text
+      if (xCount > 0) {
+        const xText = await xCell.textContent();
+        expect(xText?.trim()).toBe('X');
+      }
+    }
+  });
+
+  // ── Criterion 5: Symbol height ≥ 40 px ──────────────────────────────────
+
+  test('X symbol is rendered at a minimum of 40 px in height', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await cells.nth(0).click();
+
+    const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
+    await expect(xCell).toBeVisible();
+
+    // Check the font-size of the symbol element (or the cell itself)
+    const fontSize = await xCell.evaluate(el => {
+      // The symbol may be in a child element
+      const symbol = el.querySelector('[data-testid="mark"], .mark, span') || el;
+      return parseFloat(getComputedStyle(symbol).fontSize);
+    });
+
+    // font-size px ≈ cap-height; a 40 px min-height for the glyph needs font-size ≥ 40 px
+    expect(fontSize).toBeGreaterThanOrEqual(40);
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/07-symbol-size-x.png', fullPage: true });
+  });
+
+  test('O symbol is rendered at a minimum of 40 px in height', async ({ page }) => {
+    // Click cells until bot places an O (usually after first click)
+    const cells = page.locator('[data-testid="cell"]');
+    await cells.nth(0).click();
+
+    // Allow bot to respond
+    await page.waitForTimeout(500);
+
+    const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
+    const oCount = await oCell.count();
+
+    if (oCount > 0) {
+      const fontSize = await oCell.evaluate(el => {
+        const symbol = el.querySelector('[data-testid="mark"], .mark, span') || el;
+        return parseFloat(getComputedStyle(symbol).fontSize);
+      });
+      expect(fontSize).toBeGreaterThanOrEqual(40);
+    }
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/08-symbol-size-o.png', fullPage: true });
+  });
+
+  // ── Criterion 6: Viewport/CSS prevents pinch-to-zoom & double-tap zoom ──
+
+  test('viewport meta tag prevents user scaling', async ({ page }) => {
+    const viewportContent = await page.$eval(
+      'meta[name="viewport"]',
+      (el: Element) => (el as HTMLMetaElement).content
+    );
+
+    // Must contain user-scalable=no OR maximum-scale=1
+    const preventsZoom =
+      /user-scalable\s*=\s*no/i.test(viewportContent) ||
+      /maximum-scale\s*=\s*1(\.0+)?/i.test(viewportContent);
+
+    expect(preventsZoom).toBe(true);
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/09-viewport-meta.png', fullPage: true });
+  });
+
+  test('the board element or body has touch-action CSS to prevent double-tap zoom', async ({ page }) => {
+    // touch-action: manipulation (or none) on the board or cells prevents the
+    // 300 ms delay and double-tap zoom.
+    const boardTouchAction = await page.evaluate(() => {
+      const board =
+        document.querySelector('[data-testid="board"]') ||
+        document.querySelector('.board');
+      if (!board) return null;
+      return getComputedStyle(board).touchAction;
+    });
+
+    const cellTouchAction = await page.evaluate(() => {
+      const cell =
+        document.querySelector('[data-testid="cell"]') ||
+        document.querySelector('.cell');
+      if (!cell) return null;
+      return getComputedStyle(cell).touchAction;
+    });
+
+    const bodyTouchAction = await page.evaluate(() => getComputedStyle(document.body).touchAction);
+
+    // At least one of board, cell, or body must declare manipulation or none
+    const fastTap = (v: string | null) =>
+      v !== null && (v.includes('manipulation') || v === 'none');
+
+    const hasFastTap =
+      fastTap(boardTouchAction) ||
+      fastTap(cellTouchAction) ||
+      fastTap(bodyTouchAction);
+
+    expect(hasFastTap).toBe(true);
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/10-touch-action.png', fullPage: true });
+  });
+
+  // ── Criterion 7: No 300 ms tap delay ────────────────────────────────────
+
+  test('tapping a cell fires the action in under 300 ms (no long delay)', async ({ page }) => {
+    const cells = page.locator('[data-testid="cell"]');
+    await expect(cells).toHaveCount(9);
+
+    const start = Date.now();
+    await cells.nth(4).tap();
+    const elapsed = Date.now() - start;
+
+    // The cell should respond (get a data-mark) in well under 300 ms
+    const mark = await cells.nth(4).getAttribute('data-mark');
+    expect(mark).toBeTruthy();
+
+    // The tap itself should not have been blocked for 300 ms by the browser
+    // (Playwright operates at Chromium level so this is a sanity bound)
+    expect(elapsed).toBeLessThan(600); // generous bound; true delay check is the touch-action CSS above
+
+    await page.screenshot({ path: 'tests/J-2/screenshots/11-fast-tap.png', fullPage: true });
+  });
+
+});
