@@ -39,38 +39,90 @@ function checkWinner(b: string[]): string | null {
 }
 
 let gameOver = false;
+let boardDisabled = false;
 
-function handleCellClick(index: number) {
+function disableBoard(): void {
+  boardDisabled = true;
+  boardEl.setAttribute('data-disabled', 'true');
+  boardEl.style.pointerEvents = 'none';
+}
+
+function enableBoard(): void {
+  boardDisabled = false;
+  boardEl.removeAttribute('data-disabled');
+  boardEl.style.pointerEvents = '';
+}
+
+function handleCellClick(index: number): void {
   if (gameOver) return;
+  if (boardDisabled) return;
   if (board[index] !== '') return;
 
   // Player places X
   board[index] = 'X';
   updateCell(index);
 
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  // Check if player just won or filled board
+  if (checkWinner(board)) {
     gameOver = true;
+    boardEl.setAttribute('data-gameover', 'true');
+    disableBoard();
     return;
   }
 
-  // Bot places O
-  botMove();
+  if (board.every(c => c !== '')) {
+    gameOver = true;
+    boardEl.setAttribute('data-gameover', 'true');
+    disableBoard();
+    return;
+  }
+
+  // Disable board immediately while bot is thinking
+  disableBoard();
+
+  // Bot places O after a delay between 100ms and 500ms
+  const delay = 100 + Math.floor(Math.random() * 400);
+  setTimeout(() => {
+    botMove();
+  }, delay);
 }
 
-function botMove() {
+function botMove(): void {
+  // Sample empty cells at the moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-  if (empty.length === 0) return;
+
+  if (empty.length === 0 || gameOver) {
+    // No move possible — just re-enable if game isn't over
+    if (!gameOver) {
+      enableBoard();
+    }
+    return;
+  }
 
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
 
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  // Check if bot just won or board is full
+  if (checkWinner(board)) {
     gameOver = true;
+    boardEl.setAttribute('data-gameover', 'true');
+    disableBoard();
+    return;
   }
+
+  if (board.every(c => c !== '')) {
+    gameOver = true;
+    boardEl.setAttribute('data-gameover', 'true');
+    disableBoard();
+    return;
+  }
+
+  // Re-enable board for player
+  enableBoard();
 }
 
-function updateCell(index: number) {
+function updateCell(index: number): void {
   const cell = cells[index];
   cell.setAttribute('data-mark', board[index]);
   cell.textContent = board[index];
