@@ -1,1 +1,7 @@
 {"op":"edge","edge":{"src":"tests/J-1/scaffold.test.ts","dst":"J-1","kind":"proves"}}
+{"op":"edge","edge":{"src":"62ce2fdf-7e6b-4ded-b88c-3033a03ce30c","dst":"J-3","kind":"challenges"}}
+{"op":"edge","edge":{"src":"b98bf4aa-a603-4170-92ab-ec305fed6e47","dst":"J-4","kind":"challenges"}}
+{"op":"edge","edge":{"src":"56251f1d-e01f-48db-bfe0-e86986bde90f","dst":"J-4","kind":"challenges"}}
+{"op":"edge","edge":{"src":"5f05bbab-8430-464a-b145-eeaa6254e54c","dst":"J-5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"32610d4b-63ea-45f4-824a-9ac5ba5923c7","dst":"J-6","kind":"challenges"}}
+{"op":"edge","edge":{"src":"90090e81-2072-45d5-a546-27433e834e40","dst":"J-2","kind":"challenges"}}
