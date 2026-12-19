@@ -55,3 +55,4 @@
 {"op":"edge","edge":{"src":"8b7cfaf9-491d-4f8c-b8df-1a091300e99a","dst":"J-6","kind":"challenges"}}
 {"op":"edge","edge":{"src":"c3a2d1c8-3bf3-440f-9ca2-21e37916f10e","dst":"1c2a464b-85b4-4d2a-b034-7491f9e4a41e","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-2/board.spec.ts","dst":"J-2","kind":"proves"}}
+{"op":"edge","edge":{"src":"d54385a3-4670-4476-8c00-99e1807eab3f","dst":"03de1c86-dac4-442e-b079-11f8a11956ca","kind":"supersedes"}}
