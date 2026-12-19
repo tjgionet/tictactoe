@@ -48,7 +48,7 @@ Requires: J-3. Anchors: `src/`.
 - The bot does not place a mark when the game is already in a terminal state (win, loss, or draw)
 - The bot does not place a mark when no empty cells remain after the player's move, regardless of whether a formal draw has been announced yet
 - After the bot places its mark, a win/loss/draw check is performed before returning control to the player, so a bot-completing win is detected and announced immediately
-- The bot's move is applied within 500 ms of the player's valid tap so the response feels immediate to a young child
+- The bot's move is applied no sooner than 100 ms and no later than 500 ms after the player's valid tap, so the child can perceive their own mark appearing before the bot responds and the response still feels immediate
 - The bot's random selection is made by sampling only the set of cells that are confirmed empty at the exact moment the selection is executed, so that any state changes occurring between the player's tap and the bot's selection cannot cause the bot to target a cell that is no longer empty
 
 ### J-5 Detect win, loss, and draw conditions and announce the result
