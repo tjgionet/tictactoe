@@ -42,3 +42,14 @@
 {"op":"edge","edge":{"src":"7a90f92a-78db-4270-8bfa-2fb057a21638","dst":"J-6","kind":"challenges"}}
 {"op":"edge","edge":{"src":"aa283295-947f-4d1f-8d7c-ab8c16f94f85","dst":"J-1","kind":"challenges"}}
 {"op":"edge","edge":{"src":"048ffca4-a4f7-4054-97bd-2548c3fac9be","dst":"aa283295-947f-4d1f-8d7c-ab8c16f94f85","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"4474544c-a79e-4a51-bb13-fbef4f0294f0","dst":"6d3a7b8f-529f-4845-9dc4-6f793cc18c26","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"030f6d04-31db-4acc-b171-8c523e5d5ea4","dst":"295db39e-9f07-466b-84a3-632aef3d3ebc","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"9b6046ab-0ec4-41d6-a834-4b33082d7019","dst":"460bdbf8-f25d-40ff-8db4-8cab8f6decad","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"bd898025-a5b3-4f50-851d-3a99a4c8b68e","dst":"b8c2a952-c644-4caa-9abc-8834b9667ee6","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"8ffb5e51-1d74-4e86-b19a-837e847ca676","dst":"7a90f92a-78db-4270-8bfa-2fb057a21638","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"1c2a464b-85b4-4d2a-b034-7491f9e4a41e","dst":"J-2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"03de1c86-dac4-442e-b079-11f8a11956ca","dst":"J-3","kind":"challenges"}}
+{"op":"edge","edge":{"src":"a6588b97-4d0c-4e5e-9b3c-8e864b266e2e","dst":"J-4","kind":"challenges"}}
+{"op":"edge","edge":{"src":"4126ca21-e4cc-48f9-a367-712dfd71be1e","dst":"J-5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"4c637520-7cfe-40a0-95a0-b062e78a677c","dst":"J-5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"8b7cfaf9-491d-4f8c-b8df-1a091300e99a","dst":"J-6","kind":"challenges"}}
