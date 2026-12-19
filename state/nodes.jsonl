@@ -97,3 +97,5 @@
 {"op":"status","id":"0643e83d-500a-4341-bd87-2cdf9f1a1111","status":"superseded"}
 {"op":"node","node":{"id":"81c6a370-0c3a-411f-ad42-53bf437bcde9","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of e8d15c25-1486-4e02-900f-55b1de4538b0","payload":{"challengeId":"e8d15c25-1486-4e02-900f-55b1de4538b0","by":"tjgionet","reason":"Covered: the board is disabled from the child's tap until the bot's mark is placed and checked, which covers every tap in that window, rapid or not.","at":"2026-12-19T22:52:59.293Z"},"status":"open"}}
 {"op":"status","id":"e8d15c25-1486-4e02-900f-55b1de4538b0","status":"superseded"}
+{"op":"node","node":{"id":"1a4ff112-4703-4672-bef3-89594ba19129","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of ee1f1ab1-ce50-4a9a-8283-98317fa59982","payload":{"challengeId":"ee1f1ab1-ce50-4a9a-8283-98317fa59982","by":"tjgionet","reason":"Covered by J-2, proven: X and O marks are rendered in visually distinct styles.","at":"2026-12-19T22:53:49.106Z"},"status":"open"}}
+{"op":"status","id":"ee1f1ab1-ce50-4a9a-8283-98317fa59982","status":"superseded"}
