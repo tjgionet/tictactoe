@@ -39,38 +39,74 @@ function checkWinner(b: string[]): string | null {
 }
 
 let gameOver = false;
+let boardDisabled = false;
 
-function handleCellClick(index: number) {
+function disableBoard(): void {
+  boardDisabled = true;
+  boardEl.setAttribute('data-disabled', 'true');
+}
+
+function enableBoard(): void {
+  boardDisabled = false;
+  boardEl.removeAttribute('data-disabled');
+}
+
+function handleCellClick(index: number): void {
   if (gameOver) return;
+  if (boardDisabled) return;
   if (board[index] !== '') return;
 
   // Player places X
   board[index] = 'X';
   updateCell(index);
 
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  // Check if player won or board is full
+  if (checkWinner(board) !== null || board.every(c => c !== '')) {
     gameOver = true;
     return;
   }
 
-  // Bot places O
-  botMove();
+  // Disable board immediately after valid player move
+  disableBoard();
+
+  // Bot places O after a delay between 100ms and 500ms
+  const delay = 100 + Math.floor(Math.random() * 400);
+  setTimeout(() => {
+    botMove();
+  }, delay);
 }
 
-function botMove() {
+function botMove(): void {
+  // Sample empty cells at the exact moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-  if (empty.length === 0) return;
+
+  if (empty.length === 0) {
+    // No empty cells remain
+    enableBoard();
+    return;
+  }
+
+  if (gameOver) {
+    enableBoard();
+    return;
+  }
 
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
 
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  // Check win/draw after bot move
+  if (checkWinner(board) !== null || board.every(c => c !== '')) {
     gameOver = true;
+    // Board stays disabled (game over)
+    return;
   }
+
+  // Re-enable board for player
+  enableBoard();
 }
 
-function updateCell(index: number) {
+function updateCell(index: number): void {
   const cell = cells[index];
   cell.setAttribute('data-mark', board[index]);
   cell.textContent = board[index];
