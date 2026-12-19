@@ -25,6 +25,7 @@ Requires: J-1. Anchors: `src/`, `index.html`.
 - Each cell's tap/click target is at least 80×80 px on a 375 px wide viewport
 - Empty cells are visually distinct from marked cells
 - The child's mark (X) and the bot's mark (O) are rendered in visually distinct styles so that an early reader can tell them apart at a glance
+- Each rendered X and O symbol is at least 40 px in its smallest dimension on a 375 px wide viewport so that an early reader can recognise it at a glance
 
 ### J-3 Implement player move — child taps an empty cell to place their mark
 Requires: J-2. Anchors: `src/`.
@@ -42,6 +43,8 @@ Requires: J-3. Anchors: `src/`.
 - The bot's move is applied before the player can tap again
 - The bot does not place a mark when the game is already in a terminal state (win, loss, or draw)
 - After the bot places its mark, a win/loss/draw check is performed before returning control to the player, so a bot-completing win is detected and announced immediately
+- The bot's move appears within 500 ms of the player's tap completing, giving the appearance of an immediate response
+- If the player's move fills the last empty cell, the bot move is skipped entirely regardless of the order in which win and draw checks are resolved
 
 ### J-5 Detect win, loss, and draw conditions and announce the result
 Requires: J-4. Anchors: `src/`.
@@ -52,6 +55,7 @@ Requires: J-4. Anchors: `src/`.
 - All nine cells filled with no winner displays a draw message
 - The announcement uses simple language appropriate for a 5-year-old
 - The board becomes non-interactive immediately after a result is announced, so that subsequent taps on any cell have no effect
+- Each result state (win, loss, draw) is communicated with a visually distinct treatment — such as distinct colours, icons, or imagery — so that a pre-reader who cannot yet decode the text can still perceive that the outcome differs across the three states
 
 ### J-6 Add single-tap new-game and rematch controls
 Requires: J-5. Anchors: `src/`, `index.html`.
@@ -60,3 +64,5 @@ Requires: J-5. Anchors: `src/`, `index.html`.
 - The new-game button is visible and tappable during an in-progress game so a child can abandon and restart with a single tap at any time
 - The same or equivalent button is prominently shown after a game ends so a rematch requires exactly one tap
 - The board and all state reset correctly when a new game is started
+- The new-game and rematch button's tap/click target is at least 80×80 px on a 375 px wide viewport
+- If the new-game button is tapped while a bot move is pending, any in-flight bot move is cancelled before the reset is applied so that no stale bot mark can appear on the freshly reset board
