@@ -20,7 +20,8 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] } },
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // Touch is on at desktop size too: touch-screen laptops exist, and a test may tap at any size.
+    { name: "desktop", use: { ...devices["Desktop Chrome"], hasTouch: true } },
   ],
   webServer: {
     command: "npm start",
