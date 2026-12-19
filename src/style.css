@@ -5,6 +5,10 @@
   padding: 0;
 }
 
+html, body {
+  touch-action: manipulation;
+}
+
 body {
   font-family: sans-serif;
   display: flex;
@@ -12,8 +16,69 @@ body {
   align-items: center;
   min-height: 100vh;
   background-color: #f0f0f0;
+  touch-action: manipulation;
 }
 
 #app {
   text-align: center;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+  width: 318px;
+  height: 318px;
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 80px;
+  min-height: 80px;
+  background-color: #ffffff;
+  border: 3px solid #cccccc;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cell span {
+  font-size: 52px;
+  font-weight: bold;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Empty cell */
+.cell[data-mark=""] {
+  background-color: #ffffff;
+}
+
+/* X cell */
+.cell--x {
+  background-color: #e8f4fd;
+  border-color: #2196f3;
+}
+
+.cell--x span {
+  color: #1565c0;
+}
+
+/* O cell */
+.cell--o {
+  background-color: #fde8e8;
+  border-color: #f44336;
+}
+
+.cell--o span {
+  color: #b71c1c;
 }
