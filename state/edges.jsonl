@@ -67,3 +67,9 @@
 {"op":"edge","edge":{"src":"81c6a370-0c3a-411f-ad42-53bf437bcde9","dst":"e8d15c25-1486-4e02-900f-55b1de4538b0","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"1a4ff112-4703-4672-bef3-89594ba19129","dst":"ee1f1ab1-ce50-4a9a-8283-98317fa59982","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-4/bot-move.spec.ts","dst":"J-4","kind":"proves"}}
+{"op":"edge","edge":{"src":"6960f877-ac65-4caf-9ad5-9844b2c97621","dst":"4126ca21-e4cc-48f9-a367-712dfd71be1e","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"bb1286f0-6375-4abb-beaa-294c39874af0","dst":"4c637520-7cfe-40a0-95a0-b062e78a677c","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"f537e591-733f-4628-b290-855358942d5d","dst":"J-5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"d339e1c4-d294-4dd8-987b-e391df5a8b60","dst":"J-5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"9e149a2c-435f-4568-b569-8ed256b886bb","dst":"J-5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"7a481b0f-1984-4a05-bae1-f288e7374f3a","dst":"J-5","kind":"challenges"}}
