@@ -116,6 +116,33 @@ function createOSvgSmall(size: number = 36): SVGSVGElement {
   return svg;
 }
 
+// ── J-7: Game title heading ───────────────────────────────────────────────
+const gameTitleEl = document.createElement('h1');
+gameTitleEl.setAttribute('data-testid', 'game-title');
+gameTitleEl.className = 'game-title';
+gameTitleEl.textContent = 'Tic Tac Toe';
+app.appendChild(gameTitleEl);
+
+// ── J-7: Tap invitation ───────────────────────────────────────────────────
+const tapInvitationEl = document.createElement('div');
+tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
+tapInvitationEl.className = 'tap-invitation';
+tapInvitationEl.textContent = '👆 Tap a square to start!';
+app.appendChild(tapInvitationEl);
+
+// Track whether the first move has been made in the current game
+let firstMoveMade = false;
+
+function showInvitation() {
+  tapInvitationEl.style.display = '';
+  firstMoveMade = false;
+}
+
+function hideInvitation() {
+  tapInvitationEl.style.display = 'none';
+  firstMoveMade = true;
+}
+
 // Turn indicator
 const turnIndicatorEl = document.createElement('div');
 turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
@@ -212,6 +239,11 @@ function handleCellClick(index: number) {
   if (gameOver) return;
   if (boardDisabled) return;
   if (board[index] !== '') return;
+
+  // Hide invitation on first move
+  if (!firstMoveMade) {
+    hideInvitation();
+  }
 
   // Player places X
   board[index] = 'X';
@@ -345,6 +377,9 @@ function resetGame() {
   resultEl.setAttribute('data-result', '');
   resultEl.textContent = '';
   resultEl.className = 'result-announcement';
+
+  // Show invitation again for new game
+  showInvitation();
 
   updateTurnIndicator();
 }

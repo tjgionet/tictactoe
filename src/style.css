@@ -27,6 +27,33 @@ body {
   gap: 16px;
 }
 
+/* J-7: Game title */
+.game-title {
+  font-size: 36px;
+  font-weight: bold;
+  color: #222;
+  letter-spacing: 1px;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+/* J-7: Tap invitation */
+.tap-invitation {
+  font-size: 22px;
+  font-weight: bold;
+  color: #444;
+  background: #fff;
+  border: 3px dashed #888;
+  border-radius: 14px;
+  padding: 12px 24px;
+  text-align: center;
+  min-width: 240px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
