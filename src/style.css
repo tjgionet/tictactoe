@@ -21,6 +21,71 @@ body {
 
 #app {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-area {
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 312px;
+}
+
+.result-announcement {
+  display: none;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 12px 20px;
+  border-radius: 12px;
+  width: 100%;
+  min-height: 56px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.result-win {
+  background-color: #d4edda;
+  color: #155724;
+  border: 4px solid #28a745;
+  outline: 4px solid #155724;
+  box-shadow: 0 4px 16px rgba(40, 167, 69, 0.4);
+}
+
+.result-loss {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 4px solid #dc3545;
+  outline: 4px solid #721c24;
+  box-shadow: 0 4px 16px rgba(220, 53, 69, 0.4);
+}
+
+.result-draw {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 4px solid #ffc107;
+  outline: 4px solid #856404;
+  box-shadow: 0 4px 16px rgba(255, 193, 7, 0.4);
+}
+
+.new-game-btn {
+  font-size: 20px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 3px solid #333;
+  background-color: #4a90e2;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  touch-action: manipulation;
+}
+
+.new-game-btn:hover {
+  background-color: #357abd;
 }
 
 .board {
@@ -68,4 +133,23 @@ body {
 .cell[data-mark="O"] {
   color: #457b9d;
   background-color: #f0f8ff;
+}
+
+/* Winning cell highlight - non-colour distinction via border-width, outline, and box-shadow */
+.winning-cell {
+  border: 6px solid #f7b731;
+  outline: 4px solid #f39c12;
+  box-shadow: 0 0 16px 4px rgba(247, 183, 49, 0.9), inset 0 0 8px rgba(247, 183, 49, 0.4);
+  background-color: #fffacd;
+  transform: scale(1.05);
+  z-index: 1;
+  position: relative;
+}
+
+.winning-cell[data-mark="X"] {
+  color: #e63946;
+}
+
+.winning-cell[data-mark="O"] {
+  color: #457b9d;
 }
