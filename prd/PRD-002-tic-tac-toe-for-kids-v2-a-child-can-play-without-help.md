@@ -20,7 +20,8 @@ Requires: J-2. Anchors: `src/`, `index.html`.
 
 - Before the first move the game name is visible on screen
 - Before the first move a picture or illustrated phrase inviting the child to tap a square is visible
-- The invitation graphic is hidden or replaced once the first move is made and does not reappear during play or after a rematch starts
+- The invitation graphic is hidden or replaced once the first move is made and does not reappear during play
+- After play-again is tapped and before the first move of the new game, the invitation graphic is visible again
 
 ### J-8 Show whose turn it is with a picture icon before and during play
 Requires: J-3, J-4, J-7. Anchors: `src/`.
@@ -29,6 +30,7 @@ Requires: J-3, J-4, J-7. Anchors: `src/`.
 - After each move the turn indicator updates to show the current player's icon
 - The turn indicator is visible at all times during an active game
 - When the game ends (win, loss, or draw) the turn indicator is hidden or replaced so no 'your turn' icon remains on screen
+- The X icon and O icon used in the turn indicator differ in shape so that a user who cannot distinguish colours can tell them apart without colour cues
 
 ### J-9 Display player-identity panel showing child plays X and bot plays O before first move
 Requires: J-7. Anchors: `src/`, `index.html`.
@@ -37,6 +39,7 @@ Requires: J-7. Anchors: `src/`, `index.html`.
 - Before the first move the same panel shows the bot's mark (O) labelled with a recognisable picture
 - The panel uses no word a five-year-old cannot recognise, or pairs every such word with a picture
 - The identity panel is hidden or replaced once the first move is made and does not persist during play
+- After play-again is tapped and before the first move of the new game, the identity panel is visible again
 
 ### J-10 Style empty cells to look tappable and disable that style when the game ends
 Requires: J-2, J-5. Anchors: `src/`, `index.html`.
@@ -53,6 +56,7 @@ Requires: J-2. Anchors: `src/`, `index.html`.
 - Each mark has sufficient contrast ratio against its cell background to be seen at a glance
 - A user with red-green colour blindness can tell X from O without colour cues
 - Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely
+- X and O differ in shape wherever they appear outside the board, including inside the turn indicator and the identity panel, so colour is never the sole differentiator in those elements either
 
 ### J-12 Replace or picture-label all child-facing words a five-year-old may not know
 Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
@@ -69,3 +73,4 @@ Requires: J-6, J-12. Anchors: `src/`, `index.html`.
 - The result announcement is visible at the same time as the play-again button
 - One tap on the play-again button starts a new game, satisfying the original rematch requirement
 - The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture
+- On a viewport 375 px wide the play-again button is fully visible without scrolling and remains the most visually prominent control on screen
