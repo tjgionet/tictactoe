@@ -181,3 +181,5 @@
 {"op":"status","id":"b7764b55-3836-4688-a5b5-e8227ae2bdf3","status":"superseded"}
 {"op":"node","node":{"id":"9d0f4a02-71cf-4608-ac90-107f9b58bbff","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 8d7d90d9-c76b-4707-9da8-aafec29e3db1","payload":{"findingId":"8d7d90d9-c76b-4707-9da8-aafec29e3db1","by":"tjgionet","reason":"Owner triage 2026-12-20: minor; the v2 outcome's end-of-game clarity (board looks locked) covers how cells look when they cannot be tapped.","at":"2026-12-20T21:09:46.372Z"},"status":"open"}}
 {"op":"status","id":"8d7d90d9-c76b-4707-9da8-aafec29e3db1","status":"superseded"}
+{"op":"node","node":{"id":"bae3ab07-fdff-4915-866c-aa8dbb5b3126","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 8bc38695-0933-451c-a2da-3e5a94712ce5","payload":{"findingId":"8bc38695-0933-451c-a2da-3e5a94712ce5","by":"tjgionet","reason":"Owner triage 2026-12-20: framing is cosmetic; the v2 outcome's title and tap prompt give the page its context.","at":"2026-12-20T21:10:20.117Z"},"status":"open"}}
+{"op":"status","id":"8bc38695-0933-451c-a2da-3e5a94712ce5","status":"superseded"}
