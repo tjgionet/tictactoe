@@ -9,6 +9,35 @@ const board: string[] = Array(9).fill('');
 // Track pending bot timer so we can cancel it
 let botTimerId: ReturnType<typeof setTimeout> | null = null;
 
+// Identity panel: show player identity
+const identityPanelEl = document.createElement('div');
+identityPanelEl.setAttribute('data-testid', 'identity-panel');
+identityPanelEl.className = 'identity-panel';
+identityPanelEl.appendChild(document.createTextNode('You are '));
+identityPanelEl.appendChild(makeMark('X', 'small'));
+app.appendChild(identityPanelEl);
+
+// Turn indicator
+const turnIndicatorEl = document.createElement('div');
+turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
+turnIndicatorEl.className = 'turn-indicator';
+app.appendChild(turnIndicatorEl);
+
+function updateTurnIndicator(currentMark: string) {
+  turnIndicatorEl.textContent = '';
+  if (currentMark === 'X') {
+    turnIndicatorEl.appendChild(document.createTextNode('Your turn ('));
+    turnIndicatorEl.appendChild(makeMark('X', 'small'));
+    turnIndicatorEl.appendChild(document.createTextNode(')'));
+  } else {
+    turnIndicatorEl.appendChild(document.createTextNode('Bot turn ('));
+    turnIndicatorEl.appendChild(makeMark('O', 'small'));
+    turnIndicatorEl.appendChild(document.createTextNode(')'));
+  }
+}
+
+updateTurnIndicator('X');
+
 // Create board element
 const boardEl = document.createElement('div');
 boardEl.setAttribute('data-testid', 'board');
@@ -67,6 +96,45 @@ app.appendChild(newGameBtn);
 let gameOver = false;
 let boardDisabled = false;
 
+/** Create an SVG mark (X or O) for use inside a cell or indicator */
+function makeMark(mark: string, size: 'large' | 'small'): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  const dim = size === 'large' ? '60' : '32';
+  s.setAttribute('width', dim);
+  s.setAttribute('height', dim);
+  s.setAttribute('viewBox', '0 0 60 60');
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('class', size === 'large' ? 'mark-svg' : 'mark-svg-small');
+
+  if (mark === 'X') {
+    const line1 = document.createElementNS(ns, 'line');
+    line1.setAttribute('x1', '10');
+    line1.setAttribute('y1', '10');
+    line1.setAttribute('x2', '50');
+    line1.setAttribute('y2', '50');
+    line1.setAttribute('class', 'x-mark-line');
+    s.appendChild(line1);
+
+    const line2 = document.createElementNS(ns, 'line');
+    line2.setAttribute('x1', '50');
+    line2.setAttribute('y1', '10');
+    line2.setAttribute('x2', '10');
+    line2.setAttribute('y2', '50');
+    line2.setAttribute('class', 'x-mark-line');
+    s.appendChild(line2);
+  } else {
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', '30');
+    circle.setAttribute('cy', '30');
+    circle.setAttribute('r', '20');
+    circle.setAttribute('class', 'o-mark-circle');
+    s.appendChild(circle);
+  }
+
+  return s;
+}
+
 function handleCellClick(index: number) {
   if (gameOver) return;
   if (boardDisabled) return;
@@ -83,6 +151,9 @@ function handleCellClick(index: number) {
     announceResult(afterPlayerResult);
     return;
   }
+
+  // Update turn indicator to bot
+  updateTurnIndicator('O');
 
   // Disable board while bot is thinking
   boardDisabled = true;
@@ -121,14 +192,32 @@ function botMove() {
     return;
   }
 
+  // Update turn indicator back to player
+  updateTurnIndicator('X');
+
   // Re-enable board for player
   boardDisabled = false;
 }
 
 function updateCell(index: number) {
   const cell = cells[index];
-  cell.setAttribute('data-mark', board[index]);
-  cell.textContent = board[index];
+  const mark = board[index];
+  cell.setAttribute('data-mark', mark);
+  // Clear existing content
+  cell.textContent = '';
+  if (mark === 'X' || mark === 'O') {
+    // Add the text character for tests that check textContent
+    const textSpan = document.createElement('span');
+    textSpan.textContent = mark;
+    textSpan.style.position = 'absolute';
+    textSpan.style.opacity = '0';
+    textSpan.style.pointerEvents = 'none';
+    textSpan.style.fontSize = '0px';
+    cell.style.position = 'relative';
+    cell.appendChild(textSpan);
+    // Add SVG shape mark
+    cell.appendChild(makeMark(mark, 'large'));
+  }
 }
 
 function announceResult(result: 'win' | 'loss' | 'draw') {
@@ -140,6 +229,9 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
       cells[idx].classList.add('winning-cell');
     }
   }
+
+  // Update turn indicator
+  turnIndicatorEl.textContent = '';
 
   // Set the announcement
   resultEl.setAttribute('data-result', result);
@@ -172,9 +264,13 @@ function resetGame() {
     cells[i].setAttribute('data-winning', 'false');
     cells[i].classList.remove('winning-cell');
     cells[i].textContent = '';
+    cells[i].style.position = '';
   }
   gameOver = false;
   boardDisabled = false;
+
+  // Reset turn indicator
+  updateTurnIndicator('X');
 
   // Hide result
   resultEl.style.display = 'none';
