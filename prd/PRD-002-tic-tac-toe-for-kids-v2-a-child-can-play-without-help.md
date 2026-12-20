@@ -1,0 +1,65 @@
+# PRD-002: Tic Tac Toe for Kids, v2: a child can play without help
+
+Outcome: outcomes/tic-tac-toe-v2.md in tjgionet/minimum-viable-factory, approved by the owner.
+Personas: young children (around age 5) who cannot read yet, children who cannot tell red from blue
+
+## Done when
+- The screen shows the game's name and a picture or short phrase inviting the child to tap a square, before the first move
+- Before and during the game, the screen shows whose turn it is, with a picture and not only words
+- Before the first move, the screen shows that the child plays X and the bot plays O
+- Empty squares look like something to tap, for example raised or outlined, and stop looking tappable once the game is over
+- X and O differ in shape, and each has enough contrast against its square to be seen at a glance; colour is never the only difference
+- Every message and button a child needs uses words a five-year-old knows or has a picture beside it; "Bot" and "New Game" are replaced or pictured
+- After a game ends, the button to play again is the most prominent thing on the screen after the result
+- Everything version 1 does still works: a single tap starts a game, the child plays first, the bot answers at random, the result is announced, and a rematch takes one tap
+
+## Jobs
+
+### J-7 Add welcome header with game name and tap-to-start invitation graphic
+Requires: J-2. Anchors: `src/`, `index.html`.
+
+- Before the first move the game name is visible on screen
+- Before the first move a picture or illustrated phrase inviting the child to tap a square is visible
+- The header and invitation are hidden or replaced once the first move is made
+
+### J-8 Show whose turn it is with a picture icon before and during play
+Requires: J-3, J-4, J-7. Anchors: `src/`.
+
+- Before the first move the UI shows that X goes first with a picture icon, not only text
+- After each move the turn indicator updates to show the current player's icon
+- The turn indicator is visible at all times during an active game
+
+### J-9 Display player-identity panel showing child plays X and bot plays O before first move
+Requires: J-7. Anchors: `src/`, `index.html`.
+
+- Before the first move the screen shows a panel with the child's mark (X) labelled with a recognisable picture
+- Before the first move the same panel shows the bot's mark (O) labelled with a recognisable picture
+- The panel uses no word a five-year-old cannot recognise, or pairs every such word with a picture
+
+### J-10 Style empty cells to look tappable and disable that style when the game ends
+Requires: J-2, J-5. Anchors: `src/`, `index.html`.
+
+- Empty cells have a visible raised or outlined style that suggests they can be tapped
+- After the game ends (win, loss, or draw) all cells lose the tappable style
+- Already-filled cells do not show the tappable style during play
+
+### J-11 Make X and O distinguishable by shape and contrast independently of colour
+Requires: J-2. Anchors: `src/`, `index.html`.
+
+- X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature
+- Each mark has sufficient contrast ratio against its cell background to be seen at a glance
+- A user with red-green colour blindness can tell X from O without colour cues
+
+### J-12 Replace or picture-label all child-facing words a five-year-old may not know
+Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
+
+- The word 'Bot' does not appear alone; it is replaced with a child-friendly word or accompanied by a picture
+- The phrase 'New Game' is replaced with a simpler phrase or accompanied by a picture
+- Every other message or button a child must interact with uses only familiar words or has a picture beside it
+
+### J-13 Make the play-again button the most visually prominent element after the result is shown
+Requires: J-6, J-12. Anchors: `src/`, `index.html`.
+
+- After the game ends the play-again button is larger or more visually prominent than any other interactive element on screen
+- The result announcement is visible at the same time as the play-again button
+- One tap on the play-again button starts a new game, satisfying the original rematch requirement
