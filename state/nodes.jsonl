@@ -114,3 +114,5 @@
 {"op":"status","id":"f537e591-733f-4628-b290-855358942d5d","status":"superseded"}
 {"op":"node","node":{"id":"f0b98445-95ec-4cf4-8411-a0e52d6c436a","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of d339e1c4-d294-4dd8-987b-e391df5a8b60","payload":{"challengeId":"d339e1c4-d294-4dd8-987b-e391df5a8b60","by":"tjgionet","reason":"Belongs to J-6, which builds the rematch control and sets its size.","at":"2026-12-20T01:01:24.306Z"},"status":"open"}}
 {"op":"status","id":"d339e1c4-d294-4dd8-987b-e391df5a8b60","status":"superseded"}
+{"op":"node","node":{"id":"592f78ed-b2ab-406d-925c-d582edf31b2f","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 9e149a2c-435f-4568-b569-8ed256b886bb","payload":{"challengeId":"9e149a2c-435f-4568-b569-8ed256b886bb","by":"tjgionet","reason":"Covered: the criterion says when a win occurs the winning line is highlighted, whoever wins.","at":"2026-12-20T01:02:17.486Z"},"status":"open"}}
+{"op":"status","id":"9e149a2c-435f-4568-b569-8ed256b886bb","status":"superseded"}
