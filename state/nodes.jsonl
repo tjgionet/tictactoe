@@ -253,3 +253,5 @@
 {"op":"status","id":"524207b4-3bcc-4263-a988-f27c8ade1554","status":"superseded"}
 {"op":"node","node":{"id":"9e870f16-9c32-46d6-99c7-86c64968ca14","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of f341e735-fa2c-441e-8938-8f896cb7a35c","payload":{"challengeId":"f341e735-fa2c-441e-8938-8f896cb7a35c","by":"tjgionet","reason":"Owner 2026-12-20: J-12 replaces or pictures the word Bot everywhere a child sees it.","at":"2026-12-20T23:05:08.838Z"},"status":"open"}}
 {"op":"status","id":"f341e735-fa2c-441e-8938-8f896cb7a35c","status":"superseded"}
+{"op":"node","node":{"id":"f73b7604-4f7d-4464-a602-bb65d4d7daf6","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of b327d428-4469-4d56-921b-9c3ab3f9c389","payload":{"challengeId":"b327d428-4469-4d56-921b-9c3ab3f9c389","by":"tjgionet","reason":"Owner 2026-12-20: tappable squares are J-10's job, not J-11's.","at":"2026-12-20T23:06:15.087Z"},"status":"open"}}
+{"op":"status","id":"b327d428-4469-4d56-921b-9c3ab3f9c389","status":"superseded"}
