@@ -20,7 +20,7 @@ Requires: J-2. Anchors: `src/`, `index.html`.
 
 - Before the first move the game name is visible on screen
 - Before the first move a picture or illustrated phrase inviting the child to tap a square is visible
-- The header and invitation are hidden or replaced once the first move is made
+- The invitation graphic is hidden or replaced once the first move is made and does not reappear during play or after a rematch starts
 
 ### J-8 Show whose turn it is with a picture icon before and during play
 Requires: J-3, J-4, J-7. Anchors: `src/`.
@@ -28,6 +28,7 @@ Requires: J-3, J-4, J-7. Anchors: `src/`.
 - Before the first move the UI shows that X goes first with a picture icon, not only text
 - After each move the turn indicator updates to show the current player's icon
 - The turn indicator is visible at all times during an active game
+- When the game ends (win, loss, or draw) the turn indicator is hidden or replaced so no 'your turn' icon remains on screen
 
 ### J-9 Display player-identity panel showing child plays X and bot plays O before first move
 Requires: J-7. Anchors: `src/`, `index.html`.
@@ -35,6 +36,7 @@ Requires: J-7. Anchors: `src/`, `index.html`.
 - Before the first move the screen shows a panel with the child's mark (X) labelled with a recognisable picture
 - Before the first move the same panel shows the bot's mark (O) labelled with a recognisable picture
 - The panel uses no word a five-year-old cannot recognise, or pairs every such word with a picture
+- The identity panel is hidden or replaced once the first move is made and does not persist during play
 
 ### J-10 Style empty cells to look tappable and disable that style when the game ends
 Requires: J-2, J-5. Anchors: `src/`, `index.html`.
@@ -42,6 +44,7 @@ Requires: J-2, J-5. Anchors: `src/`, `index.html`.
 - Empty cells have a visible raised or outlined style that suggests they can be tapped
 - After the game ends (win, loss, or draw) all cells lose the tappable style
 - Already-filled cells do not show the tappable style during play
+- When a new game starts after a rematch all empty cells regain the tappable style
 
 ### J-11 Make X and O distinguishable by shape and contrast independently of colour
 Requires: J-2. Anchors: `src/`, `index.html`.
@@ -49,6 +52,7 @@ Requires: J-2. Anchors: `src/`, `index.html`.
 - X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature
 - Each mark has sufficient contrast ratio against its cell background to be seen at a glance
 - A user with red-green colour blindness can tell X from O without colour cues
+- Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely
 
 ### J-12 Replace or picture-label all child-facing words a five-year-old may not know
 Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
@@ -56,6 +60,7 @@ Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
 - The word 'Bot' does not appear alone; it is replaced with a child-friendly word or accompanied by a picture
 - The phrase 'New Game' is replaced with a simpler phrase or accompanied by a picture
 - Every other message or button a child must interact with uses only familiar words or has a picture beside it
+- The result announcement message (for example a win, loss, or draw outcome) uses only words a five-year-old is likely to know or is accompanied by a picture
 
 ### J-13 Make the play-again button the most visually prominent element after the result is shown
 Requires: J-6, J-12. Anchors: `src/`, `index.html`.
@@ -63,3 +68,4 @@ Requires: J-6, J-12. Anchors: `src/`, `index.html`.
 - After the game ends the play-again button is larger or more visually prominent than any other interactive element on screen
 - The result announcement is visible at the same time as the play-again button
 - One tap on the play-again button starts a new game, satisfying the original rematch requirement
+- The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture
