@@ -4,7 +4,10 @@ import { checkWinner, getResultType } from './gameLogic.ts';
 const app = document.getElementById('app')!;
 
 // Board state: '' | 'X' | 'O'
-const board: string[] = Array(9).fill('');
+let board: string[] = Array(9).fill('');
+
+// Track pending bot timer so we can cancel it
+let botTimer: ReturnType<typeof setTimeout> | null = null;
 
 // Create board element
 const boardEl = document.createElement('div');
@@ -34,12 +37,31 @@ resultEl.className = 'result-announcement';
 resultEl.style.display = 'none';
 app.appendChild(resultEl);
 
-// New game button
+// New game button — always visible
 const newGameBtn = document.createElement('button');
 newGameBtn.setAttribute('data-testid', 'new-game');
 newGameBtn.className = 'new-game-btn';
-newGameBtn.textContent = 'Play Again!';
-newGameBtn.style.display = 'none';
+
+// SVG refresh/replay icon
+const svgIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+svgIcon.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+svgIcon.setAttribute('viewBox', '0 0 24 24');
+svgIcon.setAttribute('width', '36');
+svgIcon.setAttribute('height', '36');
+svgIcon.setAttribute('fill', 'currentColor');
+svgIcon.setAttribute('aria-hidden', 'true');
+svgIcon.classList.add('new-game-icon');
+// Draw a simple replay arrow path
+const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+path.setAttribute('d', 'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z');
+svgIcon.appendChild(path);
+
+const btnLabel = document.createElement('span');
+btnLabel.textContent = 'New Game';
+
+newGameBtn.appendChild(svgIcon);
+newGameBtn.appendChild(btnLabel);
+
 newGameBtn.addEventListener('click', resetGame);
 app.appendChild(newGameBtn);
 
@@ -67,7 +89,8 @@ function handleCellClick(index: number) {
   boardDisabled = true;
 
   // Bot places O after a delay (200 ms, within the required 100-500 ms range)
-  setTimeout(() => {
+  botTimer = setTimeout(() => {
+    botTimer = null;
     botMove();
   }, 200);
 }
@@ -134,15 +157,20 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   }
 
   resultEl.style.display = 'block';
-  newGameBtn.style.display = 'block';
 }
 
 function resetGame() {
+  // Cancel any pending bot move
+  if (botTimer !== null) {
+    clearTimeout(botTimer);
+    botTimer = null;
+  }
+
   // Reset board state
+  board = Array(9).fill('');
   for (let i = 0; i < 9; i++) {
-    board[i] = '';
     cells[i].setAttribute('data-mark', '');
-    cells[i].setAttribute('data-winning', 'false');
+    cells[i].removeAttribute('data-winning');
     cells[i].classList.remove('winning-cell');
     cells[i].textContent = '';
   }
@@ -154,9 +182,6 @@ function resetGame() {
   resultEl.setAttribute('data-result', '');
   resultEl.textContent = '';
   resultEl.className = 'result-announcement';
-
-  // Hide new game button
-  newGameBtn.style.display = 'none';
 }
 
 // Expose for testing
