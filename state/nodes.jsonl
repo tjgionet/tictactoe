@@ -177,3 +177,5 @@
 {"op":"status","id":"fd6285a2-24c4-40d6-b36d-8e21e677e717","status":"superseded"}
 {"op":"node","node":{"id":"36c6e386-3d76-47cd-8689-174a40b47db0","graph":"exploration","kind":"design-finding-merge","title":"merge into 1a7fca1e-cffc-4549-8c15-fa8eb3aba2d1","payload":{"kept":"1a7fca1e-cffc-4549-8c15-fa8eb3aba2d1","merged":["22df908e-77d3-4bb3-8319-60369b8e3236"],"by":"reporter","at":"2026-12-20T20:45:50.964Z"},"status":"open"}}
 {"op":"status","id":"22df908e-77d3-4bb3-8319-60369b8e3236","status":"superseded"}
+{"op":"node","node":{"id":"156fa960-08a3-4531-8096-6231df310f96","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of b7764b55-3836-4688-a5b5-e8227ae2bdf3","payload":{"findingId":"b7764b55-3836-4688-a5b5-e8227ae2bdf3","by":"tjgionet","reason":"Owner triage 2026-12-20: the game is for phones and tablets; desktop board size is not a goal, and J-2's tap-target criterion passes.","at":"2026-12-20T21:09:08.159Z"},"status":"open"}}
+{"op":"status","id":"b7764b55-3836-4688-a5b5-e8227ae2bdf3","status":"superseded"}
