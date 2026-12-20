@@ -120,3 +120,4 @@
 {"op":"status","id":"7a481b0f-1984-4a05-bae1-f288e7374f3a","status":"superseded"}
 {"op":"node","node":{"id":"tests/J-5/gameLogic.test.ts","graph":"exploration","kind":"test","title":"tests/J-5/gameLogic.test.ts","payload":{"job":"J-5"},"status":"open"}}
 {"op":"node","node":{"id":"tests/J-5/result.spec.ts","graph":"exploration","kind":"test","title":"tests/J-5/result.spec.ts","payload":{"job":"J-5"},"status":"open"}}
+{"op":"node","node":{"id":"1d4f45a1-29db-41b7-acc3-c1b2b1078e78","graph":"exploration","kind":"send-back","title":"send-back of J-6","payload":{"jobId":"J-6","by":"tjgionet","reason":"The owner agrees: the new-game button carries a picture a pre-reader understands, such as a restart arrow, alongside any text.","at":"2026-12-20T03:29:16.273Z"},"status":"open"}}
