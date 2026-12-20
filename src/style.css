@@ -21,6 +21,10 @@ body {
 
 #app {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
 .board {
@@ -68,4 +72,80 @@ body {
 .cell[data-mark="O"] {
   color: #457b9d;
   background-color: #f0f8ff;
+}
+
+/* Winning cell highlight - non-colour distinction via border and box-shadow */
+.cell.winning-cell,
+.cell[data-winning="true"] {
+  border: 5px solid #ffd700;
+  outline: 3px solid #ff8c00;
+  outline-offset: 2px;
+  box-shadow: 0 0 12px 4px rgba(255, 215, 0, 0.8), inset 0 0 8px rgba(255, 215, 0, 0.4);
+  background-color: #fffde7;
+  transform: scale(1.05);
+  z-index: 1;
+  position: relative;
+}
+
+.cell[data-mark="X"].winning-cell,
+.cell[data-mark="X"][data-winning="true"] {
+  color: #e63946;
+  background-color: #fff3e0;
+}
+
+.cell[data-mark="O"].winning-cell,
+.cell[data-mark="O"][data-winning="true"] {
+  color: #457b9d;
+  background-color: #e3f2fd;
+}
+
+/* Result announcement */
+.result-announcement {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 16px 24px;
+  border-radius: 12px;
+  min-width: 300px;
+  min-height: 60px;
+  text-align: center;
+  border: 3px solid transparent;
+}
+
+.result-announcement[data-result="win"] {
+  background-color: #4caf50;
+  color: #ffffff;
+  border-color: #2e7d32;
+}
+
+.result-announcement[data-result="loss"] {
+  background-color: #f44336;
+  color: #ffffff;
+  border-color: #b71c1c;
+}
+
+.result-announcement[data-result="draw"] {
+  background-color: #ff9800;
+  color: #ffffff;
+  border-color: #e65100;
+}
+
+/* New game button */
+.new-game-btn {
+  display: none;
+  font-size: 20px;
+  font-weight: bold;
+  padding: 12px 28px;
+  background-color: #2196f3;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.new-game-btn:hover {
+  background-color: #1565c0;
 }
