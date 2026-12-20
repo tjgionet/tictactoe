@@ -2,6 +2,8 @@
 # The gate merges a job's implementation only when every check on it has passed, one of them named "test" (this job).
 # Unit tests (tests/**/*.test.ts) and browser tests (tests/**/*.spec.ts, Playwright in headless Chromium, ADR-0024)
 # both run here. Screenshots and the Playwright report are uploaded on every run, pass or fail.
+# The job named "typecheck" runs the TypeScript compiler with no output over src/ and tests/; the factory's gate records
+# it as type_check evidence beside "test" (factory ADR-0027).
 name: CI
 
 on:
@@ -47,3 +49,18 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 30
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.18"
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
