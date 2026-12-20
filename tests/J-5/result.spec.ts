@@ -1,0 +1,406 @@
+// Contract:
+// src/main.ts exports (or makes accessible via DOM) the game logic including:
+//   - A result announcement element with data-testid="result-announcement"
+//     that shows messages when the game ends.
+//   - Win message contains text like "You win" / "You won" (child-friendly)
+//   - Loss message contains text like "You lose" / "Bot wins" (child-friendly)
+//   - Draw message contains text like "Draw" / "Tie" (child-friendly)
+//   - Winning cells get data-winning="true" attribute
+//   - The result announcement element has a data-result attribute of "win", "loss", or "draw"
+//   - After game over, cells are non-interactive (clicks have no effect)
+//   - The result announcement stays visible until a rematch/new-game control is tapped
+//   - A rematch/new-game button with data-testid="new-game" or data-testid="rematch"
+
+import { test, expect } from '@playwright/test';
+
+const BOT_TIMEOUT = 2000;
+
+// Helper: fill specific cells to force a known board state
+// We control only X moves; O is random, so we need to manipulate the DOM/state
+// Instead we'll use page.evaluate to set up board state directly when possible,
+// or drive the game to known outcomes by intercepting bot randomness.
+
+// Helper to click cell by index (0-8)
+async function clickCell(page: any, index: number) {
+  const cells = page.locator('[data-testid="cell"]');
+  await cells.nth(index).click();
+}
+
+// Force a win for the player: place X in 0,1,2 (top row)
+// We need to prevent the bot from blocking. We override Math.random to control bot.
+async function forcePlayerWin(page: any) {
+  // Override Math.random so bot always picks the last empty cell (safe cells)
+  // Board: X at 0, then bot somewhere; X at 1, bot somewhere; X at 2 → win
+  // We'll override Math.random to always return 0 (bot picks first empty)
+  // Then: X=0, O picks first empty after 0 (which is 1) — that could block row!
+  // Instead, seed bot to pick cell 8 (bottom-right) always.
+  await page.evaluate(() => {
+    // Bot picks last empty cell always (index 8,7,6... going down)
+    (window as any).__savedRandom = Math.random;
+    Math.random = () => 0.9999;
+  });
+  // X: 0, bot: picks last empty (8)
+  await clickCell(page, 0);
+  await page.waitForTimeout(BOT_TIMEOUT);
+  // X: 1, bot: picks last empty (7)
+  await clickCell(page, 1);
+  await page.waitForTimeout(BOT_TIMEOUT);
+  // X: 2 → player wins row 0
+  await clickCell(page, 2);
+  await page.waitForTimeout(500);
+}
+
+// Force a draw: fill all cells such that no one wins
+// Use a known draw sequence. Control Math.random for bot.
+async function forceDraw(page: any) {
+  // A known draw sequence (X moves at indices, bot controlled):
+  // We'll use Math.random=0 (bot always picks first empty) and choose X moves accordingly.
+  // With bot picking first empty always:
+  // X=4(center), O=0, X=1, O=2, X=6, O=3, X=5, O=7, X=8 → check for draw
+  // Let's verify: board after all moves:
+  // X:4,1,6,5,8  O:0,2,3,7
+  // Rows: [O,X,O],[O,X,X],[X,X,X]? Row 2: idx6=X,7=O,8=X - not a win
+  // Wait row [6,7,8]: X,O,X - no win. Col [2,5,8]: O,X,X - no win.
+  // Col [0,3,6]: O,O,X - no. Diag [0,4,8]: O,X,X - no. Diag [2,4,6]: O,X,X - no.
+  // Row [3,4,5]: O,X,X - no. Row [0,1,2]: O,X,O - no. Row [6,7,8]: X,O,X - no.
+  // Cols: [0,3,6]:O,O,X no; [1,4,7]:X,X,O no; [2,5,8]:O,X,X no.
+  // Diags: [0,4,8]:O,X,X no; [2,4,6]:O,X,X no. → Draw!
+  await page.evaluate(() => {
+    (window as any).__savedRandom = Math.random;
+    Math.random = () => 0; // bot picks first empty
+  });
+  const xMoves = [4, 1, 6, 5, 8];
+  for (const move of xMoves) {
+    await clickCell(page, move);
+    await page.waitForTimeout(BOT_TIMEOUT);
+  }
+}
+
+// Force a bot win: let bot win column 0 (O at 0,3,6)
+// Control X to not block, bot picks first empty → O gets 0,3,6
+async function forceBotWin(page: any) {
+  // With bot always picking first empty:
+  // X=4, O=0; X=5, O=1 — wait O would take 1 not 3...
+  // Let's think: after X=4, empty=[0,1,2,3,5,6,7,8], bot picks 0.
+  // After X=2, empty=[1,3,5,6,7,8], bot picks 1.
+  // After X=8, empty=[3,5,6,7], bot picks 3.
+  // After X=7, empty=[5,6], bot picks 5. That gives O=0,1,3,5 not a win line.
+  // Try: bot picks last empty (Math.random=0.9999):
+  // X=0, O=8; X=1, O=7; X=3, O=6 → O has 8,7,6 = row [6,7,8]! Bot wins.
+  await page.evaluate(() => {
+    (window as any).__savedRandom = Math.random;
+    Math.random = () => 0.9999; // bot picks last empty
+  });
+  // X=0, O=8
+  await clickCell(page, 0);
+  await page.waitForTimeout(BOT_TIMEOUT);
+  // X=1, O=7
+  await clickCell(page, 1);
+  await page.waitForTimeout(BOT_TIMEOUT);
+  // X=3, O=6 → O wins row [6,7,8]
+  await clickCell(page, 3);
+  await page.waitForTimeout(BOT_TIMEOUT);
+}
+
+test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    // Wait for board to be ready
+    await page.waitForSelector('[data-testid="cell"]');
+  });
+
+  // ── Criterion: A win is detected for any row, column, or diagonal ──
+  // We test the row case explicitly; logic unit test covers all lines.
+
+  test('player win via top row shows win announcement', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    await expect(announcement).toBeVisible();
+    await page.screenshot({ path: 'tests/J-5/screenshots/player-win.png', fullPage: true });
+  });
+
+  // ── Criterion: The child winning displays a clear win message ──
+  test('win message is child-friendly for player win', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    const text = (await announcement.textContent()) ?? '';
+    // Should contain win-related word (case-insensitive)
+    expect(text.toLowerCase()).toMatch(/win|won|great|hooray|yay|awesome/);
+    await page.screenshot({ path: 'tests/J-5/screenshots/win-message-text.png', fullPage: true });
+  });
+
+  // ── Criterion: The bot winning displays a clear loss message ──
+  test('bot win shows loss message', async ({ page }) => {
+    await forceBotWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    await expect(announcement).toBeVisible();
+    const text = (await announcement.textContent()) ?? '';
+    expect(text.toLowerCase()).toMatch(/lose|lost|bot|try again|oh no/);
+    await page.screenshot({ path: 'tests/J-5/screenshots/bot-win-loss-message.png', fullPage: true });
+  });
+
+  // ── Criterion: All nine cells filled with no winner → draw message ──
+  test('draw shows draw message', async ({ page }) => {
+    await forceDraw(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    await expect(announcement).toBeVisible();
+    const text = (await announcement.textContent()) ?? '';
+    expect(text.toLowerCase()).toMatch(/draw|tie|tied/);
+    await page.screenshot({ path: 'tests/J-5/screenshots/draw-message.png', fullPage: true });
+  });
+
+  // ── Criterion: Simple language appropriate for a 5-year-old ──
+  test('win message does not contain long words (5-year-old language)', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    const text = (await announcement.textContent()) ?? '';
+    // No word longer than 10 characters (simple language heuristic)
+    const words = text.trim().split(/\s+/);
+    for (const word of words) {
+      const letters = word.replace(/[^a-zA-Z]/g, '');
+      expect(letters.length).toBeLessThanOrEqual(10);
+    }
+  });
+
+  // ── Criterion: Text at least 24 px in height in a visually prominent area ──
+  test('result announcement text is at least 24px tall', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    const box = await announcement.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+    // Also verify font-size via computed style
+    const fontSize = await announcement.evaluate((el) => {
+      return parseFloat(getComputedStyle(el).fontSize);
+    });
+    expect(fontSize).toBeGreaterThanOrEqual(24);
+    await page.screenshot({ path: 'tests/J-5/screenshots/announcement-size.png', fullPage: true });
+  });
+
+  // ── Criterion: Each result state has a visually distinct treatment ──
+  test('win, loss, and draw announcements have different data-result values', async ({ page }) => {
+    // Win state
+    await forcePlayerWin(page);
+    const winResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
+    expect(winResult).toBe('win');
+    await page.screenshot({ path: 'tests/J-5/screenshots/distinct-win.png', fullPage: true });
+
+    await page.reload();
+    await page.waitForSelector('[data-testid="cell"]');
+
+    // Loss state
+    await forceBotWin(page);
+    const lossResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
+    expect(lossResult).toBe('loss');
+    await page.screenshot({ path: 'tests/J-5/screenshots/distinct-loss.png', fullPage: true });
+
+    await page.reload();
+    await page.waitForSelector('[data-testid="cell"]');
+
+    // Draw state
+    await forceDraw(page);
+    const drawResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
+    expect(drawResult).toBe('draw');
+    await page.screenshot({ path: 'tests/J-5/screenshots/distinct-draw.png', fullPage: true });
+  });
+
+  test('win announcement has different background or color from loss announcement', async ({ page }) => {
+    await forcePlayerWin(page);
+    const winBg = await page.locator('[data-testid="result-announcement"]').evaluate(
+      (el) => getComputedStyle(el).backgroundColor
+    );
+    await page.screenshot({ path: 'tests/J-5/screenshots/win-color.png', fullPage: true });
+
+    await page.reload();
+    await page.waitForSelector('[data-testid="cell"]');
+    await forceBotWin(page);
+    const lossBg = await page.locator('[data-testid="result-announcement"]').evaluate(
+      (el) => getComputedStyle(el).backgroundColor
+    );
+    await page.screenshot({ path: 'tests/J-5/screenshots/loss-color.png', fullPage: true });
+
+    // The two states must look different (different bg color OR different text color)
+    // We just assert they differ in at least background color OR the data-result differs (already tested)
+    // The key assertion: they can't both be the same appearance
+    expect(winBg).not.toBe(lossBg);
+  });
+
+  // ── Criterion: Board becomes non-interactive after result ──
+  test('board cells are non-interactive after player win', async ({ page }) => {
+    await forcePlayerWin(page);
+    // Record board state
+    const cells = page.locator('[data-testid="cell"]');
+    const marksBefore: string[] = [];
+    for (let i = 0; i < 9; i++) {
+      marksBefore.push(await cells.nth(i).getAttribute('data-mark') ?? '');
+    }
+    // Try clicking empty cells — they should not change
+    for (let i = 0; i < 9; i++) {
+      if (marksBefore[i] === '') {
+        await cells.nth(i).click();
+        await page.waitForTimeout(300);
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const markAfter = await cells.nth(i).getAttribute('data-mark');
+      expect(markAfter).toBe(marksBefore[i]);
+    }
+    await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive.png', fullPage: true });
+  });
+
+  test('board cells are non-interactive after bot win', async ({ page }) => {
+    await forceBotWin(page);
+    const cells = page.locator('[data-testid="cell"]');
+    const marksBefore: string[] = [];
+    for (let i = 0; i < 9; i++) {
+      marksBefore.push(await cells.nth(i).getAttribute('data-mark') ?? '');
+    }
+    for (let i = 0; i < 9; i++) {
+      if (marksBefore[i] === '') {
+        await cells.nth(i).click();
+        await page.waitForTimeout(300);
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const markAfter = await cells.nth(i).getAttribute('data-mark');
+      expect(markAfter).toBe(marksBefore[i]);
+    }
+    await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-loss.png', fullPage: true });
+  });
+
+  test('board cells are non-interactive after draw', async ({ page }) => {
+    await forceDraw(page);
+    const cells = page.locator('[data-testid="cell"]');
+    // All cells should be filled in a draw; clicking any should not error or change state
+    for (let i = 0; i < 9; i++) {
+      await cells.nth(i).click();
+      await page.waitForTimeout(100);
+    }
+    // Result announcement should still be visible
+    await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible();
+    await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-draw.png', fullPage: true });
+  });
+
+  // ── Criterion: Winning cells are visually highlighted ──
+  test('winning cells have data-winning="true" attribute', async ({ page }) => {
+    await forcePlayerWin(page);
+    const cells = page.locator('[data-testid="cell"]');
+    // Top row (0,1,2) should be highlighted
+    expect(await cells.nth(0).getAttribute('data-winning')).toBe('true');
+    expect(await cells.nth(1).getAttribute('data-winning')).toBe('true');
+    expect(await cells.nth(2).getAttribute('data-winning')).toBe('true');
+    // Non-winning cells should NOT be highlighted
+    expect(await cells.nth(3).getAttribute('data-winning')).not.toBe('true');
+    await page.screenshot({ path: 'tests/J-5/screenshots/winning-cells-highlighted.png', fullPage: true });
+  });
+
+  test('exactly three cells are highlighted as winning', async ({ page }) => {
+    await forcePlayerWin(page);
+    const winningCells = page.locator('[data-testid="cell"][data-winning="true"]');
+    await expect(winningCells).toHaveCount(3);
+    await page.screenshot({ path: 'tests/J-5/screenshots/exactly-three-winning.png', fullPage: true });
+  });
+
+  test('winning cells look visually distinct from non-winning cells', async ({ page }) => {
+    await forcePlayerWin(page);
+    const cells = page.locator('[data-testid="cell"]');
+    // Winning cell (index 0) should have a different style than a non-winning non-empty cell
+    // We check border or outline or background
+    const winningStyle = await cells.nth(0).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { border: s.border, outline: s.outline, background: s.backgroundColor, boxShadow: s.boxShadow };
+    });
+    // Find a non-winning cell with a mark (should exist since bot played)
+    // Index 8 was used by bot (O) and is not a winning cell
+    const nonWinningStyle = await cells.nth(8).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { border: s.border, outline: s.outline, background: s.backgroundColor, boxShadow: s.boxShadow };
+    });
+    // At least one visual property must differ
+    const differs =
+      winningStyle.border !== nonWinningStyle.border ||
+      winningStyle.outline !== nonWinningStyle.outline ||
+      winningStyle.background !== nonWinningStyle.background ||
+      winningStyle.boxShadow !== nonWinningStyle.boxShadow;
+    expect(differs).toBe(true);
+    await page.screenshot({ path: 'tests/J-5/screenshots/winning-distinct-style.png', fullPage: true });
+  });
+
+  // ── Criterion: Non-colour visual property distinguishes winning cells ──
+  test('winning cells have a non-colour visual distinction (border/outline/shadow)', async ({ page }) => {
+    await forcePlayerWin(page);
+    const cells = page.locator('[data-testid="cell"]');
+    // Winning cell must have at least one of: distinct border-width, outline, box-shadow, transform
+    const winningProps = await cells.nth(0).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        borderWidth: s.borderWidth,
+        outline: s.outline,
+        outlineWidth: s.outlineWidth,
+        boxShadow: s.boxShadow,
+        transform: s.transform,
+      };
+    });
+    // Non-winning cell (empty, never played) at index 3 or 4 depending on game
+    // We use index 5 which is non-winning in our forcePlayerWin scenario
+    const normalProps = await cells.nth(5).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        borderWidth: s.borderWidth,
+        outline: s.outline,
+        outlineWidth: s.outlineWidth,
+        boxShadow: s.boxShadow,
+        transform: s.transform,
+      };
+    });
+    // At least one structural/spatial property differs
+    const hasNonColourDifference =
+      winningProps.borderWidth !== normalProps.borderWidth ||
+      winningProps.outlineWidth !== normalProps.outlineWidth ||
+      (winningProps.outline !== normalProps.outline && winningProps.outline !== 'none') ||
+      (winningProps.boxShadow !== normalProps.boxShadow && winningProps.boxShadow !== 'none') ||
+      winningProps.transform !== normalProps.transform;
+    expect(hasNonColourDifference).toBe(true);
+    await page.screenshot({ path: 'tests/J-5/screenshots/non-colour-distinction.png', fullPage: true });
+  });
+
+  // ── Criterion: Result announcement remains visible until rematch/new-game tapped ──
+  test('result announcement persists and does not auto-dismiss', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    await expect(announcement).toBeVisible();
+    // Wait 3 seconds and check it's still visible
+    await page.waitForTimeout(3000);
+    await expect(announcement).toBeVisible();
+    await page.screenshot({ path: 'tests/J-5/screenshots/announcement-persists.png', fullPage: true });
+  });
+
+  test('result announcement disappears after tapping rematch/new-game', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    await expect(announcement).toBeVisible();
+    // Find the new-game/rematch button
+    const newGameBtn = page.locator('[data-testid="new-game"],[data-testid="rematch"]').first();
+    await expect(newGameBtn).toBeVisible();
+    await page.screenshot({ path: 'tests/J-5/screenshots/before-rematch.png', fullPage: true });
+    await newGameBtn.click();
+    await page.waitForTimeout(300);
+    // After clicking new-game, announcement should not show (game reset)
+    await expect(announcement).not.toBeVisible();
+    await page.screenshot({ path: 'tests/J-5/screenshots/after-rematch.png', fullPage: true });
+  });
+
+  // ── Criterion: Announcement area is prominent ──
+  test('result announcement is in a prominent area (large bounding box)', async ({ page }) => {
+    await forcePlayerWin(page);
+    const announcement = page.locator('[data-testid="result-announcement"]');
+    const box = await announcement.boundingBox();
+    expect(box).not.toBeNull();
+    // Should be at least 200px wide and 40px tall to be considered prominent
+    expect(box!.width).toBeGreaterThanOrEqual(200);
+    expect(box!.height).toBeGreaterThanOrEqual(40);
+    await page.screenshot({ path: 'tests/J-5/screenshots/prominent-area.png', fullPage: true });
+  });
+
+});
