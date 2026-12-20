@@ -39,35 +39,61 @@ function checkWinner(b: string[]): string | null {
 }
 
 let gameOver = false;
+let boardDisabled = false;
 
 function handleCellClick(index: number) {
   if (gameOver) return;
+  if (boardDisabled) return;
   if (board[index] !== '') return;
 
   // Player places X
   board[index] = 'X';
   updateCell(index);
 
+  // Check if player just won or board is full
   if (checkWinner(board) || board.every(c => c !== '')) {
     gameOver = true;
     return;
   }
 
-  // Bot places O
-  botMove();
+  // Disable board while bot is thinking
+  boardDisabled = true;
+
+  // Bot places O after a delay (200 ms, within the required 100-500 ms range)
+  setTimeout(() => {
+    botMove();
+  }, 200);
 }
 
 function botMove() {
+  // Sample empty cells at the moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-  if (empty.length === 0) return;
+
+  if (empty.length === 0) {
+    // No empty cells remain — re-enable board (draw already or game over)
+    boardDisabled = false;
+    return;
+  }
+
+  // Don't place if game is already over
+  if (gameOver) {
+    boardDisabled = false;
+    return;
+  }
 
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
 
+  // Check win/draw after bot's move
   if (checkWinner(board) || board.every(c => c !== '')) {
     gameOver = true;
+    boardDisabled = false;
+    return;
   }
+
+  // Re-enable board for player
+  boardDisabled = false;
 }
 
 function updateCell(index: number) {
