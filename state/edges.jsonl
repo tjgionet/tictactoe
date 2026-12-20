@@ -138,3 +138,4 @@
 {"op":"edge","edge":{"src":"f73b7604-4f7d-4464-a602-bb65d4d7daf6","dst":"b327d428-4469-4d56-921b-9c3ab3f9c389","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"135a3f8a-a31f-4f99-a1c3-b6f39e31ef8f","dst":"859006b3-01db-42f1-97eb-bd9f6215e21d","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-11/distinguishability.spec.ts","dst":"J-11","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-7/welcome.spec.ts","dst":"J-7","kind":"proves"}}
