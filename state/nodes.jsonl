@@ -99,3 +99,4 @@
 {"op":"status","id":"e8d15c25-1486-4e02-900f-55b1de4538b0","status":"superseded"}
 {"op":"node","node":{"id":"1a4ff112-4703-4672-bef3-89594ba19129","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of ee1f1ab1-ce50-4a9a-8283-98317fa59982","payload":{"challengeId":"ee1f1ab1-ce50-4a9a-8283-98317fa59982","by":"tjgionet","reason":"Covered by J-2, proven: X and O marks are rendered in visually distinct styles.","at":"2026-12-19T22:53:49.106Z"},"status":"open"}}
 {"op":"status","id":"ee1f1ab1-ce50-4a9a-8283-98317fa59982","status":"superseded"}
+{"op":"node","node":{"id":"tests/J-4/bot-move.spec.ts","graph":"exploration","kind":"test","title":"tests/J-4/bot-move.spec.ts","payload":{"job":"J-4"},"status":"open"}}
