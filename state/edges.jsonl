@@ -79,3 +79,4 @@
 {"op":"edge","edge":{"src":"d23f63cc-e170-47f4-b6a9-24025439834c","dst":"7a481b0f-1984-4a05-bae1-f288e7374f3a","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-5/gameLogic.test.ts","dst":"J-5","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-5/result.spec.ts","dst":"J-5","kind":"proves"}}
+{"op":"edge","edge":{"src":"06a3e91a-3bc8-409d-9478-94be26627599","dst":"8b7cfaf9-491d-4f8c-b8df-1a091300e99a","kind":"supersedes"}}
