@@ -255,3 +255,5 @@
 {"op":"status","id":"f341e735-fa2c-441e-8938-8f896cb7a35c","status":"superseded"}
 {"op":"node","node":{"id":"f73b7604-4f7d-4464-a602-bb65d4d7daf6","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of b327d428-4469-4d56-921b-9c3ab3f9c389","payload":{"challengeId":"b327d428-4469-4d56-921b-9c3ab3f9c389","by":"tjgionet","reason":"Owner 2026-12-20: tappable squares are J-10's job, not J-11's.","at":"2026-12-20T23:06:15.087Z"},"status":"open"}}
 {"op":"status","id":"b327d428-4469-4d56-921b-9c3ab3f9c389","status":"superseded"}
+{"op":"node","node":{"id":"135a3f8a-a31f-4f99-a1c3-b6f39e31ef8f","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 859006b3-01db-42f1-97eb-bd9f6215e21d","payload":{"challengeId":"859006b3-01db-42f1-97eb-bd9f6215e21d","by":"tjgionet","reason":"Owner 2026-12-20: J-12 replaces or pictures New Game everywhere a child sees it.","at":"2026-12-20T23:07:22.106Z"},"status":"open"}}
+{"op":"status","id":"859006b3-01db-42f1-97eb-bd9f6215e21d","status":"superseded"}
