@@ -1,4 +1,5 @@
 // Tic Tac Toe entry point
+import { checkWinner, getResultType } from './gameLogic.ts';
 
 const app = document.getElementById('app')!;
 
@@ -26,17 +27,21 @@ for (let i = 0; i < 9; i++) {
 
 app.appendChild(boardEl);
 
-function checkWinner(b: string[]): string | null {
-  const lines = [
-    [0,1,2],[3,4,5],[6,7,8], // rows
-    [0,3,6],[1,4,7],[2,5,8], // cols
-    [0,4,8],[2,4,6]           // diagonals
-  ];
-  for (const [a, bI, c] of lines) {
-    if (b[a] && b[a] === b[bI] && b[a] === b[c]) return b[a];
-  }
-  return null;
-}
+// Result announcement element
+const resultEl = document.createElement('div');
+resultEl.setAttribute('data-testid', 'result-announcement');
+resultEl.className = 'result-announcement';
+resultEl.style.display = 'none';
+app.appendChild(resultEl);
+
+// New game button
+const newGameBtn = document.createElement('button');
+newGameBtn.setAttribute('data-testid', 'new-game');
+newGameBtn.className = 'new-game-btn';
+newGameBtn.textContent = 'Play Again!';
+newGameBtn.style.display = 'none';
+newGameBtn.addEventListener('click', resetGame);
+app.appendChild(newGameBtn);
 
 let gameOver = false;
 let boardDisabled = false;
@@ -51,8 +56,10 @@ function handleCellClick(index: number) {
   updateCell(index);
 
   // Check if player just won or board is full
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  const afterPlayerResult = getResultType(board);
+  if (afterPlayerResult !== null) {
     gameOver = true;
+    announceResult(afterPlayerResult);
     return;
   }
 
@@ -70,12 +77,10 @@ function botMove() {
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
 
   if (empty.length === 0) {
-    // No empty cells remain — re-enable board (draw already or game over)
     boardDisabled = false;
     return;
   }
 
-  // Don't place if game is already over
   if (gameOver) {
     boardDisabled = false;
     return;
@@ -86,9 +91,11 @@ function botMove() {
   updateCell(pick);
 
   // Check win/draw after bot's move
-  if (checkWinner(board) || board.every(c => c !== '')) {
+  const afterBotResult = getResultType(board);
+  if (afterBotResult !== null) {
     gameOver = true;
     boardDisabled = false;
+    announceResult(afterBotResult);
     return;
   }
 
@@ -101,3 +108,57 @@ function updateCell(index: number) {
   cell.setAttribute('data-mark', board[index]);
   cell.textContent = board[index];
 }
+
+function announceResult(result: 'win' | 'loss' | 'draw') {
+  // Highlight winning cells if applicable
+  const winResult = checkWinner(board);
+  if (winResult) {
+    for (const idx of winResult.line) {
+      cells[idx].setAttribute('data-winning', 'true');
+      cells[idx].classList.add('winning-cell');
+    }
+  }
+
+  // Set the announcement
+  resultEl.setAttribute('data-result', result);
+
+  if (result === 'win') {
+    resultEl.textContent = 'You Win! Great job!';
+    resultEl.className = 'result-announcement result-win';
+  } else if (result === 'loss') {
+    resultEl.textContent = 'Oh no! Bot wins! Try again!';
+    resultEl.className = 'result-announcement result-loss';
+  } else {
+    resultEl.textContent = 'It is a Draw! Tie game!';
+    resultEl.className = 'result-announcement result-draw';
+  }
+
+  resultEl.style.display = 'block';
+  newGameBtn.style.display = 'block';
+}
+
+function resetGame() {
+  // Reset board state
+  for (let i = 0; i < 9; i++) {
+    board[i] = '';
+    cells[i].setAttribute('data-mark', '');
+    cells[i].setAttribute('data-winning', 'false');
+    cells[i].classList.remove('winning-cell');
+    cells[i].textContent = '';
+  }
+  gameOver = false;
+  boardDisabled = false;
+
+  // Hide result
+  resultEl.style.display = 'none';
+  resultEl.setAttribute('data-result', '');
+  resultEl.textContent = '';
+  resultEl.className = 'result-announcement';
+
+  // Hide new game button
+  newGameBtn.style.display = 'none';
+}
+
+// Expose for testing
+(window as any).__checkWinner = checkWinner;
+(window as any).__getResultType = getResultType;
