@@ -21,6 +21,10 @@ body {
 
 #app {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
 .board {
@@ -68,4 +72,52 @@ body {
 .cell[data-mark="O"] {
   color: #457b9d;
   background-color: #f0f8ff;
+}
+
+/* Winning cell highlight: distinct border, box-shadow, and scale transform */
+.winning-cell {
+  border: 5px solid #ffd700;
+  border-radius: 12px;
+  box-shadow: 0 0 12px 4px rgba(255, 215, 0, 0.8);
+  transform: scale(1.08);
+  z-index: 1;
+}
+
+/* Result announcement */
+.result-announcement {
+  font-size: 32px;
+  font-weight: bold;
+  padding: 16px 24px;
+  border-radius: 12px;
+  min-width: 280px;
+  text-align: center;
+  color: #fff;
+}
+
+.result-win {
+  background-color: #2d9e2d;
+}
+
+.result-loss {
+  background-color: #cc3333;
+}
+
+.result-draw {
+  background-color: #e07800;
+}
+
+/* New game button */
+.new-game-btn {
+  font-size: 24px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 10px;
+  background-color: #333;
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.new-game-btn:hover {
+  background-color: #555;
 }
