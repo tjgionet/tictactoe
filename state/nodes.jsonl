@@ -116,3 +116,5 @@
 {"op":"status","id":"d339e1c4-d294-4dd8-987b-e391df5a8b60","status":"superseded"}
 {"op":"node","node":{"id":"592f78ed-b2ab-406d-925c-d582edf31b2f","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 9e149a2c-435f-4568-b569-8ed256b886bb","payload":{"challengeId":"9e149a2c-435f-4568-b569-8ed256b886bb","by":"tjgionet","reason":"Covered: the criterion says when a win occurs the winning line is highlighted, whoever wins.","at":"2026-12-20T01:02:17.486Z"},"status":"open"}}
 {"op":"status","id":"9e149a2c-435f-4568-b569-8ed256b886bb","status":"superseded"}
+{"op":"node","node":{"id":"d23f63cc-e170-47f4-b6a9-24025439834c","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 7a481b0f-1984-4a05-bae1-f288e7374f3a","payload":{"challengeId":"7a481b0f-1984-4a05-bae1-f288e7374f3a","by":"tjgionet","reason":"Belongs to J-6 (rematch); J-4, proven, locks the board while the bot moves.","at":"2026-12-20T01:02:52.385Z"},"status":"open"}}
+{"op":"status","id":"7a481b0f-1984-4a05-bae1-f288e7374f3a","status":"superseded"}
