@@ -106,18 +106,37 @@ body {
   background-color: #e07800;
 }
 
-/* New game button */
+/* New game button — always visible, large tap target */
 .new-game-btn {
-  font-size: 24px;
-  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 160px;
+  min-height: 80px;
+  padding: 12px 24px;
+  font-size: 22px;
+  font-weight: bold;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background-color: #333;
   color: #fff;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .new-game-btn:hover {
   background-color: #555;
+}
+
+.new-game-btn:active {
+  background-color: #111;
+}
+
+.new-game-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
 }
