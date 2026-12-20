@@ -76,3 +76,4 @@ Requires: J-5. Anchors: `src/`, `index.html`.
 - The new-game and rematch button's tap/click target is at least 80×80 px on a 375 px wide viewport so a young child with small hands can reliably tap it
 - When the new-game button is tapped while a bot move is pending or in flight, that pending bot move is cancelled and its result is never applied to the newly reset board
 - After a new game starts, the board waits for the child to tap first and no bot move is triggered until the child has placed the opening mark, confirming that turn state is correctly reinitialised to the child's turn on every new game
+- The new-game and rematch button includes a recognisable icon or image — such as a refresh or replay symbol — alongside any text label, so that a pre-reader or early reader can identify its purpose without adult help and without relying solely on reading the label text
