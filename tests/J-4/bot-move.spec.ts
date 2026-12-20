@@ -152,6 +152,9 @@ test.describe('J-4 Bot move', () => {
   });
 
   test('bot does not place mark when game is already won', async ({ page }) => {
+    // The bot always picks the lowest empty cell here (1, then 2), so it never takes 3 or 6 and X wins column 0-3-6.
+    // Left random, it took cell 3 about one run in three and the test timed out.
+    await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto('/');
 
     // Force a win scenario by directly manipulating board state via JS
