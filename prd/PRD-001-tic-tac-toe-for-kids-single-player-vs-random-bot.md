@@ -63,6 +63,8 @@ Requires: J-4. Anchors: `src/`.
 - Each result state (win, loss, draw) is presented with a visually distinct treatment — such as differing colours or imagery — so that a pre-reader or early reader can distinguish outcomes without relying solely on reading the message text
 - The board becomes non-interactive immediately after a result is announced, so that subsequent taps on any cell have no effect
 - When a win occurs, the three cells forming the winning line are visually highlighted in a way that is distinct from non-winning cells, so that a young child can see at a glance which marks caused the game to end
+- The result announcement remains continuously visible from the moment it is first displayed until the child taps the rematch or new-game control, so that it cannot disappear, auto-dismiss, or be obscured before the child initiates the next game
+- The winning-line highlight distinguishes the winning cells from non-winning cells through at least one non-colour visual property — such as a distinct border, outline, pattern, or shape change — so that a child with colour-vision deficiency can identify the winning line without relying on colour alone
 
 ### J-6 Add single-tap new-game and rematch controls
 Requires: J-5. Anchors: `src/`, `index.html`.
