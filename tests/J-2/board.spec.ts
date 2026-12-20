@@ -9,6 +9,32 @@
 
 import { test, expect } from '@playwright/test';
 
+/**
+ * The height of a cell's mark as drawn (changed with the owner's approval, factory ADR-0028, 2026-12-20): the tallest
+ * drawn shape in the cell (svg, img or canvas, by its rendered height), or the font size of its visible text, whichever
+ * is larger. The first version read only the font size of the cell's first span, which a mark drawn as a shape, with
+ * its letter kept but hidden for tests and screen readers, reports as 0.
+ */
+function markHeight(el: Element): number {
+  let h = 0;
+  for (const g of Array.from(el.querySelectorAll('svg, img, canvas'))) {
+    const r = g.getBoundingClientRect();
+    const st = getComputedStyle(g);
+    if (r.width > 0 && st.visibility !== 'hidden' && st.display !== 'none') h = Math.max(h, r.height);
+  }
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const parent = n.parentElement;
+    if (!parent || !(n.textContent ?? '').trim()) continue;
+    const st = getComputedStyle(parent);
+    const r = parent.getBoundingClientRect();
+    if (st.visibility === 'hidden' || st.display === 'none' || r.width <= 1 || r.height <= 1) continue;
+    h = Math.max(h, parseFloat(st.fontSize));
+  }
+  return h;
+}
+
+
 const VIEWPORT = { width: 375, height: 812 };
 
 test.describe('J-2 – 3×3 game board', () => {
@@ -141,15 +167,9 @@ test.describe('J-2 – 3×3 game board', () => {
     const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
     await expect(xCell).toBeVisible();
 
-    // Check the font-size of the symbol element (or the cell itself)
-    const fontSize = await xCell.evaluate(el => {
-      // The symbol may be in a child element
-      const symbol = el.querySelector('[data-testid="mark"], .mark, span') || el;
-      return parseFloat(getComputedStyle(symbol).fontSize);
-    });
-
-    // font-size px ≈ cap-height; a 40 px min-height for the glyph needs font-size ≥ 40 px
-    expect(fontSize).toBeGreaterThanOrEqual(40);
+    // The mark as the child sees it: a drawn shape's rendered height, or a visible letter's font size.
+    const height = await xCell.evaluate(markHeight);
+    expect(height).toBeGreaterThanOrEqual(40);
 
     await page.screenshot({ path: 'tests/J-2/screenshots/07-symbol-size-x.png', fullPage: true });
   });
@@ -166,11 +186,8 @@ test.describe('J-2 – 3×3 game board', () => {
     const oCount = await oCell.count();
 
     if (oCount > 0) {
-      const fontSize = await oCell.evaluate(el => {
-        const symbol = el.querySelector('[data-testid="mark"], .mark, span') || el;
-        return parseFloat(getComputedStyle(symbol).fontSize);
-      });
-      expect(fontSize).toBeGreaterThanOrEqual(40);
+      const height = await oCell.evaluate(markHeight);
+      expect(height).toBeGreaterThanOrEqual(40);
     }
 
     await page.screenshot({ path: 'tests/J-2/screenshots/08-symbol-size-o.png', fullPage: true });
