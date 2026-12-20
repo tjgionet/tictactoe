@@ -27,6 +27,31 @@ body {
   gap: 16px;
 }
 
+/* Turn indicator */
+.turn-indicator {
+  font-size: 22px;
+  font-weight: bold;
+  color: #333;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Identity panel */
+.identity-panel {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #e0e0e0;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -65,12 +90,12 @@ body {
 }
 
 .cell[data-mark="X"] {
-  color: #e63946;
+  color: #111111;
   background-color: #fff0f0;
 }
 
 .cell[data-mark="O"] {
-  color: #457b9d;
+  color: #111111;
   background-color: #f0f8ff;
 }
 
@@ -139,4 +164,19 @@ body {
   flex-shrink: 0;
   width: 32px;
   height: 32px;
+}
+
+/* Mark SVG inside cells */
+.mark-svg {
+  width: 60px;
+  height: 60px;
+  display: block;
+}
+
+/* Mark SVG inside turn indicator / identity panel */
+.mark-svg-small {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  vertical-align: middle;
 }
