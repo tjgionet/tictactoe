@@ -18,12 +18,17 @@ const MIME: Record<string, string> = {
 };
 
 // Minimal TypeScript → JavaScript transformer for browser delivery
-// Strips type annotations so the browser can run the code.
 function stripTypes(ts: string): string {
   // Remove import type statements
   ts = ts.replace(/^import\s+type\s+[^;]+;?$/gm, '');
-  // Remove type/interface declarations
-  ts = ts.replace(/^(export\s+)?(type|interface)\s+[\s\S]*?^}/gm, '');
+  // Remove export interface/type blocks
+  ts = ts.replace(/^export\s+(interface|type)\s+\w[\s\S]*?^}/gm, '');
+  // Remove interface/type declarations
+  ts = ts.replace(/^(interface|type)\s+\w[^=\n]*[\s\S]*?^}/gm, '');
+  // Remove inline type imports: import { type Foo, Bar } -> import { Bar }
+  ts = ts.replace(/,?\s*type\s+[A-Za-z_][A-Za-z0-9_]*\s*,?/g, '');
+  // Convert .ts imports to .js (for browser)
+  ts = ts.replace(/from\s+['"](.+)\.ts['"]\s*;?/g, "from '$1.js';");
   // Remove type parameters from functions/classes: <T>, <T extends ...>
   ts = ts.replace(/<[A-Za-z][A-Za-z0-9,\s_|&.?\[\]]*>/g, '');
   // Remove parameter type annotations: (x: Type, y: Type)
