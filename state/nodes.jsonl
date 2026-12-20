@@ -251,3 +251,5 @@
 {"op":"status","id":"d6455987-073a-4e44-bd53-663abe76d26f","status":"superseded"}
 {"op":"node","node":{"id":"33c71e08-fd6e-499d-bb7d-573db2b48dbc","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 524207b4-3bcc-4263-a988-f27c8ade1554","payload":{"challengeId":"524207b4-3bcc-4263-a988-f27c8ade1554","by":"tjgionet","reason":"Owner 2026-12-20: covered; J-8 requires the indicator visible at all times during an active game, and a rematch is an active game.","at":"2026-12-20T23:04:08.002Z"},"status":"open"}}
 {"op":"status","id":"524207b4-3bcc-4263-a988-f27c8ade1554","status":"superseded"}
+{"op":"node","node":{"id":"9e870f16-9c32-46d6-99c7-86c64968ca14","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of f341e735-fa2c-441e-8938-8f896cb7a35c","payload":{"challengeId":"f341e735-fa2c-441e-8938-8f896cb7a35c","by":"tjgionet","reason":"Owner 2026-12-20: J-12 replaces or pictures the word Bot everywhere a child sees it.","at":"2026-12-20T23:05:08.838Z"},"status":"open"}}
+{"op":"status","id":"f341e735-fa2c-441e-8938-8f896cb7a35c","status":"superseded"}
