@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripTypeScriptTypes } from 'node:module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -17,24 +18,12 @@ const MIME: Record<string, string> = {
   '.ico':  'image/x-icon',
 };
 
-// Minimal TypeScript → JavaScript transformer for browser delivery
-// Strips type annotations so the browser can run the code.
-function stripTypes(ts: string): string {
-  // Remove import type statements
-  ts = ts.replace(/^import\s+type\s+[^;]+;?$/gm, '');
-  // Remove type/interface declarations
-  ts = ts.replace(/^(export\s+)?(type|interface)\s+[\s\S]*?^}/gm, '');
-  // Remove type parameters from functions/classes: <T>, <T extends ...>
-  ts = ts.replace(/<[A-Za-z][A-Za-z0-9,\s_|&.?\[\]]*>/g, '');
-  // Remove parameter type annotations: (x: Type, y: Type)
-  ts = ts.replace(/(\w)\s*:\s*[A-Za-z_][A-Za-z0-9_.\[\]|&?\s]*((?=[,)=\n])|(?=\s*[,)=\n]))/g, '$1');
-  // Remove return type annotations: ): Type {
-  ts = ts.replace(/\)\s*:\s*[A-Za-z_][A-Za-z0-9_.\[\]|&?\s<>,]*(?=\s*\{)/g, ')');
-  // Remove ! non-null assertions
-  ts = ts.replace(/!(?=[.\[;,\)\s])/g, '');
-  // Remove 'as Type' casts
-  ts = ts.replace(/\s+as\s+[A-Za-z_][A-Za-z0-9_.<>\[\]|&?,\s]*/g, '');
-  return ts;
+// Rewrite .ts imports to .js so the browser can fetch them
+function rewriteTsImports(code: string): string {
+  // Rewrite: from './foo.ts' or from "./foo.ts" -> './foo.js' / "./foo.js"
+  return code.replace(/(from\s+['"])([^'"]+\.ts)(['"])/g, (_, prefix, p, suffix) => {
+    return prefix + p.replace(/\.ts$/, '.js') + suffix;
+  });
 }
 
 http.createServer((req, res) => {
@@ -46,8 +35,6 @@ http.createServer((req, res) => {
     urlPath = '/index.html';
   }
 
-  // Map src/main.ts requests to src/main.js (compiled on the fly)
-  // But index.html references src/main.js, so we serve src/main.ts as JS
   let filePath = path.join(repoRoot, urlPath);
 
   // If requesting .js file but only .ts exists, serve the .ts transpiled
@@ -70,8 +57,10 @@ http.createServer((req, res) => {
   let mimeType = MIME[ext] ?? 'text/plain; charset=utf-8';
 
   if (ext === '.ts') {
-    // Serve TypeScript as JavaScript after stripping types
-    content = stripTypes(content);
+    // Rewrite .ts imports to .js before stripping types
+    content = rewriteTsImports(content);
+    // Use Node 22.18's built-in stripTypeScriptTypes
+    content = stripTypeScriptTypes(content);
     mimeType = 'application/javascript; charset=utf-8';
   }
 
