@@ -31,7 +31,11 @@ async function forcePlayerWin(page: import('@playwright/test').Page) {
   // Use fake timers to prevent bot from moving automatically
   await page.clock.install();
 
-  // X: 0, O: 3, X: 1, O: 4, X: 2 => X wins top row
+  // The bot picks the highest empty cell (8, then 7), so it never blocks the top row. Left random, it took cell 1 or 2
+  // about one run in three and no one won.
+  await page.evaluate(() => { Math.random = () => 0.999; });
+
+  // X: 0, O: 8, X: 1, O: 7, X: 2 => X wins top row
   const cells = getCells(page);
   await cells.nth(0).click(); // X at 0
   await page.clock.runFor(300);  // let bot fire → O at 3
