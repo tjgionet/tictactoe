@@ -12,6 +12,10 @@ boardEl.className = 'board';
 
 const cells: HTMLElement[] = [];
 
+// Flag to disable player input while bot is thinking
+let boardDisabled = false;
+let gameOver = false;
+
 for (let i = 0; i < 9; i++) {
   const cell = document.createElement('div');
   cell.setAttribute('data-testid', 'cell');
@@ -38,36 +42,56 @@ function checkWinner(b: string[]): string | null {
   return null;
 }
 
-let gameOver = false;
-
 function handleCellClick(index: number) {
   if (gameOver) return;
+  if (boardDisabled) return;
   if (board[index] !== '') return;
 
   // Player places X
   board[index] = 'X';
   updateCell(index);
 
+  // Check if player won or board is full
   if (checkWinner(board) || board.every(c => c !== '')) {
     gameOver = true;
     return;
   }
 
-  // Bot places O
-  botMove();
+  // Disable board while bot is thinking
+  boardDisabled = true;
+
+  // Bot places O after a delay (200 ms — within 100-500 ms range)
+  setTimeout(() => {
+    botMove();
+  }, 200);
 }
 
 function botMove() {
+  // Sample empty cells at the moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-  if (empty.length === 0) return;
+  
+  if (empty.length === 0) {
+    // No empty cells — re-enable board (draw already detected or will be)
+    boardDisabled = false;
+    return;
+  }
+
+  if (gameOver) {
+    boardDisabled = false;
+    return;
+  }
 
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
 
+  // Check win/draw after bot move
   if (checkWinner(board) || board.every(c => c !== '')) {
     gameOver = true;
   }
+
+  // Re-enable board (unless game is over)
+  boardDisabled = false;
 }
 
 function updateCell(index: number) {
