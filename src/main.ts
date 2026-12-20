@@ -9,6 +9,145 @@ const board: string[] = Array(9).fill('');
 // Track pending bot timer so we can cancel it
 let botTimerId: ReturnType<typeof setTimeout> | null = null;
 
+// SVG namespace
+const svgNS = 'http://www.w3.org/2000/svg';
+
+/** Create an SVG X mark (two crossing strokes) */
+function createXSvg(): SVGSVGElement {
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', '60');
+  svg.setAttribute('height', '60');
+  svg.setAttribute('viewBox', '0 0 60 60');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('cell-mark-svg');
+
+  const line1 = document.createElementNS(svgNS, 'line');
+  line1.setAttribute('x1', '8');
+  line1.setAttribute('y1', '8');
+  line1.setAttribute('x2', '52');
+  line1.setAttribute('y2', '52');
+  line1.setAttribute('stroke', '#1a1a1a');
+  line1.setAttribute('stroke-width', '10');
+  line1.setAttribute('stroke-linecap', 'round');
+
+  const line2 = document.createElementNS(svgNS, 'line');
+  line2.setAttribute('x1', '52');
+  line2.setAttribute('y1', '8');
+  line2.setAttribute('x2', '8');
+  line2.setAttribute('y2', '52');
+  line2.setAttribute('stroke', '#1a1a1a');
+  line2.setAttribute('stroke-width', '10');
+  line2.setAttribute('stroke-linecap', 'round');
+
+  svg.appendChild(line1);
+  svg.appendChild(line2);
+  return svg;
+}
+
+/** Create an SVG O mark (circle) */
+function createOSvg(): SVGSVGElement {
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', '60');
+  svg.setAttribute('height', '60');
+  svg.setAttribute('viewBox', '0 0 60 60');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('cell-mark-svg');
+
+  const circle = document.createElementNS(svgNS, 'circle');
+  circle.setAttribute('cx', '30');
+  circle.setAttribute('cy', '30');
+  circle.setAttribute('r', '22');
+  circle.setAttribute('fill', 'none');
+  circle.setAttribute('stroke', '#1a1a1a');
+  circle.setAttribute('stroke-width', '10');
+
+  svg.appendChild(circle);
+  return svg;
+}
+
+/** Create a small SVG X mark for use in indicators */
+function createXSvgSmall(size: number = 36): SVGSVGElement {
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', '0 0 60 60');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const line1 = document.createElementNS(svgNS, 'line');
+  line1.setAttribute('x1', '8');
+  line1.setAttribute('y1', '8');
+  line1.setAttribute('x2', '52');
+  line1.setAttribute('y2', '52');
+  line1.setAttribute('stroke', '#1a1a1a');
+  line1.setAttribute('stroke-width', '10');
+  line1.setAttribute('stroke-linecap', 'round');
+
+  const line2 = document.createElementNS(svgNS, 'line');
+  line2.setAttribute('x1', '52');
+  line2.setAttribute('y1', '8');
+  line2.setAttribute('x2', '8');
+  line2.setAttribute('y2', '52');
+  line2.setAttribute('stroke', '#1a1a1a');
+  line2.setAttribute('stroke-width', '10');
+  line2.setAttribute('stroke-linecap', 'round');
+
+  svg.appendChild(line1);
+  svg.appendChild(line2);
+  return svg;
+}
+
+/** Create a small SVG O mark for use in indicators */
+function createOSvgSmall(size: number = 36): SVGSVGElement {
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', '0 0 60 60');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const circle = document.createElementNS(svgNS, 'circle');
+  circle.setAttribute('cx', '30');
+  circle.setAttribute('cy', '30');
+  circle.setAttribute('r', '22');
+  circle.setAttribute('fill', 'none');
+  circle.setAttribute('stroke', '#1a1a1a');
+  circle.setAttribute('stroke-width', '10');
+
+  svg.appendChild(circle);
+  return svg;
+}
+
+// Turn indicator
+const turnIndicatorEl = document.createElement('div');
+turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
+turnIndicatorEl.className = 'turn-indicator';
+app.appendChild(turnIndicatorEl);
+
+function updateTurnIndicator() {
+  turnIndicatorEl.innerHTML = '';
+  if (gameOver) {
+    return;
+  }
+  const label = document.createTextNode('Turn: ');
+  turnIndicatorEl.appendChild(label);
+  const markSpan = document.createElement('span');
+  markSpan.className = 'turn-indicator-mark';
+  // Currently always X's turn when player can move
+  markSpan.appendChild(createXSvgSmall(36));
+  const textNode = document.createTextNode('X');
+  markSpan.appendChild(textNode);
+  turnIndicatorEl.appendChild(markSpan);
+}
+
+// Identity panel
+const identityPanelEl = document.createElement('div');
+identityPanelEl.setAttribute('data-testid', 'identity-panel');
+identityPanelEl.className = 'identity-panel';
+identityPanelEl.appendChild(createXSvgSmall(32));
+const identityText = document.createElement('span');
+identityText.textContent = 'You are X';
+identityPanelEl.appendChild(identityText);
+app.appendChild(identityPanelEl);
+
 // Create board element
 const boardEl = document.createElement('div');
 boardEl.setAttribute('data-testid', 'board');
@@ -43,19 +182,18 @@ newGameBtn.setAttribute('data-testid', 'new-game');
 newGameBtn.className = 'new-game-btn';
 
 // SVG refresh/replay icon
-const svgNS = 'http://www.w3.org/2000/svg';
-const svg = document.createElementNS(svgNS, 'svg');
-svg.setAttribute('width', '32');
-svg.setAttribute('height', '32');
-svg.setAttribute('viewBox', '0 0 24 24');
-svg.setAttribute('fill', 'currentColor');
-svg.setAttribute('aria-hidden', 'true');
-svg.setAttribute('class', 'new-game-icon');
+const btnSvg = document.createElementNS(svgNS, 'svg');
+btnSvg.setAttribute('width', '32');
+btnSvg.setAttribute('height', '32');
+btnSvg.setAttribute('viewBox', '0 0 24 24');
+btnSvg.setAttribute('fill', 'currentColor');
+btnSvg.setAttribute('aria-hidden', 'true');
+btnSvg.setAttribute('class', 'new-game-icon');
 
-const path = document.createElementNS(svgNS, 'path');
-path.setAttribute('d', 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z');
-svg.appendChild(path);
-newGameBtn.appendChild(svg);
+const btnPath = document.createElementNS(svgNS, 'path');
+btnPath.setAttribute('d', 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z');
+btnSvg.appendChild(btnPath);
+newGameBtn.appendChild(btnSvg);
 
 const btnLabel = document.createElement('span');
 btnLabel.textContent = 'New Game';
@@ -66,6 +204,9 @@ app.appendChild(newGameBtn);
 
 let gameOver = false;
 let boardDisabled = false;
+
+// Initialize turn indicator
+updateTurnIndicator();
 
 function handleCellClick(index: number) {
   if (gameOver) return;
@@ -80,6 +221,7 @@ function handleCellClick(index: number) {
   const afterPlayerResult = getResultType(board);
   if (afterPlayerResult !== null) {
     gameOver = true;
+    updateTurnIndicator();
     announceResult(afterPlayerResult);
     return;
   }
@@ -117,6 +259,7 @@ function botMove() {
   if (afterBotResult !== null) {
     gameOver = true;
     boardDisabled = false;
+    updateTurnIndicator();
     announceResult(afterBotResult);
     return;
   }
@@ -127,8 +270,29 @@ function botMove() {
 
 function updateCell(index: number) {
   const cell = cells[index];
-  cell.setAttribute('data-mark', board[index]);
-  cell.textContent = board[index];
+  const mark = board[index];
+  cell.setAttribute('data-mark', mark);
+
+  // Clear existing content
+  cell.innerHTML = '';
+
+  if (mark === 'X') {
+    // Add SVG shape
+    cell.appendChild(createXSvg());
+    // Add hidden text for tests/screen readers
+    const span = document.createElement('span');
+    span.className = 'cell-mark-text';
+    span.textContent = 'X';
+    cell.appendChild(span);
+  } else if (mark === 'O') {
+    // Add SVG shape
+    cell.appendChild(createOSvg());
+    // Add hidden text for tests/screen readers
+    const span = document.createElement('span');
+    span.className = 'cell-mark-text';
+    span.textContent = 'O';
+    cell.appendChild(span);
+  }
 }
 
 function announceResult(result: 'win' | 'loss' | 'draw') {
@@ -171,7 +335,7 @@ function resetGame() {
     cells[i].setAttribute('data-mark', '');
     cells[i].setAttribute('data-winning', 'false');
     cells[i].classList.remove('winning-cell');
-    cells[i].textContent = '';
+    cells[i].innerHTML = '';
   }
   gameOver = false;
   boardDisabled = false;
@@ -181,6 +345,8 @@ function resetGame() {
   resultEl.setAttribute('data-result', '');
   resultEl.textContent = '';
   resultEl.className = 'result-announcement';
+
+  updateTurnIndicator();
 }
 
 // Expose for testing
