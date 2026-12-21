@@ -483,3 +483,5 @@
 {"op":"status","id":"790dfefc-c6ff-4bd1-9673-17a955f26654","status":"superseded"}
 {"op":"node","node":{"id":"5bbd77cd-bce3-4837-8673-220c002d97c5","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 15c9428d-0cf1-42df-b05c-08b722c955fe","payload":{"challengeId":"15c9428d-0cf1-42df-b05c-08b722c955fe","by":"tjgionet","reason":"Covered by J-15, which J-16 requires: it tests that the panel is visible before, during and after every game.","at":"2026-12-21T19:02:07.332Z"},"status":"open"}}
 {"op":"status","id":"15c9428d-0cf1-42df-b05c-08b722c955fe","status":"superseded"}
+{"op":"node","node":{"id":"56510407-6c23-466e-83d1-fbf0935c1185","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 1de914a9-58ae-4d0e-8f40-7ee2a91faedd","payload":{"challengeId":"1de914a9-58ae-4d0e-8f40-7ee2a91faedd","by":"tjgionet","reason":"The tests run in one headless browser; naming more browsers adds nothing testable. The criteria already require no residual tap state on a 375x667 touch viewport.","at":"2026-12-21T19:02:44.245Z"},"status":"open"}}
+{"op":"status","id":"1de914a9-58ae-4d0e-8f40-7ee2a91faedd","status":"superseded"}
