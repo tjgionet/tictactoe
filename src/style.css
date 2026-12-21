@@ -125,12 +125,28 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
-  transition: background-color 0.1s;
+  /* J-17: suppress native tap highlight on mobile browsers */
+  -webkit-tap-highlight-color: transparent;
   position: relative;
+  /* No transition on background-color to avoid any flash */
 }
 
-.cell:hover {
-  background-color: #e8e8e8;
+/* J-17: Suppress pressed/active background change so no residual tap state */
+.cell:active {
+  background-color: #ffffff;
+}
+
+/* J-17: Suppress focus-visible highlight on cells */
+.cell:focus-visible {
+  outline: none;
+  background-color: #ffffff;
+}
+
+/* Only apply hover on non-touch (pointer: fine) devices to avoid residual state on touch */
+@media (hover: hover) and (pointer: fine) {
+  .cell:hover {
+    background-color: #e8e8e8;
+  }
 }
 
 .cell[data-mark=""] {
@@ -141,16 +157,41 @@ body {
 .cell[data-mark="X"] {
   color: #111111;
   background-color: #ffffff;
+  /* J-17: filled cells have no box-shadow (tappable affordance) */
+  box-shadow: none;
+  cursor: default;
+}
+
+.cell[data-mark="X"]:active {
+  background-color: #ffffff;
 }
 
 .cell[data-mark="O"] {
   color: #111111;
+  background-color: #ffffff;
+  /* J-17: filled cells have no box-shadow (tappable affordance) */
+  box-shadow: none;
+  cursor: default;
+}
+
+.cell[data-mark="O"]:active {
   background-color: #ffffff;
 }
 
 /* J-10: Tappable style for empty cells during active play */
 .cell--tappable {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* J-17: Ensure tappable cells do not retain pressed appearance */
+.cell--tappable:active {
+  background-color: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.cell--tappable:focus-visible {
+  outline: none;
+  background-color: #ffffff;
 }
 
 /* SVG marks inside cells */
@@ -224,6 +265,7 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .new-game-btn:hover {
