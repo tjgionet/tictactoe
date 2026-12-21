@@ -3,8 +3,10 @@
 //
 // Cells are rendered as [data-testid="cell"] elements inside [data-testid="board"].
 // Empty cells (data-mark="") have a CSS class or style that produces a visible
-// raised or outlined appearance (box-shadow or border or outline with non-zero
+// raised or outlined appearance (box-shadow or outline with non-zero
 // dimensions, distinguishable from filled cells and from post-game cells).
+// A border alone does not count: every cell has a grid border, so it does not
+// tell a tappable cell from a played or finished one.
 //
 // The implementation uses one or both of:
 //   - A CSS class "cell--tappable" added to empty cells during active play
@@ -33,6 +35,7 @@ async function getTappableStyle(page: import('@playwright/test').Page, cellLocat
       borderWidth: cs.borderWidth,
       outline: cs.outline,
       outlineWidth: cs.outlineWidth,
+      outlineStyle: cs.outlineStyle,
       className: el.className,
     };
   });
@@ -40,24 +43,21 @@ async function getTappableStyle(page: import('@playwright/test').Page, cellLocat
 
 /**
  * Check whether the given cell visually appears "tappable" — it must have
- * a non-trivial border (> 0px), box-shadow, or outline, or a distinguishing class.
+ * a box-shadow, an outline, or a distinguishing class. A border alone does not
+ * count, since every cell has a grid border whatever its state.
  * Returns true when the tappable affordance is present.
  */
 async function hasTappableStyle(page: import('@playwright/test').Page, cellLocator: import('@playwright/test').Locator): Promise<boolean> {
   const style = await getTappableStyle(page, cellLocator);
   // Acceptable signals of tappable affordance:
   // 1. box-shadow is not 'none'
-  // 2. border is visually non-zero (border-width > 1px or specific)
-  // 3. outline-width > 0
-  // 4. has a CSS class containing 'tappable'
+  // 2. an outline is drawn: outline-style is not 'none' and outline-width > 0
+  //    (browsers report a 3px "medium" outline-width on every element, even
+  //    with no outline, so the width alone does not mean one is drawn)
+  // 3. has a CSS class containing 'tappable'
   if (style.boxShadow && style.boxShadow !== 'none') return true;
-  if (style.outline && style.outlineWidth && style.outlineWidth !== '0px') return true;
+  if (style.outlineStyle && style.outlineStyle !== 'none' && style.outlineWidth && style.outlineWidth !== '0px') return true;
   if (typeof style.className === 'string' && style.className.includes('tappable')) return true;
-  // border must exist and be non-trivial: a border-width of 2px or more
-  if (style.borderWidth) {
-    const px = parseFloat(style.borderWidth);
-    if (px >= 2) return true;
-  }
   return false;
 }
 
@@ -251,14 +251,20 @@ test.describe('J-10: Tappable cell styles', () => {
     await cells.nth(0).click();
     await page.waitForTimeout(400);
 
-    // Now cell 0 is filled with X
+    // Now cell 0 is filled with X. The bot has also moved, possibly into the
+    // centre, so find a cell that is still empty rather than assuming one.
+    let emptyIndex = -1;
+    for (let i = 1; i < 9; i++) {
+      if ((await cells.nth(i).getAttribute('data-mark')) === '') { emptyIndex = i; break; }
+    }
+    expect(emptyIndex).toBeGreaterThan(0);
     const filledStyle = await getTappableStyle(page, cells.nth(0));
-    const stillEmptyStyle = await getTappableStyle(page, cells.nth(4));
+    const stillEmptyStyle = await getTappableStyle(page, cells.nth(emptyIndex));
 
     await page.screenshot({ path: 'tests/J-10/screenshots/08-filled-vs-empty-style.png' });
 
     // The empty cell's tappable affordance must be present
-    const emptyIsTappable = await hasTappableStyle(page, cells.nth(4));
+    const emptyIsTappable = await hasTappableStyle(page, cells.nth(emptyIndex));
     expect(emptyIsTappable).toBe(true);
 
     // The filled cell must NOT have the tappable class
@@ -268,12 +274,11 @@ test.describe('J-10: Tappable cell styles', () => {
     expect(filledHasTappableClass).toBe(false);
 
     // Optionally: the visual properties of the empty cell during play should
-    // show some affordance (box-shadow or border or outline present)
+    // show some affordance (box-shadow, outline or tappable class present)
     const hasAnyAffordance =
       (emptyStyle.boxShadow && emptyStyle.boxShadow !== 'none') ||
-      (emptyStyle.outlineWidth && emptyStyle.outlineWidth !== '0px') ||
-      (emptyStyle.className && emptyStyle.className.includes('tappable')) ||
-      (emptyStyle.borderWidth && parseFloat(emptyStyle.borderWidth) >= 2);
+      (emptyStyle.outlineStyle && emptyStyle.outlineStyle !== 'none' && emptyStyle.outlineWidth && emptyStyle.outlineWidth !== '0px') ||
+      (emptyStyle.className && emptyStyle.className.includes('tappable'));
     expect(hasAnyAffordance).toBeTruthy();
   });
 
