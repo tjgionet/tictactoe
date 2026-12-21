@@ -297,8 +297,24 @@ app.appendChild(newGameBtn);
 let gameOver = false;
 let boardDisabled = false;
 
+// ── J-10: Tappable cell style management ─────────────────────────────────
+
+/** Add the tappable class to all empty cells (called during active play) */
+function updateTappableStyles() {
+  for (let i = 0; i < 9; i++) {
+    const cell = cells[i];
+    if (!gameOver && board[i] === '') {
+      cell.classList.add('cell--tappable');
+    } else {
+      cell.classList.remove('cell--tappable');
+    }
+  }
+}
+
 // Initialize turn indicator (X goes first)
 updateTurnIndicator();
+// Initialize tappable styles (all cells empty at start)
+updateTappableStyles();
 
 function handleCellClick(index: number) {
   if (gameOver) return;
@@ -315,12 +331,17 @@ function handleCellClick(index: number) {
   currentTurn = 'O';
   updateCell(index);
   updateTurnIndicator();
+  // Remove tappable style from the cell that was just filled,
+  // and update others to reflect board state
+  updateTappableStyles();
 
   // Check if player just won or board is full
   const afterPlayerResult = getResultType(board);
   if (afterPlayerResult !== null) {
     gameOver = true;
     updateTurnIndicator();
+    // Remove all tappable styles on game over
+    updateTappableStyles();
     announceResult(afterPlayerResult);
     return;
   }
@@ -352,6 +373,8 @@ function botMove() {
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
+  // Update tappable styles after bot fills a cell
+  updateTappableStyles();
 
   // Check win/draw after bot's move
   const afterBotResult = getResultType(board);
@@ -360,6 +383,8 @@ function botMove() {
     boardDisabled = false;
     currentTurn = 'X'; // doesn't matter, game over
     updateTurnIndicator();
+    // Remove all tappable styles on game over
+    updateTappableStyles();
     announceResult(afterBotResult);
     return;
   }
@@ -455,6 +480,8 @@ function resetGame() {
   showInvitation();
 
   updateTurnIndicator();
+  // Restore tappable styles for all empty cells
+  updateTappableStyles();
 }
 
 // Expose for testing
