@@ -199,7 +199,7 @@ function hideInvitation() {
   firstMoveMade = true;
 }
 
-// ── J-8: Turn indicator ───────────────────────────────────────────────────
+// ── J-8 / J-14: Turn indicator — player picture paired with mark symbol ──
 const turnIndicatorEl = document.createElement('div');
 turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
 turnIndicatorEl.className = 'turn-indicator';
@@ -212,7 +212,7 @@ function updateTurnIndicator() {
   turnIndicatorEl.innerHTML = '';
 
   if (gameOver) {
-    // Hide the turn indicator when game is over (no 'your turn' icon)
+    // Hide the turn indicator when game is over
     turnIndicatorEl.style.display = 'none';
     return;
   }
@@ -220,25 +220,25 @@ function updateTurnIndicator() {
   // Make sure it's visible during active game
   turnIndicatorEl.style.display = '';
 
-  const label = document.createTextNode('Turn: ');
-  turnIndicatorEl.appendChild(label);
-
-  const markSpan = document.createElement('span');
-  markSpan.className = 'turn-indicator-mark';
-
   if (currentTurn === 'X') {
-    // X icon: two crossing lines
-    markSpan.appendChild(createXSvgSmall(36));
-    const textNode = document.createTextNode('X');
-    markSpan.appendChild(textNode);
-  } else {
-    // O icon: circle
-    markSpan.appendChild(createOSvgSmall(36));
-    const textNode = document.createTextNode('O');
-    markSpan.appendChild(textNode);
-  }
+    // Child picture — emoji as a visible span
+    const pictureSpan = document.createElement('span');
+    pictureSpan.className = 'turn-indicator-picture';
+    pictureSpan.textContent = '🧒';
+    turnIndicatorEl.appendChild(pictureSpan);
 
-  turnIndicatorEl.appendChild(markSpan);
+    // X mark SVG only — no text letter beside it
+    turnIndicatorEl.appendChild(createXSvgSmall(36));
+  } else {
+    // Robot picture — emoji as a visible span
+    const pictureSpan = document.createElement('span');
+    pictureSpan.className = 'turn-indicator-picture';
+    pictureSpan.textContent = '🤖';
+    turnIndicatorEl.appendChild(pictureSpan);
+
+    // O mark SVG only — no text letter beside it
+    turnIndicatorEl.appendChild(createOSvgSmall(36));
+  }
 }
 
 // Create board element
@@ -304,9 +304,6 @@ updateTurnIndicator();
 
 /**
  * Apply or remove the tappable class from all cells based on current game state.
- * Rules:
- *  - During active play (not gameOver): empty cells get cell--tappable, filled cells do not.
- *  - After game over: no cells get cell--tappable.
  */
 function updateTappableStyles() {
   for (let i = 0; i < 9; i++) {
@@ -324,7 +321,6 @@ function updateTappableStyles() {
  */
 function makeButtonProminent() {
   newGameBtn.classList.add('new-game-btn--prominent');
-  // Update the SVG icon size to match the larger button
   btnSvg.setAttribute('width', '44');
   btnSvg.setAttribute('height', '44');
 }
@@ -441,7 +437,6 @@ function updateCell(index: number) {
   }
 
   // Update tappable style for this cell specifically
-  // (full update will be called after, but this keeps things correct)
   if (!gameOver && mark === '') {
     cell.classList.add('cell--tappable');
   } else {
