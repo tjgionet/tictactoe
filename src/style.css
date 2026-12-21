@@ -25,6 +25,9 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  padding: 8px;
+  width: 100%;
+  max-width: 420px;
 }
 
 /* J-7: Game title */
@@ -180,7 +183,7 @@ body {
 
 /* Result announcement */
 .result-announcement {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: bold;
   padding: 16px 24px;
   border-radius: 12px;
@@ -201,7 +204,7 @@ body {
   background-color: #e07800;
 }
 
-/* New game button — always visible, large tap target */
+/* New game button — normal state (during play) */
 .new-game-btn {
   display: flex;
   align-items: center;
@@ -220,6 +223,7 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  transition: background-color 0.15s, transform 0.15s, font-size 0.15s, min-width 0.15s, min-height 0.15s;
 }
 
 .new-game-btn:hover {
@@ -234,6 +238,42 @@ body {
   flex-shrink: 0;
   width: 32px;
   height: 32px;
+}
+
+/* J-13: Play-again button prominence after game ends */
+.new-game-btn--prominent {
+  min-width: 300px;
+  min-height: 120px;
+  font-size: 32px;
+  padding: 20px 40px;
+  background-color: #e63000;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  animation: pulse-btn 1s ease-in-out infinite alternate;
+}
+
+.new-game-btn--prominent:hover {
+  background-color: #ff4500;
+}
+
+.new-game-btn--prominent:active {
+  background-color: #c02000;
+}
+
+.new-game-btn--prominent .new-game-icon {
+  width: 48px;
+  height: 48px;
+}
+
+@keyframes pulse-btn {
+  from {
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  to {
+    transform: scale(1.05);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
 }
 
 /* Turn indicator */
