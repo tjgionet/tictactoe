@@ -127,7 +127,7 @@ app.appendChild(gameTitleEl);
 const tapInvitationEl = document.createElement('div');
 tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
 tapInvitationEl.className = 'tap-invitation';
-tapInvitationEl.textContent = '👆 Tap a square to start!';
+tapInvitationEl.textContent = '👆 Tap a square to play!';
 app.appendChild(tapInvitationEl);
 
 // ── J-9: Identity panel ───────────────────────────────────────────────────
@@ -161,7 +161,7 @@ vsDivider.className = 'identity-vs';
 vsDivider.textContent = 'vs';
 identityPanelEl.appendChild(vsDivider);
 
-// Bot (O) card
+// Robot (O) card — use "🤖 Robot" instead of bare "Bot"
 const oCard = document.createElement('div');
 oCard.className = 'identity-card';
 oCard.setAttribute('data-bot-mark', 'O');
@@ -176,7 +176,7 @@ oCard.appendChild(oSvgEl);
 
 const oLabel = document.createElement('span');
 oLabel.className = 'identity-label';
-oLabel.textContent = '🤖 = O';
+oLabel.textContent = '🤖 Robot = O';
 oCard.appendChild(oLabel);
 
 identityPanelEl.appendChild(oCard);
@@ -288,7 +288,8 @@ btnSvg.appendChild(btnPath);
 newGameBtn.appendChild(btnSvg);
 
 const btnLabel = document.createElement('span');
-btnLabel.textContent = 'New Game';
+// J-12: "Play Again" is simpler than "New Game" for a child
+btnLabel.textContent = '▶ Play Again';
 newGameBtn.appendChild(btnLabel);
 
 newGameBtn.addEventListener('click', resetGame);
@@ -302,9 +303,6 @@ updateTurnIndicator();
 
 /**
  * Apply or remove the tappable class from all cells based on current game state.
- * Rules:
- *  - During active play (not gameOver): empty cells get cell--tappable, filled cells do not.
- *  - After game over: no cells get cell--tappable.
  */
 function updateTappableStyles() {
   for (let i = 0; i < 9; i++) {
@@ -420,7 +418,6 @@ function updateCell(index: number) {
   }
 
   // Update tappable style for this cell specifically
-  // (full update will be called after, but this keeps things correct)
   if (!gameOver && mark === '') {
     cell.classList.add('cell--tappable');
   } else {
@@ -441,14 +438,15 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   // Set the announcement
   resultEl.setAttribute('data-result', result);
 
+  // J-12: Use only child-friendly words, accompanied by emojis
   if (result === 'win') {
-    resultEl.textContent = 'You Win! Great job!';
+    resultEl.textContent = '🎉 You Win! Yay!';
     resultEl.className = 'result-announcement result-win';
   } else if (result === 'loss') {
-    resultEl.textContent = 'Oh no! Bot wins! Try again!';
+    resultEl.textContent = '🤖 Oh no! Try again!';
     resultEl.className = 'result-announcement result-loss';
   } else {
-    resultEl.textContent = 'It is a Draw! Tie game!';
+    resultEl.textContent = '🤝 It is a Tie! Play again!';
     resultEl.className = 'result-announcement result-draw';
   }
 
