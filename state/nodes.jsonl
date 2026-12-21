@@ -292,3 +292,5 @@
 {"op":"status","id":"c78226eb-450e-442f-8be7-dd21761e7027","status":"superseded"}
 {"op":"node","node":{"id":"113d347a-2111-48b3-a427-0d1431b63812","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 7effadab-8fbf-4aae-8aca-a9431e66e0ef","payload":{"findingId":"7effadab-8fbf-4aae-8aca-a9431e66e0ef","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-13: play-again button most prominent after the result), proven and live.","at":"2026-12-21T11:55:31.565Z"},"status":"open"}}
 {"op":"status","id":"7effadab-8fbf-4aae-8aca-a9431e66e0ef","status":"superseded"}
+{"op":"node","node":{"id":"ef1a2d94-5f93-4cbd-94d6-142567a5cb17","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 5b8c12a2-5fe9-48fa-a357-8260e70f1710","payload":{"findingId":"5b8c12a2-5fe9-48fa-a357-8260e70f1710","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-12: Bot replaced or pictured), proven and live.","at":"2026-12-21T11:56:40.264Z"},"status":"open"}}
+{"op":"status","id":"5b8c12a2-5fe9-48fa-a357-8260e70f1710","status":"superseded"}
