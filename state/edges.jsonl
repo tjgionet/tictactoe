@@ -142,3 +142,4 @@
 {"op":"edge","edge":{"src":"tests/J-9/identity-panel.spec.ts","dst":"J-9","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-8/turn-indicator.spec.ts","dst":"J-8","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-10/tappable-cells.spec.ts","dst":"J-10","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-12/child-friendly-language.spec.ts","dst":"J-12","kind":"proves"}}
