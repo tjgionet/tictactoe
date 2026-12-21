@@ -195,3 +195,10 @@
 {"op":"edge","edge":{"src":"927a08d2-85fa-48b5-b80e-93123352cb73","dst":"899ff038-0cbf-44f3-8059-f2e398a926b8","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"f74c9743-7865-4a71-a02a-66ccee35898a","dst":"90e3ccfb-75ec-45a1-96ca-390745e40465","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"e8745b73-8cd1-4980-9a6a-6b1e22bccc12","dst":"e17eae17-9098-47af-a4c7-ac7dec10c50d","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"a675ebe7-d340-4f44-a00f-a1bbdf5974c4","dst":"J-14","kind":"challenges"}}
+{"op":"edge","edge":{"src":"5018b553-9ce0-4f2a-b5b7-b1953ad30d79","dst":"J-15","kind":"challenges"}}
+{"op":"edge","edge":{"src":"5f27bf20-dc84-4df8-8664-7951cb5448c5","dst":"J-16","kind":"challenges"}}
+{"op":"edge","edge":{"src":"494dd56e-c81e-4351-990c-ba8b18e403db","dst":"J-17","kind":"challenges"}}
+{"op":"edge","edge":{"src":"3546e19f-4599-4c8d-aca6-24488c08093c","dst":"J-18","kind":"challenges"}}
+{"op":"edge","edge":{"src":"8dbf6572-3e4f-4014-bdb1-848f628c9510","dst":"J-19","kind":"challenges"}}
+{"op":"edge","edge":{"src":"32f60824-b912-48e0-a17c-85b7ec6de0a6","dst":"J-20","kind":"challenges"}}
