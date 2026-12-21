@@ -30,9 +30,17 @@ jobs:
           node-version: "22.18"
       - run: npm ci
       - name: Unit tests
+        shell: bash
         run: |
+          # One file at a time, so the report says which file passed or failed: Node 22's JUnit report does not name
+          # the file. Every file runs even after one fails; the step fails if any did.
           mkdir -p test-report
-          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-report/unit.xml "tests/**/*.test.ts"
+          : > test-report/unit.txt
+          status=0
+          while IFS= read -r f; do
+            if node --test "$f"; then echo "pass $f" >> test-report/unit.txt; else echo "fail $f" >> test-report/unit.txt; status=1; fi
+          done < <(find tests -name '*.test.ts' | sort)
+          exit $status
       - name: Find the browser tests
         id: browser
         run: |
