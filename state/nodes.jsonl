@@ -290,3 +290,5 @@
 {"op":"status","id":"8233b037-f0ac-4769-a6a8-a4e0da80b1d1","status":"superseded"}
 {"op":"node","node":{"id":"fc6f902d-29bb-4965-bcff-92eecabf37d0","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of c78226eb-450e-442f-8be7-dd21761e7027","payload":{"findingId":"c78226eb-450e-442f-8be7-dd21761e7027","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-8: whose-turn status shown during play), proven and live.","at":"2026-12-21T11:54:24.964Z"},"status":"open"}}
 {"op":"status","id":"c78226eb-450e-442f-8be7-dd21761e7027","status":"superseded"}
+{"op":"node","node":{"id":"113d347a-2111-48b3-a427-0d1431b63812","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 7effadab-8fbf-4aae-8aca-a9431e66e0ef","payload":{"findingId":"7effadab-8fbf-4aae-8aca-a9431e66e0ef","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-13: play-again button most prominent after the result), proven and live.","at":"2026-12-21T11:55:31.565Z"},"status":"open"}}
+{"op":"status","id":"7effadab-8fbf-4aae-8aca-a9431e66e0ef","status":"superseded"}
