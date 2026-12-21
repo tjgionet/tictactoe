@@ -70,3 +70,5 @@ Requires: J-13, J-16. Anchors: `src/`, `index.html`.
 - The play-again button is the most visually prominent interactive control on the screen after a game ends
 - The result message and the play-again button are not styled identically
 - The result message conveys the outcome (win, loss, or draw) to a child through a picture or icon that requires no reading to understand
+- The result message picture or icon conveys the outcome by shape or image alone, without relying on colour: a child who cannot tell red from blue, or who views the screen in greyscale, can still distinguish a win from a loss from a draw
+- The play-again button remains visually distinct from the result message when rendered in greyscale or when colour differences are removed, so that its shape or form alone sets it apart
