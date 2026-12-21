@@ -304,9 +304,6 @@ updateTurnIndicator();
 
 /**
  * Apply or remove the tappable class from all cells based on current game state.
- * Rules:
- *  - During active play (not gameOver): empty cells get cell--tappable, filled cells do not.
- *  - After game over: no cells get cell--tappable.
  */
 function updateTappableStyles() {
   for (let i = 0; i < 9; i++) {
@@ -317,6 +314,25 @@ function updateTappableStyles() {
       cell.classList.remove('cell--tappable');
     }
   }
+}
+
+/**
+ * Make the play-again button large and visually prominent after game ends.
+ */
+function makeButtonProminent() {
+  newGameBtn.classList.add('new-game-btn--prominent');
+  // Also update the SVG icon size
+  btnSvg.setAttribute('width', '48');
+  btnSvg.setAttribute('height', '48');
+}
+
+/**
+ * Restore the play-again button to normal size.
+ */
+function makeButtonNormal() {
+  newGameBtn.classList.remove('new-game-btn--prominent');
+  btnSvg.setAttribute('width', '32');
+  btnSvg.setAttribute('height', '32');
 }
 
 function handleCellClick(index: number) {
@@ -422,7 +438,6 @@ function updateCell(index: number) {
   }
 
   // Update tappable style for this cell specifically
-  // (full update will be called after, but this keeps things correct)
   if (!gameOver && mark === '') {
     cell.classList.add('cell--tappable');
   } else {
@@ -458,6 +473,9 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   }
 
   resultEl.style.display = 'block';
+
+  // J-13: Make the play-again button the most visually prominent element
+  makeButtonProminent();
 }
 
 function resetGame() {
@@ -487,6 +505,9 @@ function resetGame() {
   resultEl.setAttribute('data-result', '');
   resultEl.textContent = '';
   resultEl.className = 'result-announcement';
+
+  // J-13: Restore button to normal size
+  makeButtonNormal();
 
   // Show invitation and identity panel again for new game
   showInvitation();
