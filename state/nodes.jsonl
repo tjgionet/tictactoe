@@ -362,3 +362,5 @@
 {"op":"status","id":"e52d3f3e-dce5-4c9b-a902-86b32e5b902a","status":"superseded"}
 {"op":"node","node":{"id":"92ff4cc0-903f-4c59-8429-c21afa82b0e3","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of bcc2959d-f226-461f-be00-9683fbe0c62f","payload":{"findingId":"bcc2959d-f226-461f-be00-9683fbe0c62f","by":"tjgionet","reason":"Owner 2026-12-21: stale: the screenshots predate a later v2 job that fixed it (J-9: the panel shows a child picture beside You = X).","at":"2026-12-21T12:34:37.466Z"},"status":"open"}}
 {"op":"status","id":"bcc2959d-f226-461f-be00-9683fbe0c62f","status":"superseded"}
+{"op":"node","node":{"id":"e9d97344-3467-4adf-8dd7-5483f4dfe689","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of b5095f25-fca7-4f22-a265-65e0eb119322","payload":{"findingId":"b5095f25-fca7-4f22-a265-65e0eb119322","by":"tjgionet","reason":"Owner 2026-12-21: stale: the screenshots predate a later v2 job that fixed it (J-12: New Game became Play Again with pictures).","at":"2026-12-21T12:35:46.325Z"},"status":"open"}}
+{"op":"status","id":"b5095f25-fca7-4f22-a265-65e0eb119322","status":"superseded"}
