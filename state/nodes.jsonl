@@ -374,3 +374,5 @@
 {"op":"status","id":"9df02642-3d9b-432a-8342-5f3fc83f37f1","status":"superseded"}
 {"op":"node","node":{"id":"483f72c2-e195-4494-a382-97037020cb20","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 18d0d43e-dda4-4f19-97c4-1bc2b55ff2be","payload":{"findingId":"18d0d43e-dda4-4f19-97c4-1bc2b55ff2be","by":"tjgionet","reason":"Owner 2026-12-21: debatable: Play Again already has a replay picture beside it, as the criterion allows.","at":"2026-12-21T12:41:25.325Z"},"status":"open"}}
 {"op":"status","id":"18d0d43e-dda4-4f19-97c4-1bc2b55ff2be","status":"superseded"}
+{"op":"node","node":{"id":"35d91937-3262-4f9c-9894-3dc0477b194f","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of e5bcb791-d907-4e40-b76f-08ad6c332b49","payload":{"findingId":"e5bcb791-d907-4e40-b76f-08ad6c332b49","by":"tjgionet","reason":"Owner 2026-12-21: debatable: the winning cells also grow (scale 1.08) and get a thicker border, not colour alone.","at":"2026-12-21T12:42:43.956Z"},"status":"open"}}
+{"op":"status","id":"e5bcb791-d907-4e40-b76f-08ad6c332b49","status":"superseded"}
