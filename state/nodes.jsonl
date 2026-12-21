@@ -360,3 +360,5 @@
 {"op":"status","id":"e1772b54-72be-4281-8a99-6d6ff12174dd","status":"superseded"}
 {"op":"node","node":{"id":"2d6d837e-5638-41c5-962c-09ee9be3fedb","graph":"exploration","kind":"design-finding-merge","title":"merge into bcc2959d-f226-461f-be00-9683fbe0c62f","payload":{"kept":"bcc2959d-f226-461f-be00-9683fbe0c62f","merged":["e52d3f3e-dce5-4c9b-a902-86b32e5b902a"],"by":"reporter","at":"2026-12-21T12:23:01.120Z"},"status":"open"}}
 {"op":"status","id":"e52d3f3e-dce5-4c9b-a902-86b32e5b902a","status":"superseded"}
+{"op":"node","node":{"id":"92ff4cc0-903f-4c59-8429-c21afa82b0e3","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of bcc2959d-f226-461f-be00-9683fbe0c62f","payload":{"findingId":"bcc2959d-f226-461f-be00-9683fbe0c62f","by":"tjgionet","reason":"Owner 2026-12-21: stale: the screenshots predate a later v2 job that fixed it (J-9: the panel shows a child picture beside You = X).","at":"2026-12-21T12:34:37.466Z"},"status":"open"}}
+{"op":"status","id":"bcc2959d-f226-461f-be00-9683fbe0c62f","status":"superseded"}
