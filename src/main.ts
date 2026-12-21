@@ -130,7 +130,7 @@ tapInvitationEl.className = 'tap-invitation';
 tapInvitationEl.textContent = '👆 Tap a square to start!';
 app.appendChild(tapInvitationEl);
 
-// ── J-9: Identity panel ───────────────────────────────────────────────────
+// ── J-9 / J-15: Identity panel — always visible ──────────────────────────
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -161,7 +161,7 @@ vsDivider.className = 'identity-vs';
 vsDivider.textContent = 'vs';
 identityPanelEl.appendChild(vsDivider);
 
-// Robot (O) card — use "🤖 Robot" so 'Bot' never appears alone
+// Robot (O) card
 const oCard = document.createElement('div');
 oCard.className = 'identity-card';
 oCard.setAttribute('data-bot-mark', 'O');
@@ -176,7 +176,6 @@ oCard.appendChild(oSvgEl);
 
 const oLabel = document.createElement('span');
 oLabel.className = 'identity-label';
-// Use '🤖 Robot' — child-friendly, no bare 'Bot'
 oLabel.textContent = '🤖 Robot = O';
 oCard.appendChild(oLabel);
 
@@ -189,13 +188,11 @@ let firstMoveMade = false;
 
 function showInvitation() {
   tapInvitationEl.style.display = '';
-  identityPanelEl.style.display = '';
   firstMoveMade = false;
 }
 
 function hideInvitation() {
   tapInvitationEl.style.display = 'none';
-  identityPanelEl.style.display = 'none';
   firstMoveMade = true;
 }
 
@@ -339,7 +336,7 @@ function handleCellClick(index: number) {
   if (boardDisabled) return;
   if (board[index] !== '') return;
 
-  // Hide invitation and identity panel on first move
+  // Hide invitation on first move (identity panel stays visible per J-15)
   if (!firstMoveMade) {
     hideInvitation();
   }
@@ -508,7 +505,7 @@ function resetGame() {
   // J-13: Restore button to normal size
   makeButtonNormal();
 
-  // Show invitation and identity panel again for new game
+  // Show invitation again (identity panel is always visible per J-15)
   showInvitation();
 
   updateTurnIndicator();
