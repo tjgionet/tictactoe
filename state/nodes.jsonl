@@ -294,3 +294,5 @@
 {"op":"status","id":"7effadab-8fbf-4aae-8aca-a9431e66e0ef","status":"superseded"}
 {"op":"node","node":{"id":"ef1a2d94-5f93-4cbd-94d6-142567a5cb17","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 5b8c12a2-5fe9-48fa-a357-8260e70f1710","payload":{"findingId":"5b8c12a2-5fe9-48fa-a357-8260e70f1710","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-12: Bot replaced or pictured), proven and live.","at":"2026-12-21T11:56:40.264Z"},"status":"open"}}
 {"op":"status","id":"5b8c12a2-5fe9-48fa-a357-8260e70f1710","status":"superseded"}
+{"op":"node","node":{"id":"4b664c66-3e83-4c2f-935b-7b328b9c54db","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of b96de18e-9910-4e1b-ad5e-492b74fa2242","payload":{"findingId":"b96de18e-9910-4e1b-ad5e-492b74fa2242","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-10: cells lose the tappable style when the game ends), proven and live.","at":"2026-12-21T11:57:48.302Z"},"status":"open"}}
+{"op":"status","id":"b96de18e-9910-4e1b-ad5e-492b74fa2242","status":"superseded"}
