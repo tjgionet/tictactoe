@@ -198,25 +198,45 @@ function hideInvitation() {
   firstMoveMade = true;
 }
 
-// Turn indicator
+// ── J-8: Turn indicator ───────────────────────────────────────────────────
 const turnIndicatorEl = document.createElement('div');
 turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
 turnIndicatorEl.className = 'turn-indicator';
 app.appendChild(turnIndicatorEl);
 
+// currentTurn: whose turn it currently is ('X' or 'O')
+let currentTurn: 'X' | 'O' = 'X';
+
 function updateTurnIndicator() {
   turnIndicatorEl.innerHTML = '';
+
   if (gameOver) {
+    // Hide the turn indicator when game is over (no 'your turn' icon)
+    turnIndicatorEl.style.display = 'none';
     return;
   }
+
+  // Make sure it's visible during active game
+  turnIndicatorEl.style.display = '';
+
   const label = document.createTextNode('Turn: ');
   turnIndicatorEl.appendChild(label);
+
   const markSpan = document.createElement('span');
   markSpan.className = 'turn-indicator-mark';
-  // Currently always X's turn when player can move
-  markSpan.appendChild(createXSvgSmall(36));
-  const textNode = document.createTextNode('X');
-  markSpan.appendChild(textNode);
+
+  if (currentTurn === 'X') {
+    // X icon: two crossing lines
+    markSpan.appendChild(createXSvgSmall(36));
+    const textNode = document.createTextNode('X');
+    markSpan.appendChild(textNode);
+  } else {
+    // O icon: circle
+    markSpan.appendChild(createOSvgSmall(36));
+    const textNode = document.createTextNode('O');
+    markSpan.appendChild(textNode);
+  }
+
   turnIndicatorEl.appendChild(markSpan);
 }
 
@@ -277,7 +297,7 @@ app.appendChild(newGameBtn);
 let gameOver = false;
 let boardDisabled = false;
 
-// Initialize turn indicator
+// Initialize turn indicator (X goes first)
 updateTurnIndicator();
 
 function handleCellClick(index: number) {
@@ -292,7 +312,9 @@ function handleCellClick(index: number) {
 
   // Player places X
   board[index] = 'X';
+  currentTurn = 'O';
   updateCell(index);
+  updateTurnIndicator();
 
   // Check if player just won or board is full
   const afterPlayerResult = getResultType(board);
@@ -336,10 +358,15 @@ function botMove() {
   if (afterBotResult !== null) {
     gameOver = true;
     boardDisabled = false;
+    currentTurn = 'X'; // doesn't matter, game over
     updateTurnIndicator();
     announceResult(afterBotResult);
     return;
   }
+
+  // Switch turn back to X
+  currentTurn = 'X';
+  updateTurnIndicator();
 
   // Re-enable board for player
   boardDisabled = false;
@@ -416,6 +443,7 @@ function resetGame() {
   }
   gameOver = false;
   boardDisabled = false;
+  currentTurn = 'X';
 
   // Hide result
   resultEl.style.display = 'none';
