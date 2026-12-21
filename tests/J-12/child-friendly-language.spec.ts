@@ -402,7 +402,7 @@ test('All three result messages (win, loss, draw) in the page source are child-f
   await page.goto('/');
   await page.evaluate(() => {
     // Suppress bot timer
-    window.setTimeout = (_fn: unknown, _ms: unknown) => 0 as unknown as ReturnType<typeof setTimeout>;
+    (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0;
   });
   {
     const cells = page.locator('[data-testid="cell"]');
@@ -422,7 +422,7 @@ test('All three result messages (win, loss, draw) in the page source are child-f
   // ── DRAW ──
   await page.goto('/');
   await page.evaluate(() => {
-    window.setTimeout = (_fn: unknown, _ms: unknown) => 0 as unknown as ReturnType<typeof setTimeout>;
+    (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0;
   });
   {
     // Fill the board to a draw: X=0,2,5,6,8 O=1,3,4,7 — but skip the bot
@@ -449,31 +449,28 @@ test('All three result messages (win, loss, draw) in the page source are child-f
 // ---------------------------------------------------------------------------
 
 test('Loss message does not contain bare "Bot" without a picture', async ({ page }) => {
+  // Play a real loss, as J-5's tests do: with Math.random near 1 the bot takes
+  // the last empty cell, so X=0, O=8; X=1, O=7; X=3, O=6 and the bot wins the
+  // bottom row. The message checked is the one the app shows, not one this test
+  // writes.
   await page.goto('/');
   await page.evaluate(() => {
-    window.setTimeout = (_fn: unknown, _ms: unknown) => 0 as unknown as ReturnType<typeof setTimeout>;
+    Math.random = () => 0.9999;
   });
-
-  // Force a loss: let O win column 0 (O=0,3,6; X=1,2,4)
-  // With bot suppressed we can't get a natural O-wins, so we force via eval
-  await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="result-announcement"]') as HTMLElement | null;
-    if (!el) return;
-    // Set it as the app would for a loss
-    el.setAttribute('data-result', 'loss');
-    el.style.display = 'block';
-    if (!el.textContent) {
-      // Mimic what announceResult('loss') does currently in main.ts:
-      el.textContent = 'Oh no! Bot wins! Try again!';
-    }
-  });
+  const cells = page.locator('[data-testid="cell"]');
+  for (const [mine, bots] of [[0, 8], [1, 7], [3, 6]] as const) {
+    await cells.nth(mine).click();
+    await expect(cells.nth(bots)).not.toHaveAttribute('data-mark', '', { timeout: 3000 });
+  }
 
   const resultEl = page.locator('[data-testid="result-announcement"]');
+  await expect(resultEl).toHaveAttribute('data-result', 'loss', { timeout: 3000 });
+  await expect(resultEl).toBeVisible();
   const resultText = await resultEl.innerText();
 
   await page.screenshot({ path: 'tests/J-12/screenshots/10-loss-result-bot-check.png', fullPage: true });
 
-  // If the word 'Bot' appears standalone in the loss message, an emoji must accompany it
+  // If the word 'Bot' appears standalone in the loss message, a picture must accompany it
   const standaloneBotRegex = /\bBot\b/i;
   if (standaloneBotRegex.test(resultText)) {
     const resultHTML = await resultEl.innerHTML();
