@@ -161,7 +161,7 @@ vsDivider.className = 'identity-vs';
 vsDivider.textContent = 'vs';
 identityPanelEl.appendChild(vsDivider);
 
-// Bot (O) card
+// Robot (O) card — use "🤖 Robot" so 'Bot' never appears alone
 const oCard = document.createElement('div');
 oCard.className = 'identity-card';
 oCard.setAttribute('data-bot-mark', 'O');
@@ -176,7 +176,8 @@ oCard.appendChild(oSvgEl);
 
 const oLabel = document.createElement('span');
 oLabel.className = 'identity-label';
-oLabel.textContent = '🤖 = O';
+// Use '🤖 Robot' — child-friendly, no bare 'Bot'
+oLabel.textContent = '🤖 Robot = O';
 oCard.appendChild(oLabel);
 
 identityPanelEl.appendChild(oCard);
@@ -287,8 +288,9 @@ btnPath.setAttribute('d', 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-
 btnSvg.appendChild(btnPath);
 newGameBtn.appendChild(btnSvg);
 
+// J-12: "Play Again" is simpler than "New Game" for a child, with emoji picture
 const btnLabel = document.createElement('span');
-btnLabel.textContent = 'New Game';
+btnLabel.textContent = '▶ Play Again';
 newGameBtn.appendChild(btnLabel);
 
 newGameBtn.addEventListener('click', resetGame);
@@ -442,13 +444,16 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   resultEl.setAttribute('data-result', result);
 
   if (result === 'win') {
-    resultEl.textContent = 'You Win! Great job!';
+    // J-12: child-friendly win message with emoji picture
+    resultEl.textContent = '🎉 You Win! Great job!';
     resultEl.className = 'result-announcement result-win';
   } else if (result === 'loss') {
-    resultEl.textContent = 'Oh no! Bot wins! Try again!';
+    // J-12: child-friendly loss message with emoji picture — no bare 'Bot'
+    resultEl.textContent = '😮 Oh no! 🤖 Robot wins! Try again!';
     resultEl.className = 'result-announcement result-loss';
   } else {
-    resultEl.textContent = 'It is a Draw! Tie game!';
+    // J-12: child-friendly draw message with emoji picture
+    resultEl.textContent = '🤝 It is a Draw! Tie game!';
     resultEl.className = 'result-announcement result-draw';
   }
 
