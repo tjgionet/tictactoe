@@ -286,3 +286,5 @@
 {"op":"status","id":"65aa4d2a-b1f9-432a-9bdc-48ce8bfb11d2","status":"superseded"}
 {"op":"node","node":{"id":"8cef1114-6bb0-4c1b-a062-ed736167f9a8","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of c41ae3d2-770d-44b9-b05e-507048b5c9a6","payload":{"findingId":"c41ae3d2-770d-44b9-b05e-507048b5c9a6","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-8: whose-turn picture), proven and live.","at":"2026-12-21T11:52:05.930Z"},"status":"open"}}
 {"op":"status","id":"c41ae3d2-770d-44b9-b05e-507048b5c9a6","status":"superseded"}
+{"op":"node","node":{"id":"5791fcb9-f508-4b03-8f02-19e3e3df9fd4","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 8233b037-f0ac-4769-a6a8-a4e0da80b1d1","payload":{"findingId":"8233b037-f0ac-4769-a6a8-a4e0da80b1d1","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-7: tap-to-start invitation), proven and live.","at":"2026-12-21T11:53:14.115Z"},"status":"open"}}
+{"op":"status","id":"8233b037-f0ac-4769-a6a8-a4e0da80b1d1","status":"superseded"}
