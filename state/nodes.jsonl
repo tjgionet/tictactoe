@@ -372,3 +372,5 @@
 {"op":"status","id":"d30bd476-fe31-4611-8a58-d145e16d6c92","status":"superseded"}
 {"op":"node","node":{"id":"514b9d5d-b38f-4632-bcff-566656bb5806","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 9df02642-3d9b-432a-8342-5f3fc83f37f1","payload":{"findingId":"9df02642-3d9b-432a-8342-5f3fc83f37f1","by":"tjgionet","reason":"Owner 2026-12-21: stale: the screenshots predate a later v2 job that fixed it (not seen on the live page; the result text is white on green or red).","at":"2026-12-21T12:40:08.307Z"},"status":"open"}}
 {"op":"status","id":"9df02642-3d9b-432a-8342-5f3fc83f37f1","status":"superseded"}
+{"op":"node","node":{"id":"483f72c2-e195-4494-a382-97037020cb20","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 18d0d43e-dda4-4f19-97c4-1bc2b55ff2be","payload":{"findingId":"18d0d43e-dda4-4f19-97c4-1bc2b55ff2be","by":"tjgionet","reason":"Owner 2026-12-21: debatable: Play Again already has a replay picture beside it, as the criterion allows.","at":"2026-12-21T12:41:25.325Z"},"status":"open"}}
+{"op":"status","id":"18d0d43e-dda4-4f19-97c4-1bc2b55ff2be","status":"superseded"}
