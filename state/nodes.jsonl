@@ -300,3 +300,5 @@
 {"op":"status","id":"645ee599-a923-465f-ba68-81f05dbb089e","status":"superseded"}
 {"op":"node","node":{"id":"7a95dcb9-dedb-46ab-80bb-35f52555a928","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of d395a933-bc52-49be-b13f-bd0de164cdd0","payload":{"findingId":"d395a933-bc52-49be-b13f-bd0de164cdd0","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-10: empty cells look tappable), proven and live.","at":"2026-12-21T12:00:23.051Z"},"status":"open"}}
 {"op":"status","id":"d395a933-bc52-49be-b13f-bd0de164cdd0","status":"superseded"}
+{"op":"node","node":{"id":"10c1a741-0d9a-4ca7-a5a4-93385f021d5d","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 1a7fca1e-cffc-4549-8c15-fa8eb3aba2d1","payload":{"findingId":"1a7fca1e-cffc-4549-8c15-fa8eb3aba2d1","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-9: player-identity panel before the first move), proven and live.","at":"2026-12-21T12:01:32.196Z"},"status":"open"}}
+{"op":"status","id":"1a7fca1e-cffc-4549-8c15-fa8eb3aba2d1","status":"superseded"}
