@@ -145,6 +145,11 @@ body {
   background-color: #f0f8ff;
 }
 
+/* J-10: Tappable style for empty cells during active play */
+.cell--tappable {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
 /* SVG marks inside cells */
 .cell-mark-svg {
   width: 60px;
