@@ -125,12 +125,37 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
-  transition: background-color 0.1s;
+  /* J-17: suppress native tap highlight on touch devices */
+  -webkit-tap-highlight-color: transparent;
+  /* Remove transition that could cause residual appearance */
+  transition: none;
   position: relative;
+  /* J-17: suppress :active background change */
+  -webkit-appearance: none;
+  appearance: none;
+  /* J-17: no box-shadow on base cell (added only via cell--tappable) */
+  box-shadow: none;
+  outline: none;
+}
+
+/* J-17: suppress any :active / :focus-visible tint on cells */
+.cell:active {
+  background-color: #ffffff;
+}
+
+.cell:focus-visible {
+  background-color: #ffffff;
+  outline: none;
 }
 
 .cell:hover {
   background-color: #e8e8e8;
+}
+
+/* Filled cells: no hover effect to look non-interactive */
+.cell[data-mark="X"]:hover,
+.cell[data-mark="O"]:hover {
+  background-color: #ffffff;
 }
 
 .cell[data-mark=""] {
@@ -141,15 +166,29 @@ body {
 .cell[data-mark="X"] {
   color: #111111;
   background-color: #ffffff;
+  cursor: default;
 }
 
 .cell[data-mark="O"] {
   color: #111111;
   background-color: #ffffff;
+  cursor: default;
+}
+
+/* J-17: suppress :active on filled cells */
+.cell[data-mark="X"]:active,
+.cell[data-mark="O"]:active {
+  background-color: #ffffff;
 }
 
 /* J-10: Tappable style for empty cells during active play */
 .cell--tappable {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* J-17: tappable cells retain their shadow on :active (no pressed/grey residue) */
+.cell--tappable:active {
+  background-color: #ffffff;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
@@ -224,6 +263,7 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .new-game-btn:hover {
