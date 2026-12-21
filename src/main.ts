@@ -130,16 +130,71 @@ tapInvitationEl.className = 'tap-invitation';
 tapInvitationEl.textContent = '👆 Tap a square to start!';
 app.appendChild(tapInvitationEl);
 
+// ── J-9: Identity panel ───────────────────────────────────────────────────
+const identityPanelEl = document.createElement('div');
+identityPanelEl.setAttribute('data-testid', 'identity-panel');
+identityPanelEl.className = 'identity-panel';
+
+// Child (X) card
+const xCard = document.createElement('div');
+xCard.className = 'identity-card';
+xCard.setAttribute('data-player-mark', 'X');
+
+const xPicture = document.createElement('span');
+xPicture.className = 'identity-picture';
+xPicture.textContent = '🧒';
+xCard.appendChild(xPicture);
+
+const xSvgEl = createXSvgSmall(36);
+xCard.appendChild(xSvgEl);
+
+const xLabel = document.createElement('span');
+xLabel.className = 'identity-label';
+xLabel.textContent = 'You = X';
+xCard.appendChild(xLabel);
+
+identityPanelEl.appendChild(xCard);
+
+// VS divider
+const vsDivider = document.createElement('span');
+vsDivider.className = 'identity-vs';
+vsDivider.textContent = 'vs';
+identityPanelEl.appendChild(vsDivider);
+
+// Bot (O) card
+const oCard = document.createElement('div');
+oCard.className = 'identity-card';
+oCard.setAttribute('data-bot-mark', 'O');
+
+const oPicture = document.createElement('span');
+oPicture.className = 'identity-picture';
+oPicture.textContent = '🤖';
+oCard.appendChild(oPicture);
+
+const oSvgEl = createOSvgSmall(36);
+oCard.appendChild(oSvgEl);
+
+const oLabel = document.createElement('span');
+oLabel.className = 'identity-label';
+oLabel.textContent = '🤖 = O';
+oCard.appendChild(oLabel);
+
+identityPanelEl.appendChild(oCard);
+
+app.appendChild(identityPanelEl);
+
 // Track whether the first move has been made in the current game
 let firstMoveMade = false;
 
 function showInvitation() {
   tapInvitationEl.style.display = '';
+  identityPanelEl.style.display = '';
   firstMoveMade = false;
 }
 
 function hideInvitation() {
   tapInvitationEl.style.display = 'none';
+  identityPanelEl.style.display = 'none';
   firstMoveMade = true;
 }
 
@@ -164,16 +219,6 @@ function updateTurnIndicator() {
   markSpan.appendChild(textNode);
   turnIndicatorEl.appendChild(markSpan);
 }
-
-// Identity panel
-const identityPanelEl = document.createElement('div');
-identityPanelEl.setAttribute('data-testid', 'identity-panel');
-identityPanelEl.className = 'identity-panel';
-identityPanelEl.appendChild(createXSvgSmall(32));
-const identityText = document.createElement('span');
-identityText.textContent = 'You are X';
-identityPanelEl.appendChild(identityText);
-app.appendChild(identityPanelEl);
 
 // Create board element
 const boardEl = document.createElement('div');
@@ -240,7 +285,7 @@ function handleCellClick(index: number) {
   if (boardDisabled) return;
   if (board[index] !== '') return;
 
-  // Hide invitation on first move
+  // Hide invitation and identity panel on first move
   if (!firstMoveMade) {
     hideInvitation();
   }
@@ -378,7 +423,7 @@ function resetGame() {
   resultEl.textContent = '';
   resultEl.className = 'result-announcement';
 
-  // Show invitation again for new game
+  // Show invitation and identity panel again for new game
   showInvitation();
 
   updateTurnIndicator();
