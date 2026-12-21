@@ -364,3 +364,5 @@
 {"op":"status","id":"bcc2959d-f226-461f-be00-9683fbe0c62f","status":"superseded"}
 {"op":"node","node":{"id":"e9d97344-3467-4adf-8dd7-5483f4dfe689","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of b5095f25-fca7-4f22-a265-65e0eb119322","payload":{"findingId":"b5095f25-fca7-4f22-a265-65e0eb119322","by":"tjgionet","reason":"Owner 2026-12-21: stale: the screenshots predate a later v2 job that fixed it (J-12: New Game became Play Again with pictures).","at":"2026-12-21T12:35:46.325Z"},"status":"open"}}
 {"op":"status","id":"b5095f25-fca7-4f22-a265-65e0eb119322","status":"superseded"}
+{"op":"node","node":{"id":"2270a766-d401-4b2e-a3d0-e82152b59d92","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 36236d15-5b57-45c7-929d-082ff4222ab8","payload":{"findingId":"36236d15-5b57-45c7-929d-082ff4222ab8","by":"tjgionet","reason":"Owner 2026-12-21: stale: the screenshots predate a later v2 job that fixed it (J-13: the play-again button is the most prominent after the result).","at":"2026-12-21T12:36:52.438Z"},"status":"open"}}
+{"op":"status","id":"36236d15-5b57-45c7-929d-082ff4222ab8","status":"superseded"}
