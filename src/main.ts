@@ -251,7 +251,7 @@ for (let i = 0; i < 9; i++) {
   const cell = document.createElement('div');
   cell.setAttribute('data-testid', 'cell');
   cell.setAttribute('data-mark', '');
-  cell.className = 'cell';
+  cell.className = 'cell cell--tappable';
 
   cell.addEventListener('click', () => handleCellClick(i));
 
@@ -300,6 +300,23 @@ let boardDisabled = false;
 // Initialize turn indicator (X goes first)
 updateTurnIndicator();
 
+/**
+ * Apply or remove the tappable class from all cells based on current game state.
+ * Rules:
+ *  - During active play (not gameOver): empty cells get cell--tappable, filled cells do not.
+ *  - After game over: no cells get cell--tappable.
+ */
+function updateTappableStyles() {
+  for (let i = 0; i < 9; i++) {
+    const cell = cells[i];
+    if (!gameOver && board[i] === '') {
+      cell.classList.add('cell--tappable');
+    } else {
+      cell.classList.remove('cell--tappable');
+    }
+  }
+}
+
 function handleCellClick(index: number) {
   if (gameOver) return;
   if (boardDisabled) return;
@@ -315,12 +332,14 @@ function handleCellClick(index: number) {
   currentTurn = 'O';
   updateCell(index);
   updateTurnIndicator();
+  updateTappableStyles();
 
   // Check if player just won or board is full
   const afterPlayerResult = getResultType(board);
   if (afterPlayerResult !== null) {
     gameOver = true;
     updateTurnIndicator();
+    updateTappableStyles();
     announceResult(afterPlayerResult);
     return;
   }
@@ -360,6 +379,7 @@ function botMove() {
     boardDisabled = false;
     currentTurn = 'X'; // doesn't matter, game over
     updateTurnIndicator();
+    updateTappableStyles();
     announceResult(afterBotResult);
     return;
   }
@@ -367,6 +387,7 @@ function botMove() {
   // Switch turn back to X
   currentTurn = 'X';
   updateTurnIndicator();
+  updateTappableStyles();
 
   // Re-enable board for player
   boardDisabled = false;
@@ -396,6 +417,14 @@ function updateCell(index: number) {
     span.className = 'cell-mark-text';
     span.textContent = 'O';
     cell.appendChild(span);
+  }
+
+  // Update tappable style for this cell specifically
+  // (full update will be called after, but this keeps things correct)
+  if (!gameOver && mark === '') {
+    cell.classList.add('cell--tappable');
+  } else {
+    cell.classList.remove('cell--tappable');
   }
 }
 
@@ -444,6 +473,9 @@ function resetGame() {
   gameOver = false;
   boardDisabled = false;
   currentTurn = 'X';
+
+  // Restore tappable styles for all empty cells
+  updateTappableStyles();
 
   // Hide result
   resultEl.style.display = 'none';
