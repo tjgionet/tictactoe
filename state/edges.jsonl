@@ -216,3 +216,4 @@
 {"op":"edge","edge":{"src":"45530c27-5917-4b0d-baa5-5165f157cc44","dst":"J-18","kind":"challenges"}}
 {"op":"edge","edge":{"src":"54e917a3-9d4f-4e9d-ac00-700459c767e6","dst":"J-19","kind":"challenges"}}
 {"op":"edge","edge":{"src":"f6091742-028f-49b2-ba2d-11c4caa7c2f4","dst":"J-20","kind":"challenges"}}
+{"op":"edge","edge":{"src":"684aa969-ea79-4025-a524-c9ff331afd82","dst":"0261bbbb-2e72-4fc8-816b-026410a7827a","kind":"supersedes"}}
