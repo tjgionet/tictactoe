@@ -225,3 +225,4 @@
 {"op":"edge","edge":{"src":"ab3c2463-f0f6-41f0-95dc-88da6b9277cb","dst":"f6091742-028f-49b2-ba2d-11c4caa7c2f4","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-18/background-tint.spec.ts","dst":"J-18","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-17/no-tap-residue.spec.ts","dst":"J-17","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-14/turn-indicator-picture.spec.ts","dst":"J-14","kind":"proves"}}
