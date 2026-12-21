@@ -114,6 +114,7 @@ body {
   justify-content: center;
   width: 96px;
   height: 96px;
+  /* J-18: same background for all cells regardless of mark */
   background-color: #ffffff;
   border: 3px solid #333;
   border-radius: 8px;
@@ -136,14 +137,15 @@ body {
   color: transparent;
 }
 
+/* J-18: X and O cells share the same background colour — no tint difference */
 .cell[data-mark="X"] {
   color: #111111;
-  background-color: #fff8f0;
+  background-color: #ffffff;
 }
 
 .cell[data-mark="O"] {
   color: #111111;
-  background-color: #f0f8ff;
+  background-color: #ffffff;
 }
 
 /* J-10: Tappable style for empty cells during active play */
