@@ -25,6 +25,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  padding: 8px;
 }
 
 /* J-7: Game title */
@@ -180,11 +181,12 @@ body {
 
 /* Result announcement */
 .result-announcement {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: bold;
   padding: 16px 24px;
   border-radius: 12px;
   min-width: 280px;
+  max-width: 340px;
   text-align: center;
   color: #fff;
 }
@@ -201,7 +203,7 @@ body {
   background-color: #e07800;
 }
 
-/* New game button — always visible, large tap target */
+/* New game button — normal state (during play): visible but modest */
 .new-game-btn {
   display: flex;
   align-items: center;
@@ -234,6 +236,30 @@ body {
   flex-shrink: 0;
   width: 32px;
   height: 32px;
+}
+
+/* J-13: After game over, make the play-again button much more prominent */
+.new-game-btn--prominent {
+  min-width: 300px;
+  min-height: 110px;
+  font-size: 32px;
+  padding: 20px 32px;
+  background-color: #1a7f1a;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.new-game-btn--prominent:hover {
+  background-color: #228b22;
+}
+
+.new-game-btn--prominent:active {
+  background-color: #145214;
+}
+
+.new-game-btn--prominent .new-game-icon {
+  width: 44px;
+  height: 44px;
 }
 
 /* Turn indicator */
