@@ -306,7 +306,7 @@ body {
   height: 44px;
 }
 
-/* Turn indicator */
+/* J-8 / J-14: Turn indicator — player picture + mark SVG, no words */
 .turn-indicator {
   font-size: 24px;
   font-weight: bold;
@@ -321,8 +321,16 @@ body {
   min-height: 56px;
 }
 
-.turn-indicator-mark svg {
+/* J-14: Player picture emoji in the turn indicator */
+.turn-indicator-picture {
+  font-size: 32px;
+  line-height: 1;
+  display: inline-block;
+}
+
+.turn-indicator svg {
   width: 36px;
   height: 36px;
   vertical-align: middle;
+  flex-shrink: 0;
 }
