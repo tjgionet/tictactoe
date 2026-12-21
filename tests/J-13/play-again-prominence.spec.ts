@@ -19,7 +19,7 @@ import { test, expect } from '@playwright/test';
 async function reachGameOver(page: import('@playwright/test').Page) {
   // Pin Math.random to always return 0 so bot picks the lowest-index empty cell.
   await page.addInitScript(() => {
-    (window as any).Math = Object.assign({}, Math, { random: () => 0 });
+    Math.random = () => 0;
   });
   await page.goto('/');
 
@@ -205,7 +205,7 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     // After game ends it must. We verify the button's size GROWS or was already largest.
     // Specifically: the rendered area of the button after game-over >= its area during play.
     await page.addInitScript(() => {
-      (window as any).Math = Object.assign({}, Math, { random: () => 0 });
+      Math.random = () => 0;
     });
     await page.goto('/');
 
