@@ -319,6 +319,25 @@ function updateTappableStyles() {
   }
 }
 
+/**
+ * Make the play-again button visually prominent after game over.
+ */
+function makeButtonProminent() {
+  newGameBtn.classList.add('new-game-btn--prominent');
+  // Update the SVG icon size to match the larger button
+  btnSvg.setAttribute('width', '44');
+  btnSvg.setAttribute('height', '44');
+}
+
+/**
+ * Restore the button to its normal (non-prominent) state.
+ */
+function makeButtonNormal() {
+  newGameBtn.classList.remove('new-game-btn--prominent');
+  btnSvg.setAttribute('width', '32');
+  btnSvg.setAttribute('height', '32');
+}
+
 function handleCellClick(index: number) {
   if (gameOver) return;
   if (boardDisabled) return;
@@ -458,6 +477,9 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   }
 
   resultEl.style.display = 'block';
+
+  // J-13: Make the play-again button the most visually prominent element
+  makeButtonProminent();
 }
 
 function resetGame() {
@@ -487,6 +509,9 @@ function resetGame() {
   resultEl.setAttribute('data-result', '');
   resultEl.textContent = '';
   resultEl.className = 'result-announcement';
+
+  // J-13: Restore button to normal size
+  makeButtonNormal();
 
   // Show invitation and identity panel again for new game
   showInvitation();
