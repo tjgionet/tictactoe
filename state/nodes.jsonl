@@ -298,3 +298,5 @@
 {"op":"status","id":"b96de18e-9910-4e1b-ad5e-492b74fa2242","status":"superseded"}
 {"op":"node","node":{"id":"8cd02ff3-8b76-488e-9246-e7e5f5593ffa","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 645ee599-a923-465f-ba68-81f05dbb089e","payload":{"findingId":"645ee599-a923-465f-ba68-81f05dbb089e","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-12: New Game replaced or pictured), proven and live.","at":"2026-12-21T11:59:12.456Z"},"status":"open"}}
 {"op":"status","id":"645ee599-a923-465f-ba68-81f05dbb089e","status":"superseded"}
+{"op":"node","node":{"id":"7a95dcb9-dedb-46ab-80bb-35f52555a928","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of d395a933-bc52-49be-b13f-bd0de164cdd0","payload":{"findingId":"d395a933-bc52-49be-b13f-bd0de164cdd0","by":"tjgionet","reason":"Owner 2026-12-21: addressed by tic-tac-toe-v2 (J-10: empty cells look tappable), proven and live.","at":"2026-12-21T12:00:23.051Z"},"status":"open"}}
+{"op":"status","id":"d395a933-bc52-49be-b13f-bd0de164cdd0","status":"superseded"}
