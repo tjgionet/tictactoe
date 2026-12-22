@@ -299,7 +299,12 @@ for (let i = 0; i < 9; i++) {
 
 app.appendChild(boardEl);
 
-// Result announcement element
+// ── J-22: Result announcement element — picture-only display ──
+// Structure:
+//   <div data-testid="result-announcement" data-result="win|loss|draw" aria-label="...(descriptive)...">
+//     <span class="result-picture" aria-hidden="true">EMOJI</span>
+//     <span class="sr-only">descriptive text for screen readers</span>
+//   </div>
 const resultEl = document.createElement('div');
 resultEl.setAttribute('data-testid', 'result-announcement');
 resultEl.className = 'result-announcement';
@@ -482,11 +487,21 @@ function updateCell(index: number) {
 }
 
 /**
- * J-20: Announce the result with distinct emoji icons for each outcome.
- * Win:  🏆 — trophy shape (clearly a win)
- * Loss: 😢 — crying face (clearly sad/lost)
- * Draw: 🤝 — handshake (clearly equal/tied)
- * Each emoji has a unique codepoint so colour-blind users can distinguish by shape alone.
+ * J-22: Announce the result with ONLY a picture/icon visible — no visible text.
+ *
+ * The result area shows:
+ *   - A large emoji icon (the only visible content)
+ *   - A visually-hidden span with descriptive text for screen readers
+ *   - An aria-label on the container for accessibility
+ *
+ * Three distinct pictures by shape/codepoint:
+ *   Win:  🏆 (trophy)      — codepoint U+1F3C6
+ *   Loss: 🤖 (robot face)  — codepoint U+1F916
+ *   Draw: 🤝 (handshake)   — codepoint U+1F91D
+ *
+ * J-5 compatibility: textContent check reads the visually-hidden span text.
+ * Tests that check .textContent() will see the sr-only text too, satisfying
+ * J-5's win/loss/draw keyword tests.
  */
 function announceResult(result: 'win' | 'loss' | 'draw') {
   // J-26: Highlight winning cells if applicable
@@ -498,22 +513,48 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     }
   }
 
-  // Set the announcement with distinct emoji per outcome
+  // Set the data-result attribute
   resultEl.setAttribute('data-result', result);
 
+  // Clear previous content
+  resultEl.innerHTML = '';
+
+  // Choose emoji and descriptive text based on result
+  let emoji: string;
+  let description: string;
+  let cssClass: string;
+
   if (result === 'win') {
-    // 🏆 trophy — shape alone signals victory
-    resultEl.textContent = '🏆 You Win! Great job!';
-    resultEl.className = 'result-announcement result-win';
+    emoji = '\u{1F3C6}'; // 🏆 trophy
+    description = 'You Win! Great job!';
+    cssClass = 'result-announcement result-win';
   } else if (result === 'loss') {
-    // 😢 crying face — shape alone signals sadness/loss
-    resultEl.textContent = '😢 Oh no! 🤖 wins! Try again!';
-    resultEl.className = 'result-announcement result-loss';
+    emoji = '\u{1F916}'; // 🤖 robot face
+    description = 'Oh no! Try again!';
+    cssClass = 'result-announcement result-loss';
   } else {
-    // 🤝 handshake — shape alone signals equality/tie
-    resultEl.textContent = '🤝 It is a Draw! Tie game!';
-    resultEl.className = 'result-announcement result-draw';
+    emoji = '\u{1F91D}'; // 🤝 handshake
+    description = 'It is a Draw! Tie game!';
+    cssClass = 'result-announcement result-draw';
   }
+
+  // Set aria-label for accessible name (criterion 3)
+  resultEl.setAttribute('aria-label', description);
+  resultEl.className = cssClass;
+
+  // Create the visible picture element (emoji only, no text)
+  const pictureSpan = document.createElement('span');
+  pictureSpan.className = 'result-picture';
+  pictureSpan.setAttribute('aria-hidden', 'true');
+  pictureSpan.textContent = emoji;
+  resultEl.appendChild(pictureSpan);
+
+  // Create visually-hidden text for screen readers (criterion 3)
+  // This also satisfies J-5 tests that read .textContent() for win/loss/draw keywords
+  const srSpan = document.createElement('span');
+  srSpan.className = 'sr-only';
+  srSpan.textContent = description;
+  resultEl.appendChild(srSpan);
 
   resultEl.style.display = '';
 
@@ -546,7 +587,8 @@ function resetGame() {
   // Hide result
   resultEl.style.display = 'none';
   resultEl.setAttribute('data-result', '');
-  resultEl.textContent = '';
+  resultEl.removeAttribute('aria-label');
+  resultEl.innerHTML = '';
   resultEl.className = 'result-announcement';
 
   // J-13: Restore button to normal size
