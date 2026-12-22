@@ -7,6 +7,8 @@
 
 html, body {
   touch-action: manipulation;
+  /* Prevent any overflow that would cause scrolling */
+  overflow: hidden;
 }
 
 body {
@@ -14,10 +16,13 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  min-height: 100vh;
+  /* Use 100dvh to fit exactly the viewport on mobile */
+  height: 100dvh;
+  max-height: 100dvh;
   background-color: #f0f0f0;
   touch-action: manipulation;
   padding: 0;
+  overflow: hidden;
 }
 
 #app {
@@ -25,39 +30,46 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
+  /* Compact gap to fit everything in 667px */
+  gap: 4px;
+  padding: 4px 8px;
   width: 100%;
   max-width: 375px;
+  /* Fit entirely in the viewport without scrolling */
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
 }
 
 /* J-7: Game title */
 .game-title {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: bold;
   color: #222;
   letter-spacing: 1px;
   text-align: center;
   margin-bottom: 0;
   line-height: 1.1;
+  flex-shrink: 0;
 }
 
 /* J-7: Tap invitation */
 .tap-invitation {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: bold;
   color: #444;
   background: #fff;
   border: 2px dashed #888;
   border-radius: 10px;
-  padding: 6px 12px;
+  padding: 4px 10px;
   text-align: center;
   width: 100%;
   max-width: 340px;
-  min-height: 36px;
+  min-height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 /* J-9: Identity panel — always visible (J-15) */
@@ -65,25 +77,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 6px;
+  padding: 4px 8px;
   background: #fff;
   border-radius: 10px;
   border: 2px solid #333;
-  min-height: 56px;
+  min-height: 48px;
   width: 100%;
   max-width: 340px;
+  flex-shrink: 0;
 }
 
 .identity-card {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .identity-picture {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
 }
 
@@ -101,16 +114,17 @@ body {
   font-size: 16px;
   font-weight: bold;
   color: #666;
-  padding: 0 4px;
+  padding: 0 3px;
 }
 
 .board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 6px;
-  width: 294px;
-  height: 294px;
+  gap: 5px;
+  /* Board size chosen to fit within 375px wide viewport and leave room for other elements */
+  width: 270px;
+  height: 270px;
   touch-action: manipulation;
   flex-shrink: 0;
 }
@@ -119,8 +133,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 94px;
-  height: 94px;
+  width: 86px;
+  height: 86px;
   /* J-18: same background for all cells regardless of mark */
   background-color: #ffffff;
   border: 3px solid #333;
@@ -202,8 +216,8 @@ body {
 
 /* SVG marks inside cells */
 .cell-mark-svg {
-  width: 60px;
-  height: 60px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
 }
 
@@ -230,15 +244,16 @@ body {
 
 /* Result announcement */
 .result-announcement {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: bold;
-  padding: 10px 16px;
+  padding: 6px 12px;
   border-radius: 10px;
   width: 100%;
   max-width: 340px;
   text-align: center;
   color: #fff;
   line-height: 1.3;
+  flex-shrink: 0;
 }
 
 .result-win {
@@ -258,12 +273,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   max-width: 340px;
+  /* Use min-height to satisfy J-6 test: at least 80px */
   min-height: 80px;
-  padding: 10px 16px;
-  font-size: 20px;
+  padding: 8px 14px;
+  font-size: 18px;
   font-weight: bold;
   border: none;
   border-radius: 12px;
@@ -293,8 +309,8 @@ body {
 
 /* J-13: After game over, make the play-again button much more prominent */
 .new-game-btn--prominent {
-  font-size: 24px;
-  padding: 14px 20px;
+  font-size: 20px;
+  padding: 10px 16px;
   background-color: #1a7f1a;
   border-radius: 16px;
   box-shadow: 0 6px 24px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
@@ -321,25 +337,26 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 4px 10px;
   background: #fff;
   border-radius: 8px;
   border: 2px solid #333;
-  min-height: 48px;
+  min-height: 44px;
   width: 100%;
   max-width: 340px;
+  flex-shrink: 0;
 }
 
 /* J-14: Player picture emoji in the turn indicator */
 .turn-indicator-picture {
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1;
   display: inline-block;
 }
 
 .turn-indicator svg {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   vertical-align: middle;
   flex-shrink: 0;
 }
