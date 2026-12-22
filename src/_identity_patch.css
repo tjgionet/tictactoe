@@ -1,0 +1,14 @@
+.identity-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px 8px;
+  background: #fff;
+  border-radius: 10px;
+  border: 2px solid #333;
+  min-height: 48px;
+  width: 100%;
+  max-width: 340px;
+  flex-shrink: 0;
+}
