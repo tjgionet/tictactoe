@@ -635,3 +635,5 @@
 {"op":"status","id":"878dd94f-731e-41bb-898e-6dc82554e0ac","status":"superseded"}
 {"op":"node","node":{"id":"11b6d235-04f5-4355-8bed-c52e9f12a529","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 8875e73e-d1fb-4445-ba23-e6bb19350393","payload":{"findingId":"8875e73e-d1fb-4445-ba23-e6bb19350393","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: keep it. Play Again before the first move does no harm, and v1/v2 jobs require it to be always available.","at":"2026-12-22T03:31:35.665Z"},"status":"open"}}
 {"op":"status","id":"8875e73e-d1fb-4445-ba23-e6bb19350393","status":"superseded"}
+{"op":"node","node":{"id":"6e5ed54d-4632-4bbb-8388-1adf693c4681","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 204c5c42-74f8-4c53-a388-32b3ca63eada","payload":{"findingId":"204c5c42-74f8-4c53-a388-32b3ca63eada","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: stale. On the live v3 page the identity panel stays visible at game end.","at":"2026-12-22T03:32:34.423Z"},"status":"open"}}
+{"op":"status","id":"204c5c42-74f8-4c53-a388-32b3ca63eada","status":"superseded"}
