@@ -46,7 +46,11 @@ body {
   flex-shrink: 0;
 }
 
-/* J-7: Tap invitation */
+/*
+ * J-7 / J-21: Tap invitation — wordless animated graphic.
+ * No visible text. Contains an SVG with an animated pointing hand.
+ * The aria-label on the element provides accessible text for screen readers.
+ */
 .tap-invitation {
   font-size: 14px;
   font-weight: bold;
@@ -58,11 +62,29 @@ body {
   text-align: center;
   width: 100%;
   max-width: 340px;
-  min-height: 32px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+/* J-21: Animated pointing hand inside the invitation */
+.tap-invitation-hand {
+  display: block;
+  width: 48px;
+  height: 48px;
+  /* Animate: bounce up and down once-and-repeat, but NOT infinite on a button/interactive element.
+     The invitation is not a button — it is a decorative div, so animation is safe.
+     We use a gentle bounce that plays continuously to draw the eye. */
+  animation: tap-bounce 1s ease-in-out infinite;
+}
+
+@keyframes tap-bounce {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(6px); }
+  60%  { transform: translateY(6px); }
+  100% { transform: translateY(0); }
 }
 
 /* J-9: Identity panel — always visible (J-15) */

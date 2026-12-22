@@ -194,11 +194,33 @@ identityPanelEl.appendChild(oCard);
 
 app.appendChild(identityPanelEl);
 
-// ── J-7: Tap invitation ───────────────────────────────────────────────────
+// ── J-7 / J-21: Tap invitation — wordless animated graphic ───────────────────────────────────────────────
 const tapInvitationEl = document.createElement('div');
 tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
 tapInvitationEl.className = 'tap-invitation';
-tapInvitationEl.textContent = '👆 Tap a square to start!';
+tapInvitationEl.setAttribute('aria-label', 'Tap a square to start the game');
+
+// Create the animated hand SVG pointing down
+const handSvg = document.createElementNS(svgNS, 'svg');
+handSvg.setAttribute('width', '48');
+handSvg.setAttribute('height', '48');
+handSvg.setAttribute('viewBox', '0 0 48 48');
+handSvg.setAttribute('aria-hidden', 'true');
+handSvg.setAttribute('class', 'tap-invitation-hand');
+
+// Hand emoji rendered as SVG text node (visually it's the emoji character)
+// We use a text element so it shows as the pointing finger emoji
+const handText = document.createElementNS(svgNS, 'text');
+handText.setAttribute('x', '50%');
+handText.setAttribute('y', '50%');
+handText.setAttribute('dominant-baseline', 'middle');
+handText.setAttribute('text-anchor', 'middle');
+handText.setAttribute('font-size', '36');
+handText.textContent = '👆';
+handSvg.appendChild(handText);
+
+tapInvitationEl.appendChild(handSvg);
+
 app.appendChild(tapInvitationEl);
 
 // Track whether the first move has been made in the current game
