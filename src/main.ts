@@ -467,7 +467,7 @@ function updateCell(index: number) {
  * Each emoji has a unique codepoint so colour-blind users can distinguish by shape alone.
  */
 function announceResult(result: 'win' | 'loss' | 'draw') {
-  // Highlight winning cells if applicable
+  // J-26: Highlight winning cells if applicable
   const winResult = checkWinner(board);
   if (winResult) {
     for (const idx of winResult.line) {
