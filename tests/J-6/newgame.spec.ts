@@ -212,7 +212,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/07b-child-taps-first.png' });
   });
 
-  test('8. The new-game button contains a recognisable icon or image alongside text', async ({ page }) => {
+  test('8. The new-game button contains a recognisable icon or image, and a readable accessible name', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -250,11 +250,9 @@ test.describe('J-6: new-game and rematch controls', () => {
 
     expect(hasIconElement).toBe(true);
 
-    // Also assert the button still has some human-readable text label
-    const text = await btn.innerText();
-    // Strip common icon unicode chars and whitespace, check text remains
-    const stripped = text.replace(/[↺↻🔄🔃▶⟳⟲\s]/gu, '');
-    expect(stripped.length).toBeGreaterThan(0);
+    // The button still has a human-readable label. Since v4 (PRD-004, J-23) it shows no visible words, so the label
+    // is its accessible name, for screen readers (locked-test change, ADR-0028).
+    await expect(btn).toHaveAccessibleName(/\p{L}{2,}/u);
 
     await page.screenshot({ path: 'tests/J-6/screenshots/08-icon-and-label.png' });
   });
