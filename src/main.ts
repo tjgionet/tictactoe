@@ -123,13 +123,13 @@ gameTitleEl.className = 'game-title';
 gameTitleEl.textContent = 'Tic Tac Toe';
 app.appendChild(gameTitleEl);
 
-// ── J-9: Identity panel ───────────────────────────────────────────────────
-// J-15: Panel is ALWAYS visible (before, during, and after every game)
+// ── J-9 / J-15 / J-16: Identity panel ────────────────────────────────────
+// Always visible (J-15). Fully pictographic — no text words (J-16).
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
 
-// Child (X) card
+// Child (X) card — emoji picture + SVG X mark, no text
 const xCard = document.createElement('div');
 xCard.className = 'identity-card';
 xCard.setAttribute('data-player-mark', 'X');
@@ -139,23 +139,44 @@ xPicture.className = 'identity-picture';
 xPicture.textContent = '🧒';
 xCard.appendChild(xPicture);
 
-const xSvgEl = createXSvgSmall(36);
-xCard.appendChild(xSvgEl);
-
-const xLabel = document.createElement('span');
-xLabel.className = 'identity-label';
-xLabel.textContent = 'You = X';
-xCard.appendChild(xLabel);
+// SVG X mark (two lines)
+const xCardSvg = createXSvgSmall(36);
+xCard.appendChild(xCardSvg);
 
 identityPanelEl.appendChild(xCard);
 
-// VS divider
+// VS divider — rendered as an SVG graphic (two crossed swords / versus icon),
+// no text at all
 const vsDivider = document.createElement('span');
 vsDivider.className = 'identity-vs';
-vsDivider.textContent = 'vs';
+// SVG graphic to separate the two cards (crossed swords icon)
+const vsSvg = document.createElementNS(svgNS, 'svg');
+vsSvg.setAttribute('width', '28');
+vsSvg.setAttribute('height', '28');
+vsSvg.setAttribute('viewBox', '0 0 24 24');
+vsSvg.setAttribute('fill', 'none');
+vsSvg.setAttribute('aria-hidden', 'true');
+// Two circles (representing a versus / battle symbol)
+const vsCircle1 = document.createElementNS(svgNS, 'circle');
+vsCircle1.setAttribute('cx', '8');
+vsCircle1.setAttribute('cy', '12');
+vsCircle1.setAttribute('r', '5');
+vsCircle1.setAttribute('stroke', '#888');
+vsCircle1.setAttribute('stroke-width', '2');
+vsCircle1.setAttribute('fill', 'none');
+const vsCircle2 = document.createElementNS(svgNS, 'circle');
+vsCircle2.setAttribute('cx', '16');
+vsCircle2.setAttribute('cy', '12');
+vsCircle2.setAttribute('r', '5');
+vsCircle2.setAttribute('stroke', '#888');
+vsCircle2.setAttribute('stroke-width', '2');
+vsCircle2.setAttribute('fill', 'none');
+vsSvg.appendChild(vsCircle1);
+vsSvg.appendChild(vsCircle2);
+vsDivider.appendChild(vsSvg);
 identityPanelEl.appendChild(vsDivider);
 
-// Robot (O) card — use "🤖 Robot" so 'Bot' never appears alone
+// Robot (O) card — emoji picture + SVG O mark, no text
 const oCard = document.createElement('div');
 oCard.className = 'identity-card';
 oCard.setAttribute('data-bot-mark', 'O');
@@ -165,14 +186,9 @@ oPicture.className = 'identity-picture';
 oPicture.textContent = '🤖';
 oCard.appendChild(oPicture);
 
-const oSvgEl = createOSvgSmall(36);
-oCard.appendChild(oSvgEl);
-
-const oLabel = document.createElement('span');
-oLabel.className = 'identity-label';
-// Use '🤖 Robot' — child-friendly, no bare 'Bot'
-oLabel.textContent = '🤖 Robot = O';
-oCard.appendChild(oLabel);
+// SVG O mark (circle)
+const oCardSvg = createOSvgSmall(36);
+oCard.appendChild(oCardSvg);
 
 identityPanelEl.appendChild(oCard);
 
@@ -462,7 +478,7 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     resultEl.className = 'result-announcement result-win';
   } else if (result === 'loss') {
     // J-12: child-friendly loss message with emoji picture — no bare 'Bot'
-    resultEl.textContent = '😮 Oh no! 🤖 Robot wins! Try again!';
+    resultEl.textContent = '😮 Oh no! 🤖 wins! Try again!';
     resultEl.className = 'result-announcement result-loss';
   } else {
     // J-12: child-friendly draw message with emoji picture
