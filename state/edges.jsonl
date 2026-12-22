@@ -296,3 +296,4 @@
 {"op":"edge","edge":{"src":"tests/J-26/winning-line.spec.ts","dst":"J-26","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-21/invitation-animated.spec.ts","dst":"J-21","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-22/result-pictures.spec.ts","dst":"J-22","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-23/play-again-icon.spec.ts","dst":"J-23","kind":"proves"}}
