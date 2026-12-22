@@ -276,3 +276,13 @@
 {"op":"edge","edge":{"src":"11b6d235-04f5-4355-8bed-c52e9f12a529","dst":"8875e73e-d1fb-4445-ba23-e6bb19350393","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"6e5ed54d-4632-4bbb-8388-1adf693c4681","dst":"204c5c42-74f8-4c53-a388-32b3ca63eada","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"767d007f-cb9d-41a9-b0ab-53199aad5072","dst":"d9f8b3dd-dd78-4592-8d35-91e029a33763","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"8025256c-c9b3-440c-bab7-8b38aa471d5e","dst":"c5d18697-ce96-479a-82f2-b8c3a9f7e10c","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"56362045-1976-49b8-a3b5-4f56049aa025","dst":"5c386d92-7737-4f7c-a25e-fe720011f4f5","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"6db846ac-4581-44f3-ba39-e92ec7fd94ad","dst":"661876d4-dd7c-4dfe-a4d7-17d9fe19b2ba","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"bb6e94f8-5802-45d5-82b5-bd5c1c4c1907","dst":"J-21","kind":"challenges"}}
+{"op":"edge","edge":{"src":"ff922add-2f12-462a-a97d-cca7287eb827","dst":"J-23","kind":"challenges"}}
+{"op":"edge","edge":{"src":"2a99c4f4-4d1b-446a-a1ce-babd14591c75","dst":"J-23","kind":"challenges"}}
+{"op":"edge","edge":{"src":"cf64a9ce-bb4f-47ab-aa0e-57f3291a1bd9","dst":"J-24","kind":"challenges"}}
+{"op":"edge","edge":{"src":"c95e86e8-3cac-426f-a05c-7ec06a35d956","dst":"J-25","kind":"challenges"}}
+{"op":"edge","edge":{"src":"52e8a92f-e54f-4dfa-819e-9e530b2cec29","dst":"J-26","kind":"challenges"}}
+{"op":"edge","edge":{"src":"870464ff-2dc4-4ac2-93fe-b31d0672b091","dst":"J-27","kind":"challenges"}}
