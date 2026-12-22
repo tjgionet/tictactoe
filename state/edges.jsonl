@@ -227,3 +227,4 @@
 {"op":"edge","edge":{"src":"tests/J-17/no-tap-residue.spec.ts","dst":"J-17","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-14/turn-indicator-picture.spec.ts","dst":"J-14","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-15/identity-panel-visibility.spec.ts","dst":"J-15","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-16/identity-panel-pictures.spec.ts","dst":"J-16","kind":"proves"}}
