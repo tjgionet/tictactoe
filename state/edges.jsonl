@@ -298,3 +298,4 @@
 {"op":"edge","edge":{"src":"tests/J-22/result-pictures.spec.ts","dst":"J-22","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-23/play-again-icon.spec.ts","dst":"J-23","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-25/turn-indicator-prominence.spec.ts","dst":"J-25","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-24/identity-panel-redesign.spec.ts","dst":"J-24","kind":"proves"}}
