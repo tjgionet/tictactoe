@@ -124,10 +124,6 @@ gameTitleEl.textContent = 'Tic Tac Toe';
 app.appendChild(gameTitleEl);
 
 // ── J-9 / J-15 / J-16 / J-24: Identity panel ─────────────────────────────
-// Always visible (J-15). Fully pictographic — no text words (J-16).
-// J-24: Each player picture is directly beside their own mark.
-//       No connector symbol (no SVG icon, no text, no arrow) between pairs.
-//       The two pairs are separated by space (gap in flexbox) only.
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -142,15 +138,10 @@ xPicture.className = 'identity-picture';
 xPicture.textContent = '\u{1F9D2}'; // 🧒
 xCard.appendChild(xPicture);
 
-// SVG X mark (two lines) directly beside the emoji — no element between them
 const xCardSvg = createXSvgSmall(32);
 xCard.appendChild(xCardSvg);
 
 identityPanelEl.appendChild(xCard);
-
-// J-24: NO connector element between the two cards.
-// The visual separation is achieved purely via CSS gap/spacing.
-// (The old vsDivider with its SVG icon has been removed entirely.)
 
 // Robot (O) card — emoji picture + SVG O mark, no text
 const oCard = document.createElement('div');
@@ -162,7 +153,6 @@ oPicture.className = 'identity-picture';
 oPicture.textContent = '\u{1F916}'; // 🤖
 oCard.appendChild(oPicture);
 
-// SVG O mark (circle) directly beside the emoji — no element between them
 const oCardSvg = createOSvgSmall(32);
 oCard.appendChild(oCardSvg);
 
@@ -170,13 +160,12 @@ identityPanelEl.appendChild(oCard);
 
 app.appendChild(identityPanelEl);
 
-// ── J-7 / J-21: Tap invitation — wordless animated graphic ───────────────────────────────────────────────
+// ── J-7 / J-21: Tap invitation ───────────────────────────────────────────────
 const tapInvitationEl = document.createElement('div');
 tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
 tapInvitationEl.className = 'tap-invitation';
 tapInvitationEl.setAttribute('aria-label', 'Tap a square to start the game');
 
-// Create the animated hand SVG pointing down
 const handSvg = document.createElementNS(svgNS, 'svg');
 handSvg.setAttribute('width', '48');
 handSvg.setAttribute('height', '48');
@@ -184,8 +173,6 @@ handSvg.setAttribute('viewBox', '0 0 48 48');
 handSvg.setAttribute('aria-hidden', 'true');
 handSvg.setAttribute('class', 'tap-invitation-hand');
 
-// Hand emoji rendered as SVG text node (visually it's the emoji character)
-// We use a text element so it shows as the pointing finger emoji
 const handText = document.createElementNS(svgNS, 'text');
 handText.setAttribute('x', '50%');
 handText.setAttribute('y', '50%');
@@ -212,7 +199,7 @@ function hideInvitation() {
   firstMoveMade = true;
 }
 
-// ── J-8 / J-14 / J-25: Turn indicator — player picture paired with mark symbol ──
+// ── J-8 / J-14 / J-25: Turn indicator ──
 const turnIndicatorEl = document.createElement('div');
 turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
 turnIndicatorEl.className = 'turn-indicator';
@@ -225,32 +212,23 @@ function updateTurnIndicator() {
   turnIndicatorEl.innerHTML = '';
 
   if (gameOver) {
-    // J-25: Hide the turn indicator when game is over — no panel appears active
-    // on the result screen. Use display:none so it is truly hidden.
     turnIndicatorEl.style.display = 'none';
     return;
   }
 
-  // J-25: Make sure it's visible during active game (all phases including bot thinking)
   turnIndicatorEl.style.display = '';
 
   if (currentTurn === 'X') {
-    // Child picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
     pictureSpan.className = 'turn-indicator-picture';
     pictureSpan.textContent = '\u{1F9D2}'; // 🧒 child
     turnIndicatorEl.appendChild(pictureSpan);
-
-    // X mark SVG only — no text letter beside it
     turnIndicatorEl.appendChild(createXSvgSmall(32));
   } else {
-    // Robot picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
     pictureSpan.className = 'turn-indicator-picture';
     pictureSpan.textContent = '\u{1F916}'; // 🤖 robot
     turnIndicatorEl.appendChild(pictureSpan);
-
-    // O mark SVG only — no text letter beside it
     turnIndicatorEl.appendChild(createOSvgSmall(32));
   }
 }
@@ -283,15 +261,12 @@ resultEl.className = 'result-announcement';
 resultEl.style.display = 'none';
 app.appendChild(resultEl);
 
-// ── J-23: New game button — wordless, only SVG icon, accessible name via aria-label ──
-// J-6 test 8 checks toHaveAccessibleName — Playwright computes accessible name
-// from aria-label when button has no visible text. So aria-label satisfies both.
+// ── J-23: New game button ──
 const newGameBtn = document.createElement('button');
 newGameBtn.setAttribute('data-testid', 'new-game');
 newGameBtn.setAttribute('aria-label', 'Play Again');
 newGameBtn.className = 'new-game-btn';
 
-// SVG circular replay/refresh icon — the ONLY visible content
 const btnSvg = document.createElementNS(svgNS, 'svg');
 btnSvg.setAttribute('width', '32');
 btnSvg.setAttribute('height', '32');
@@ -304,9 +279,6 @@ const btnPath = document.createElementNS(svgNS, 'path');
 btnPath.setAttribute('d', 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z');
 btnSvg.appendChild(btnPath);
 newGameBtn.appendChild(btnSvg);
-
-// J-23: No visible text. Accessible name comes from aria-label attribute.
-// No <span> with alphabetic text.
 
 newGameBtn.addEventListener('click', resetGame);
 app.appendChild(newGameBtn);
@@ -381,11 +353,13 @@ function handleCellClick(index: number) {
   // Disable board while bot is thinking
   boardDisabled = true;
 
-  // Bot places O after a delay (200 ms, within the required 100-500 ms range)
+  // J-28: Bot places O after a random delay between 0.8 s and 1.2 s
+  // Use Math.random() to draw from a uniform distribution [0.8, 1.2]
+  const delay = 800 + Math.random() * 400;
   botTimerId = setTimeout(() => {
     botTimerId = null;
     botMove();
-  }, 200);
+  }, delay);
 }
 
 function botMove() {
@@ -465,13 +439,6 @@ function updateCell(index: number) {
 
 /**
  * J-22: Announce the result with ONLY emoji pictures, no visible words.
- * The result element shows only an emoji icon; accessible name is on aria-label.
- * - Win (child):  🏆 trophy
- * - Loss (robot): 🤖 robot face
- * - Draw:         🤝 handshake
- *
- * Each has a unique codepoint — colourblind users can tell them apart by shape.
- * Text is hidden with sr-only technique for screen readers.
  */
 function announceResult(result: 'win' | 'loss' | 'draw') {
   // J-26: Highlight winning cells if applicable
@@ -489,20 +456,16 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   // Clear previous content
   resultEl.innerHTML = '';
 
-  // Set accessible label on the element itself (screen readers read this)
-  // Set class for styling
   if (result === 'win') {
     resultEl.setAttribute('aria-label', 'You win! Great job!');
     resultEl.className = 'result-announcement result-win';
 
-    // Large emoji icon — the ONLY visible content
     const icon = document.createElement('span');
     icon.className = 'result-icon';
     icon.textContent = '\u{1F3C6}'; // 🏆
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
-    // Visually hidden accessible text (sr-only)
     const srText = document.createElement('span');
     srText.className = 'sr-only';
     srText.textContent = 'You win! Great job!';
@@ -512,14 +475,12 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     resultEl.setAttribute('aria-label', 'Oh no! Robot wins! Try again!');
     resultEl.className = 'result-announcement result-loss';
 
-    // Large emoji icon — robot face (distinct shape from trophy and handshake)
     const icon = document.createElement('span');
     icon.className = 'result-icon';
     icon.textContent = '\u{1F916}'; // 🤖
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
-    // Visually hidden accessible text (sr-only)
     const srText = document.createElement('span');
     srText.className = 'sr-only';
     srText.textContent = 'Oh no! Robot wins! Try again!';
@@ -530,14 +491,12 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     resultEl.setAttribute('aria-label', 'It is a draw! Tie game!');
     resultEl.className = 'result-announcement result-draw';
 
-    // Large emoji icon — handshake (distinct shape from trophy and robot)
     const icon = document.createElement('span');
     icon.className = 'result-icon';
     icon.textContent = '\u{1F91D}'; // 🤝
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
-    // Visually hidden accessible text (sr-only)
     const srText = document.createElement('span');
     srText.className = 'sr-only';
     srText.textContent = 'It is a draw! Tie game!';
