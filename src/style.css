@@ -234,11 +234,17 @@ body {
   z-index: 1;
 }
 
-/* Result announcement */
+/*
+ * J-20: Result announcement — info display, NOT interactive.
+ * Shape: rounded rectangle (border-radius: 10px)
+ * No box-shadow (button has shadow for interactive affordance)
+ * cursor: default (not a pointer)
+ */
 .result-announcement {
   font-size: 24px;
   font-weight: bold;
   padding: 8px 14px;
+  /* Rounded rect — distinct from button's pill shape */
   border-radius: 10px;
   width: 100%;
   max-width: 340px;
@@ -250,21 +256,34 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* No box-shadow — button has shadow */
+  box-shadow: none;
+  cursor: default;
 }
 
+/* J-20: Per-outcome backgrounds with distinct border */
 .result-win {
   background-color: #2d9e2d;
+  border: 3px solid #1a6e1a;
 }
 
 .result-loss {
   background-color: #cc3333;
+  border: 3px solid #991f1f;
 }
 
 .result-draw {
   background-color: #e07800;
+  border: 3px solid #a35800;
 }
 
-/* New game button — normal state (during play): visible but modest */
+/*
+ * J-13 / J-20: New game button
+ * Shape: pill (border-radius: 999px) — clearly distinct from result announcement (rounded rect)
+ * Color: green — different from all result backgrounds
+ * Box-shadow: interactive affordance (result message has none)
+ * min-height: 80px — meets J-6 tap-target requirement in both normal and prominent states
+ */
 .new-game-btn {
   display: flex;
   align-items: center;
@@ -272,13 +291,15 @@ body {
   gap: 8px;
   width: 100%;
   max-width: 340px;
+  /* J-20: pill shape distinguishes button from result message even in greyscale */
+  border-radius: 999px;
+  /* J-6: tap target >= 80px */
   min-height: 80px;
-  padding: 8px 14px;
-  font-size: 20px;
+  padding: 8px 20px;
+  font-size: 18px;
   font-weight: bold;
   border: none;
-  border-radius: 12px;
-  background-color: #333;
+  background-color: #1a7f1a;
   color: #fff;
   cursor: pointer;
   touch-action: manipulation;
@@ -286,29 +307,33 @@ body {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
+  /* Interactive affordance: shadow that result message lacks */
+  box-shadow: 0 4px 16px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.20);
 }
 
 .new-game-btn:hover {
-  background-color: #555;
+  background-color: #228b22;
 }
 
 .new-game-btn:active {
-  background-color: #111;
+  background-color: #145214;
 }
 
 .new-game-icon {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
 }
 
-/* J-13: After game over, make the play-again button much more prominent */
+/*
+ * J-13 / J-20: After game over, make button much more prominent.
+ * Larger size, elevated shadow. Still pill-shaped.
+ */
 .new-game-btn--prominent {
-  font-size: 22px;
-  padding: 10px 16px;
+  min-height: 90px;
+  font-size: 24px;
+  padding: 12px 24px;
   background-color: #1a7f1a;
-  border-radius: 16px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+  border-radius: 999px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 3px 10px rgba(0,0,0,0.30);
 }
 
 .new-game-btn--prominent:hover {
@@ -383,7 +408,7 @@ body {
     padding: 3px 8px;
   }
   .new-game-btn {
-    min-height: 72px;
+    min-height: 80px;
     padding: 6px 12px;
     font-size: 18px;
   }

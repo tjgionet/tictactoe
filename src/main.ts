@@ -459,6 +459,13 @@ function updateCell(index: number) {
   }
 }
 
+/**
+ * J-20: Announce the result with distinct emoji icons for each outcome.
+ * Win:  🏆 — trophy shape (clearly a win)
+ * Loss: 😢 — crying face (clearly sad/lost)
+ * Draw: 🤝 — handshake (clearly equal/tied)
+ * Each emoji has a unique codepoint so colour-blind users can distinguish by shape alone.
+ */
 function announceResult(result: 'win' | 'loss' | 'draw') {
   // Highlight winning cells if applicable
   const winResult = checkWinner(board);
@@ -469,19 +476,19 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     }
   }
 
-  // Set the announcement
+  // Set the announcement with distinct emoji per outcome
   resultEl.setAttribute('data-result', result);
 
   if (result === 'win') {
-    // J-12: child-friendly win message with emoji picture
-    resultEl.textContent = '🎉 You Win! Great job!';
+    // 🏆 trophy — shape alone signals victory
+    resultEl.textContent = '🏆 You Win! Great job!';
     resultEl.className = 'result-announcement result-win';
   } else if (result === 'loss') {
-    // J-12: child-friendly loss message with emoji picture — no bare 'Bot'
-    resultEl.textContent = '😮 Oh no! 🤖 wins! Try again!';
+    // 😢 crying face — shape alone signals sadness/loss
+    resultEl.textContent = '😢 Oh no! 🤖 wins! Try again!';
     resultEl.className = 'result-announcement result-loss';
   } else {
-    // J-12: child-friendly draw message with emoji picture
+    // 🤝 handshake — shape alone signals equality/tie
     resultEl.textContent = '🤝 It is a Draw! Tie game!';
     resultEl.className = 'result-announcement result-draw';
   }
