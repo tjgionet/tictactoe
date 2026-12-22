@@ -14,6 +14,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  /* Use min-height on mobile only; on 375x667 we need everything to fit */
   min-height: 100vh;
   background-color: #f0f0f0;
   touch-action: manipulation;
@@ -24,48 +25,33 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px 8px;
+  width: 100%;
+  max-width: 375px;
 }
 
 /* J-7: Game title */
 .game-title {
-  font-size: 36px;
+  font-size: 28px;
   font-weight: bold;
   color: #222;
   letter-spacing: 1px;
   text-align: center;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
-/* J-7: Tap invitation */
-.tap-invitation {
-  font-size: 22px;
-  font-weight: bold;
-  color: #444;
-  background: #fff;
-  border: 3px dashed #888;
-  border-radius: 14px;
-  padding: 12px 24px;
-  text-align: center;
-  min-width: 240px;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* J-9: Identity panel */
+/* J-9 / J-15: Identity panel — always visible (never hidden) */
 .identity-panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 12px 20px;
+  gap: 10px;
+  padding: 6px 12px;
   background: #fff;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 2px solid #333;
-  min-height: 72px;
+  min-height: 56px;
   width: 100%;
   max-width: 340px;
 }
@@ -74,37 +60,54 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .identity-picture {
-  font-size: 32px;
+  font-size: 24px;
   line-height: 1;
 }
 
 .identity-label {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: bold;
   color: #222;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .identity-vs {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: bold;
   color: #666;
-  padding: 0 4px;
+  padding: 0 2px;
+}
+
+/* J-7: Tap invitation */
+.tap-invitation {
+  font-size: 18px;
+  font-weight: bold;
+  color: #444;
+  background: #fff;
+  border: 3px dashed #888;
+  border-radius: 10px;
+  padding: 8px 16px;
+  text-align: center;
+  min-width: 220px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 8px;
-  width: 312px;
-  height: 312px;
+  gap: 6px;
+  width: 294px;
+  height: 294px;
   touch-action: manipulation;
 }
 
@@ -112,8 +115,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 96px;
-  height: 96px;
+  width: 94px;
+  height: 94px;
   /* J-18: same background for all cells regardless of mark */
   background-color: #ffffff;
   border: 3px solid #333;
@@ -128,7 +131,6 @@ body {
   /* J-17: suppress native tap highlight on mobile browsers */
   -webkit-tap-highlight-color: transparent;
   position: relative;
-  /* No transition on background-color to avoid any flash */
 }
 
 /* J-17: Suppress pressed/active background change so no residual tap state */
@@ -157,7 +159,6 @@ body {
 .cell[data-mark="X"] {
   color: #111111;
   background-color: #ffffff;
-  /* J-17: filled cells have no box-shadow (tappable affordance) */
   box-shadow: none;
   cursor: default;
 }
@@ -169,7 +170,6 @@ body {
 .cell[data-mark="O"] {
   color: #111111;
   background-color: #ffffff;
-  /* J-17: filled cells have no box-shadow (tappable affordance) */
   box-shadow: none;
   cursor: default;
 }
@@ -224,11 +224,11 @@ body {
 
 /* Result announcement */
 .result-announcement {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: bold;
-  padding: 16px 24px;
-  border-radius: 12px;
-  min-width: 280px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  min-width: 260px;
   max-width: 340px;
   text-align: center;
   color: #fff;
@@ -251,14 +251,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 160px;
   min-height: 80px;
-  padding: 12px 24px;
-  font-size: 22px;
+  padding: 10px 20px;
+  font-size: 20px;
   font-weight: bold;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   background-color: #333;
   color: #fff;
   cursor: pointer;
@@ -284,12 +284,12 @@ body {
 
 /* J-13: After game over, make the play-again button much more prominent */
 .new-game-btn--prominent {
-  min-width: 300px;
-  min-height: 110px;
-  font-size: 32px;
-  padding: 20px 32px;
+  min-width: 280px;
+  min-height: 90px;
+  font-size: 26px;
+  padding: 16px 28px;
   background-color: #1a7f1a;
-  border-radius: 20px;
+  border-radius: 16px;
   box-shadow: 0 6px 24px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
 }
 
@@ -308,22 +308,22 @@ body {
 
 /* J-8 / J-14: Turn indicator — player picture + mark SVG, no words */
 .turn-indicator {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: bold;
   color: #222;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 6px;
+  padding: 6px 12px;
   background: #fff;
   border-radius: 10px;
   border: 2px solid #333;
-  min-height: 56px;
+  min-height: 48px;
 }
 
 /* J-14: Player picture emoji in the turn indicator */
 .turn-indicator-picture {
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1;
   display: inline-block;
 }
