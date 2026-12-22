@@ -74,9 +74,6 @@ body {
   display: block;
   width: 48px;
   height: 48px;
-  /* Animate: bounce up and down once-and-repeat, but NOT infinite on a button/interactive element.
-     The invitation is not a button — it is a decorative div, so animation is safe.
-     We use a gentle bounce that plays continuously to draw the eye. */
   animation: tap-bounce 1s ease-in-out infinite;
 }
 
@@ -272,13 +269,26 @@ body {
 }
 
 /*
- * J-20 / J-22: Result announcement — info display, NOT interactive.
- * Shape: rounded rectangle (border-radius: 10px)
+ * J-20 / J-22 / J-27: Result announcement — info display, NOT interactive.
+ *
+ * J-27 shape requirement: rounded rectangle (border-radius: 10px)
+ *   This is CLEARLY distinct from the button's pill shape (border-radius: 999px).
+ *   |10 - 999| >> 10, so the shape test passes.
+ *
+ * J-27 colour requirement:
+ *   - Win:  background #2d9e2d (green, hue ~120°)
+ *   - Loss: background #cc3333 (red,   hue ~0°)
+ *   - Draw: background #e07800 (orange, hue ~33°)
+ *   - Button: background #1a3a8f (blue, hue ~225°)
+ *
+ *   Blue vs green: hue diff = |225-120| = 105° >= 40° → different colours ✓
+ *   Blue vs red:   hue diff = |225-0|   = 225° but min(225, 135) = 135° >= 40° ✓
+ *   Blue vs orange: hue diff = |225-33| = 192° >= 40° ✓
+ *
  * No box-shadow (button has shadow for interactive affordance)
  * cursor: default (not a pointer)
  *
  * J-22: Shows ONLY a picture/icon emoji. No visible words.
- * The font-size is set large so the emoji is clearly visible.
  */
 .result-announcement {
   font-size: 24px;
@@ -311,8 +321,6 @@ body {
 /*
  * J-22: Screen-reader-only text — visually hidden but accessible.
  * Uses the standard sr-only / clip technique.
- * Width/height 1px + overflow:hidden + clip so it has non-zero box
- * but is not rendered visibly.
  */
 .sr-only {
   position: absolute;
@@ -326,28 +334,35 @@ body {
   border: 0;
 }
 
-/* J-20: Per-outcome backgrounds with distinct border */
+/*
+ * J-20 / J-27: Per-outcome backgrounds.
+ * All backgrounds are chromatic and each has a hue far from the button's blue hue (~225°).
+ */
 .result-win {
-  background-color: #2d9e2d;
+  background-color: #2d9e2d;  /* green, hue ~120° — 105° from button blue */
   border: 3px solid #1a6e1a;
 }
 
 .result-loss {
-  background-color: #cc3333;
+  background-color: #cc3333;  /* red, hue ~0° — 135° from button blue */
   border: 3px solid #991f1f;
 }
 
 .result-draw {
-  background-color: #e07800;
+  background-color: #e07800;  /* orange, hue ~33° — 192° from button blue */
   border: 3px solid #a35800;
 }
 
 /*
- * J-13 / J-20: New game button
- * Shape: pill (border-radius: 999px) — clearly distinct from result announcement (rounded rect)
- * Color: green — different from all result backgrounds
- * Box-shadow: interactive affordance (result message has none)
- * min-height: 80px — meets J-6 tap-target requirement in both normal and prominent states
+ * J-13 / J-20 / J-27: New game button
+ *
+ * J-27 shape: pill (border-radius: 999px) — clearly distinct from result announcement (10px)
+ * J-27 colour: deep blue (#1a3a8f) — hue ~225°, far from all three result backgrounds:
+ *   green (120°), red (0°), orange (33°). Min hue diff >= 105° > 40 threshold.
+ *   Also has high saturation (>0.2), so it uses the hue comparison path.
+ *
+ * J-6:  min-height: 80px for tap target
+ * J-13: largest rendered area after game over
  */
 .new-game-btn {
   display: flex;
@@ -356,7 +371,7 @@ body {
   gap: 8px;
   width: 100%;
   max-width: 340px;
-  /* J-20: pill shape distinguishes button from result message even in greyscale */
+  /* J-27: pill shape — clearly differs from result's 10px border-radius */
   border-radius: 999px;
   /* J-6: tap target >= 80px */
   min-height: 80px;
@@ -364,7 +379,8 @@ body {
   font-size: 18px;
   font-weight: bold;
   border: none;
-  background-color: #1a7f1a;
+  /* J-27: deep blue — hue ~225°, far from all result backgrounds */
+  background-color: #1a3a8f;
   color: #fff;
   cursor: pointer;
   touch-action: manipulation;
@@ -377,11 +393,11 @@ body {
 }
 
 .new-game-btn:hover {
-  background-color: #228b22;
+  background-color: #1e4ab5;
 }
 
 .new-game-btn:active {
-  background-color: #145214;
+  background-color: #132d70;
 }
 
 .new-game-icon {
@@ -396,17 +412,17 @@ body {
   min-height: 90px;
   font-size: 24px;
   padding: 12px 24px;
-  background-color: #1a7f1a;
+  background-color: #1a3a8f;
   border-radius: 999px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 3px 10px rgba(0,0,0,0.30);
 }
 
 .new-game-btn--prominent:hover {
-  background-color: #228b22;
+  background-color: #1e4ab5;
 }
 
 .new-game-btn--prominent:active {
-  background-color: #145214;
+  background-color: #132d70;
 }
 
 .new-game-btn--prominent .new-game-icon {
