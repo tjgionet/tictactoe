@@ -294,3 +294,4 @@
 {"op":"edge","edge":{"src":"37e2f1ba-1f0f-4da5-8b7c-bb12ea7b4e8b","dst":"c95e86e8-3cac-426f-a05c-7ec06a35d956","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"cdf68ab1-55c7-4bf1-a149-ab0680c840ec","dst":"cf64a9ce-bb4f-47ab-aa0e-57f3291a1bd9","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-26/winning-line.spec.ts","dst":"J-26","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-21/invitation-animated.spec.ts","dst":"J-21","kind":"proves"}}
