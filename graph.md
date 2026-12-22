@@ -10,6 +10,7 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | [PRD-002](prd/PRD-002-tic-tac-toe-for-kids-v2-a-child-can-play-without-help.md) | Tic Tac Toe for Kids, v2: a child can play without help | outcomes/tic-tac-toe-v2.md |
 | [PRD-003](prd/PRD-003-tic-tac-toe-for-kids-v3-nothing-to-read-during-play.md) | Tic Tac Toe for Kids, v3: nothing to read during play | outcomes/tic-tac-toe-v3.md |
 | [PRD-004](prd/PRD-004-tic-tac-toe-for-kids-v4-no-words-anywhere-a-child-looks.md) | Tic Tac Toe for Kids, v4: no words anywhere a child looks | outcomes/tic-tac-toe-v4.md |
+| [PRD-005](prd/PRD-005-tic-tac-toe-for-kids-v5-the-robot-s-turn-can-be-seen.md) | Tic Tac Toe for Kids, v5: the robot's turn can be seen | outcomes/tic-tac-toe-v5.md |
 
 ## Jobs
 
@@ -42,3 +43,5 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-25 | Make the turn indicator visually prominent by size, border, or background — not colour alone — and show it for both child and robot turns | J-14 | `src/` | open |
 | J-26 | Mark winning-line cells with a non-colour indicator such as a drawn line or size increase | J-5, J-11 | `src/`, `index.html` | open |
 | J-27 | Ensure result message and play-again button differ in both colour and shape | J-20, J-22, J-23 | `src/`, `index.html` | open |
+| J-28 | Delay the bot move by 0.8–1.2 seconds after the child places a mark | J-4 | `src/` | open |
+| J-29 | Block child board input during the bot's delay turn and show the robot's turn indicator for the full wait | J-28, J-25 | `src/` | open |
