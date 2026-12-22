@@ -15,8 +15,8 @@ const svgNS = 'http://www.w3.org/2000/svg';
 /** Create an SVG X mark (two crossing strokes) */
 function createXSvg(): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '60');
-  svg.setAttribute('height', '60');
+  svg.setAttribute('width', '54');
+  svg.setAttribute('height', '54');
   svg.setAttribute('viewBox', '0 0 60 60');
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('cell-mark-svg');
@@ -47,8 +47,8 @@ function createXSvg(): SVGSVGElement {
 /** Create an SVG O mark (circle) */
 function createOSvg(): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '60');
-  svg.setAttribute('height', '60');
+  svg.setAttribute('width', '54');
+  svg.setAttribute('height', '54');
   svg.setAttribute('viewBox', '0 0 60 60');
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('cell-mark-svg');
@@ -66,7 +66,7 @@ function createOSvg(): SVGSVGElement {
 }
 
 /** Create a small SVG X mark for use in indicators */
-function createXSvgSmall(size: number = 36): SVGSVGElement {
+function createXSvgSmall(size: number = 32): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
@@ -97,7 +97,7 @@ function createXSvgSmall(size: number = 36): SVGSVGElement {
 }
 
 /** Create a small SVG O mark for use in indicators */
-function createOSvgSmall(size: number = 36): SVGSVGElement {
+function createOSvgSmall(size: number = 32): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
@@ -140,23 +140,20 @@ xPicture.textContent = '🧒';
 xCard.appendChild(xPicture);
 
 // SVG X mark (two lines)
-const xCardSvg = createXSvgSmall(36);
+const xCardSvg = createXSvgSmall(28);
 xCard.appendChild(xCardSvg);
 
 identityPanelEl.appendChild(xCard);
 
-// VS divider — rendered as an SVG graphic (two crossed swords / versus icon),
-// no text at all
+// VS divider
 const vsDivider = document.createElement('span');
 vsDivider.className = 'identity-vs';
-// SVG graphic to separate the two cards (crossed swords icon)
 const vsSvg = document.createElementNS(svgNS, 'svg');
-vsSvg.setAttribute('width', '28');
-vsSvg.setAttribute('height', '28');
+vsSvg.setAttribute('width', '24');
+vsSvg.setAttribute('height', '24');
 vsSvg.setAttribute('viewBox', '0 0 24 24');
 vsSvg.setAttribute('fill', 'none');
 vsSvg.setAttribute('aria-hidden', 'true');
-// Two circles (representing a versus / battle symbol)
 const vsCircle1 = document.createElementNS(svgNS, 'circle');
 vsCircle1.setAttribute('cx', '8');
 vsCircle1.setAttribute('cy', '12');
@@ -187,7 +184,7 @@ oPicture.textContent = '🤖';
 oCard.appendChild(oPicture);
 
 // SVG O mark (circle)
-const oCardSvg = createOSvgSmall(36);
+const oCardSvg = createOSvgSmall(28);
 oCard.appendChild(oCardSvg);
 
 identityPanelEl.appendChild(oCard);
@@ -243,7 +240,7 @@ function updateTurnIndicator() {
     turnIndicatorEl.appendChild(pictureSpan);
 
     // X mark SVG only — no text letter beside it
-    turnIndicatorEl.appendChild(createXSvgSmall(36));
+    turnIndicatorEl.appendChild(createXSvgSmall(32));
   } else {
     // Robot picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
@@ -252,7 +249,7 @@ function updateTurnIndicator() {
     turnIndicatorEl.appendChild(pictureSpan);
 
     // O mark SVG only — no text letter beside it
-    turnIndicatorEl.appendChild(createOSvgSmall(36));
+    turnIndicatorEl.appendChild(createOSvgSmall(32));
   }
 }
 
@@ -291,8 +288,8 @@ newGameBtn.className = 'new-game-btn';
 
 // SVG refresh/replay icon
 const btnSvg = document.createElementNS(svgNS, 'svg');
-btnSvg.setAttribute('width', '32');
-btnSvg.setAttribute('height', '32');
+btnSvg.setAttribute('width', '28');
+btnSvg.setAttribute('height', '28');
 btnSvg.setAttribute('viewBox', '0 0 24 24');
 btnSvg.setAttribute('fill', 'currentColor');
 btnSvg.setAttribute('aria-hidden', 'true');
@@ -336,8 +333,8 @@ function updateTappableStyles() {
  */
 function makeButtonProminent() {
   newGameBtn.classList.add('new-game-btn--prominent');
-  btnSvg.setAttribute('width', '44');
-  btnSvg.setAttribute('height', '44');
+  btnSvg.setAttribute('width', '36');
+  btnSvg.setAttribute('height', '36');
 }
 
 /**
@@ -345,8 +342,8 @@ function makeButtonProminent() {
  */
 function makeButtonNormal() {
   newGameBtn.classList.remove('new-game-btn--prominent');
-  btnSvg.setAttribute('width', '32');
-  btnSvg.setAttribute('height', '32');
+  btnSvg.setAttribute('width', '28');
+  btnSvg.setAttribute('height', '28');
 }
 
 function handleCellClick(index: number) {
