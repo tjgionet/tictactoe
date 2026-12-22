@@ -225,13 +225,19 @@ body {
   font-size: 56px;
 }
 
-/* Winning cell highlight: distinct border, box-shadow, and scale transform */
+/*
+ * J-26: Winning cell treatment — non-colour structural/spatial indicator.
+ * Uses increased border-width (from 3px to 6px) plus a scale transform
+ * so the difference is visible in greyscale.
+ * No colour-only change: the structural properties change.
+ */
 .winning-cell {
-  border: 5px solid #ffd700;
-  border-radius: 12px;
-  box-shadow: 0 0 12px 4px rgba(255, 215, 0, 0.8);
+  border-width: 6px;
+  border-color: #333;
   transform: scale(1.08);
   z-index: 1;
+  outline: 3px solid #111;
+  outline-offset: 2px;
 }
 
 /*
