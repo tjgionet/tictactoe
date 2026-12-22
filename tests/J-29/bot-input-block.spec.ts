@@ -295,7 +295,7 @@ test.describe('J-29 criterion 2 — robot indicator shown for full delay', () =>
         fn: TimerHandler,
         delay?: number,
         ...args: unknown[]
-      ): ReturnType<typeof setTimeout> => {
+      ): any => { // the browser's setTimeout returns a number, not Node's Timeout (owner, 2026-12-22)
         // Bot timer: replace its delay with 1500 ms so we have a 600 ms window to sample
         if (typeof delay === 'number' && delay >= 500 && delay <= 1500) {
           return origST(fn, 1500, ...args);
