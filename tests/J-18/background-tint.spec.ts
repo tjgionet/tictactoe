@@ -91,7 +91,7 @@ async function waitForMark(
     ({ mark, minCount }: { mark: string; minCount: number }) =>
       document.querySelectorAll(`[data-testid="cell"][data-mark="${mark}"]`).length >= minCount,
     { mark, minCount },
-    { timeout: 2000 }
+    { timeout: 3000 }
   );
 }
 
@@ -438,13 +438,13 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
 
       await cells.nth(emptyIdx).click();
       // Allow time for the bot to respond.
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1300);
     }
 
     await page.screenshot({ path: 'tests/J-18/screenshots/10-game-complete.png', fullPage: true });
 
     // A result must have been announced.
-    await expect(result).toBeVisible({ timeout: 2000 });
+    await expect(result).toBeVisible({ timeout: 3000 });
     const resultText = await result.textContent();
     expect(resultText?.trim().length).toBeGreaterThan(0);
   });

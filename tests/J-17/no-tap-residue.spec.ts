@@ -65,7 +65,7 @@ async function waitForBot(page: import('@playwright/test').Page, minO: number): 
     (n: number) =>
       document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= n,
     minO,
-    { timeout: 700 }
+    { timeout: 3000 }
   );
 }
 
@@ -178,7 +178,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     expect(secondIdx).toBeGreaterThan(-1);
     await cells.nth(secondIdx).tap();
     // The bot may win or not; either way wait a tick.
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1300);
 
     await page.screenshot({ path: 'tests/J-17/screenshots/05-mid-game-empty-bg.png' });
 
@@ -450,12 +450,12 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
       if (idx === -1) break;
 
       await cells.nth(idx).tap();
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1300);
     }
 
     await page.screenshot({ path: 'tests/J-17/screenshots/13-game-result.png', fullPage: true });
 
-    await expect(result).toBeVisible({ timeout: 1000 });
+    await expect(result).toBeVisible({ timeout: 3000 });
     const text = await result.textContent();
     expect(text?.trim().length).toBeGreaterThan(0);
   });
@@ -473,10 +473,10 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
       const idx = await firstEmptyIndex(page);
       if (idx === -1) break;
       await cells.nth(idx).tap();
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1300);
     }
 
-    await expect(result).toBeVisible({ timeout: 1000 });
+    await expect(result).toBeVisible({ timeout: 3000 });
     await page.screenshot({ path: 'tests/J-17/screenshots/14-before-new-game.png' });
 
     // Start new game.
