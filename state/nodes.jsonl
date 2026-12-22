@@ -617,3 +617,5 @@
 {"op":"status","id":"255a1b22-b074-4eba-8a98-067fe7bc6fcc","status":"superseded"}
 {"op":"node","node":{"id":"52bc1c9d-d9c5-4e9e-bddb-6947a5fbe43d","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 697888b2-69d9-4ec9-9cfe-2c0f927fb6f3","payload":{"findingId":"697888b2-69d9-4ec9-9cfe-2c0f927fb6f3","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: stale. The live v3 page at 375x667 no longer shows this; v3 (PRD-003, J-14..J-20) replaced it.","at":"2026-12-22T03:27:13.929Z"},"status":"open"}}
 {"op":"status","id":"697888b2-69d9-4ec9-9cfe-2c0f927fb6f3","status":"superseded"}
+{"op":"node","node":{"id":"1e413c9b-18c3-4980-8450-4bd1765549c1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 628b455d-61f6-4950-9450-d34de3b02a14","payload":{"challengeId":"628b455d-61f6-4950-9450-d34de3b02a14","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: the child always moves first (v1 J-3), so the robot never makes the first move.","at":"2026-12-22T03:27:20.293Z"},"status":"open"}}
+{"op":"status","id":"628b455d-61f6-4950-9450-d34de3b02a14","status":"superseded"}
