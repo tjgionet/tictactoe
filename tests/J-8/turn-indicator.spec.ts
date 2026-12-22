@@ -50,7 +50,7 @@ test('after player move (X): turn indicator updates to show O icon', async ({ pa
   await cells.nth(0).click();
 
   // Wait for bot to move (bot plays O after a delay)
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1300);
 
   // After both X and O have moved, it should be X's turn again
   // The indicator must still have an SVG
@@ -102,7 +102,7 @@ test('turn indicator is visible throughout an active game', async ({ page }) => 
   expect(bb1!.width).toBeGreaterThan(0);
 
   // Wait for bot to move
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1300);
 
   // Check after bot move (X's turn again)
   await expect(indicator).toBeVisible();
@@ -142,10 +142,10 @@ test('turn indicator is hidden or emptied after a win', async ({ page }) => {
 
   // X plays cell 0
   await cells.nth(0).click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1300);
   // X plays cell 1
   await cells.nth(1).click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1300);
   // X plays cell 2 – this should give X the top row (win), but bot might have taken 1 or 2.
   // Let's click any remaining empty cell hoping for a win scenario OR just verify after game ends.
   // We click remaining cells until result is shown.
@@ -153,7 +153,7 @@ test('turn indicator is hidden or emptied after a win', async ({ page }) => {
     const mark = await cells.nth(i).getAttribute('data-mark');
     if (mark === '') {
       await cells.nth(i).click();
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1300);
     }
     const resultVisible = await result.isVisible();
     if (resultVisible) break;
@@ -212,7 +212,7 @@ test('turn indicator is hidden or emptied after a draw', async ({ page }) => {
     const mark = await cells.nth(i).getAttribute('data-mark');
     if (mark === '') {
       await cells.nth(i).click();
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1300);
     }
     const resultVisible = await result.isVisible();
     if (resultVisible) break;
@@ -262,7 +262,7 @@ test('turn indicator shows X icon after bot completes its move', async ({ page }
   // Player clicks cell 0 (X)
   await cells.nth(0).click();
   // Wait for bot to finish
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1300);
 
   // Ensure no result yet (game still active)
   const result = page.locator('[data-testid="result-announcement"]');
@@ -288,7 +288,7 @@ test('after new game, turn indicator resets to show X icon', async ({ page }) =>
 
   // Play a move
   await cells.nth(0).click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1300);
 
   // Reset
   await newGameBtn.click();

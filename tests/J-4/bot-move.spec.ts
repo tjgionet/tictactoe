@@ -6,7 +6,8 @@
  * After a player tap:
  *   - The board becomes disabled (pointer-events: none, or aria-disabled, or a data-disabled attribute)
  *     immediately after the player's mark appears and before the bot places its mark.
- *   - The bot places an 'O' mark in an empty cell between 100 ms and 500 ms after the tap.
+ *   - The bot places an 'O' mark in an empty cell between 100 ms and 1200 ms after the tap (was 500 ms; the owner
+ *     set the bot's turn to about 1 s on 2026-12-22, locked-test change under the factory's ADR-0028).
  *   - After the bot places its mark the board is re-enabled (unless the game is over).
  * Game-over state is indicated by data-gameover on the board or by the cells being unclickable.
  * src/main.ts (already in repo) is the code under test.
@@ -32,7 +33,7 @@ async function countMark(page: import('@playwright/test').Page, mark: string): P
 
 test.describe('J-4 Bot move', () => {
 
-  test('bot places O after player places X, within 100-500 ms', async ({ page }) => {
+  test('bot places O after player places X, within 100-1200 ms', async ({ page }) => {
     await page.goto('/');
     await page.screenshot({ path: 'tests/J-4/screenshots/01-initial.png' });
 
@@ -44,10 +45,10 @@ test.describe('J-4 Bot move', () => {
     await expect(cell0).toHaveAttribute('data-mark', 'X');
     await page.screenshot({ path: 'tests/J-4/screenshots/02-after-player-move.png' });
 
-    // Wait for bot to place O (up to 600 ms)
+    // Wait for bot to place O (up to 1300 ms; the owner set the bot's turn to about 1 s, 2026-12-22)
     await page.waitForFunction(
       () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length === 1,
-      { timeout: 600 }
+      { timeout: 1300 }
     );
     const elapsed = Date.now() - t0;
 
@@ -59,8 +60,8 @@ test.describe('J-4 Bot move', () => {
 
     // Bot responded no sooner than 100 ms
     expect(elapsed).toBeGreaterThanOrEqual(100);
-    // Bot responded no later than 500 ms after tap (we waited up to 600 total)
-    expect(elapsed).toBeLessThanOrEqual(600);
+    // Bot responded no later than 1200 ms after tap (about 1 s, plus slack)
+    expect(elapsed).toBeLessThanOrEqual(1300);
   });
 
   test('bot never places O in an already-occupied cell', async ({ page }) => {
@@ -86,7 +87,7 @@ test.describe('J-4 Bot move', () => {
       await page.waitForFunction(
         (expected) => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= expected,
         round + 1,
-        { timeout: 600 }
+        { timeout: 3000 }
       ).catch(() => { /* game might be over */ });
 
       // Confirm no cell has both X and O (each cell has exactly one mark or empty)
@@ -129,7 +130,7 @@ test.describe('J-4 Bot move', () => {
     // Wait for bot to finish
     await page.waitForFunction(
       () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length === 1,
-      { timeout: 600 }
+      { timeout: 3000 }
     );
 
     await page.screenshot({ path: 'tests/J-4/screenshots/05-board-disabled-then-reenabled.png' });
@@ -194,7 +195,7 @@ test.describe('J-4 Bot move', () => {
           return oCount >= expected || xCount >= 3;
         },
         expectedOCount,
-        { timeout: 700 }
+        { timeout: 3000 }
       );
     };
 
@@ -225,7 +226,7 @@ test.describe('J-4 Bot move', () => {
       if (cell6Mark === '') {
         await cells(page).nth(6).click();
         // X wins — bot should NOT place another O
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(1300);
         await page.screenshot({ path: 'tests/J-4/screenshots/09-after-x-win.png' });
 
         const xCount = await countMark(page, 'X');
@@ -282,7 +283,7 @@ test.describe('J-4 Bot move', () => {
           return filled > prev || filled === 9;
         },
         prevTotal,
-        { timeout: 700 }
+        { timeout: 1400 }
       ).catch(() => {});
 
       round++;
@@ -361,7 +362,7 @@ test.describe('J-4 Bot move', () => {
     await cells(page).nth(0).click();
     await page.waitForFunction(
       () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-      { timeout: 700 }
+      { timeout: 3000 }
     );
     await page.screenshot({ path: 'tests/J-4/screenshots/12-after-move1.png' });
 
@@ -369,7 +370,7 @@ test.describe('J-4 Bot move', () => {
     await cells(page).nth(1).click();
     await page.waitForFunction(
       () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 2,
-      { timeout: 700 }
+      { timeout: 3000 }
     );
     await page.screenshot({ path: 'tests/J-4/screenshots/13-after-move2.png' });
 
@@ -378,7 +379,7 @@ test.describe('J-4 Bot move', () => {
     await cells(page).nth(3).click();
     await page.waitForFunction(
       () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 3,
-      { timeout: 700 }
+      { timeout: 3000 }
     );
     await page.screenshot({ path: 'tests/J-4/screenshots/14-bot-wins.png' });
 
@@ -396,14 +397,14 @@ test.describe('J-4 Bot move', () => {
     });
     if (emptyIdx !== -1) {
       await cells(page).nth(emptyIdx).click();
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(1300);
       await page.screenshot({ path: 'tests/J-4/screenshots/15-game-over-no-more-moves.png' });
       const xCountAfter = await countMark(page, 'X');
       expect(xCountAfter).toBe(3); // only the 3 we placed
     }
   });
 
-  test('bot timing: responds between 100 ms and 500 ms', async ({ page }) => {
+  test('bot timing: responds between 100 ms and 1200 ms', async ({ page }) => {
     await page.goto('/');
 
     // Measure precise timing
@@ -422,7 +423,7 @@ test.describe('J-4 Bot move', () => {
       await page.waitForFunction(
         (expected) => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length > expected,
         prevOCount,
-        { timeout: 700 }
+        { timeout: 1400 }
       ).catch(() => {});
       const elapsed = Date.now() - t0;
       const newOCount = await countMark(page, 'O');
@@ -438,7 +439,7 @@ test.describe('J-4 Bot move', () => {
 
     for (const t of timings) {
       expect(t).toBeGreaterThanOrEqual(100);
-      expect(t).toBeLessThanOrEqual(600); // 500ms + 100ms slack for measurement
+      expect(t).toBeLessThanOrEqual(1300); // 1200 ms + 100 ms slack for measurement
     }
   });
 
@@ -472,7 +473,7 @@ test.describe('J-4 Bot move', () => {
       await page.waitForFunction(
         (expected) => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length > expected,
         prevOCount,
-        { timeout: 700 }
+        { timeout: 1400 }
       ).catch(() => {});
 
       const newOCount = await countMark(page, 'O');

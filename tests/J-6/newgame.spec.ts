@@ -38,9 +38,9 @@ async function forcePlayerWin(page: import('@playwright/test').Page) {
   // X: 0, O: 8, X: 1, O: 7, X: 2 => X wins top row
   const cells = getCells(page);
   await cells.nth(0).click(); // X at 0
-  await page.clock.runFor(300);  // let bot fire → O at 3
+  await page.clock.runFor(1500); // let bot fire (its turn is about 1 s since 2026-12-22)
   await cells.nth(1).click(); // X at 1
-  await page.clock.runFor(300);  // bot → O at 4
+  await page.clock.runFor(1500); // bot moves
   await cells.nth(2).click(); // X at 2 → X wins
 }
 
@@ -174,7 +174,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await btn.click();
 
     // Now advance clock so the pending bot timeout fires (if cancellation is broken)
-    await page.clock.runFor(1000);
+    await page.clock.runFor(2000); // past the bot's turn of about 1 s (2026-12-22)
 
     // Board must still be fully empty — bot move must NOT have been applied
     for (let i = 0; i < 9; i++) {
