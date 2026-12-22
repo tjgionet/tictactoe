@@ -229,3 +229,4 @@
 {"op":"edge","edge":{"src":"tests/J-15/identity-panel-visibility.spec.ts","dst":"J-15","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-16/identity-panel-pictures.spec.ts","dst":"J-16","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-19/layout-375x667.spec.ts","dst":"J-19","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-20/style-distinction.spec.ts","dst":"J-20","kind":"proves"}}
