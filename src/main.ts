@@ -482,11 +482,14 @@ function updateCell(index: number) {
 }
 
 /**
- * J-20: Announce the result with distinct emoji icons for each outcome.
- * Win:  🏆 — trophy shape (clearly a win)
- * Loss: 😢 — crying face (clearly sad/lost)
- * Draw: 🤝 — handshake (clearly equal/tied)
- * Each emoji has a unique codepoint so colour-blind users can distinguish by shape alone.
+ * J-22: Announce the result with ONLY emoji pictures, no visible words.
+ * The result element shows only an emoji icon; accessible name is on aria-label.
+ * - Win (child):  🏆 trophy
+ * - Loss (robot): 🤖 robot face
+ * - Draw:         🤝 handshake
+ *
+ * Each has a unique codepoint — colourblind users can tell them apart by shape.
+ * Text is hidden with sr-only technique for screen readers.
  */
 function announceResult(result: 'win' | 'loss' | 'draw') {
   // J-26: Highlight winning cells if applicable
@@ -495,24 +498,68 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     for (const idx of winResult.line) {
       cells[idx].setAttribute('data-winning', 'true');
       cells[idx].classList.add('winning-cell');
-    }
+    }  
   }
 
-  // Set the announcement with distinct emoji per outcome
+  // Set the data-result attribute for tests
   resultEl.setAttribute('data-result', result);
 
+  // Clear previous content
+  resultEl.innerHTML = '';
+
+  // Set accessible label on the element itself (screen readers read this)
+  // Set class for styling
   if (result === 'win') {
-    // 🏆 trophy — shape alone signals victory
-    resultEl.textContent = '🏆 You Win! Great job!';
+    resultEl.setAttribute('aria-label', 'You win! Great job!');
     resultEl.className = 'result-announcement result-win';
+
+    // Large emoji icon — the ONLY visible content
+    const icon = document.createElement('span');
+    icon.className = 'result-icon';
+    icon.textContent = '🏆';
+    icon.setAttribute('aria-hidden', 'true');
+    resultEl.appendChild(icon);
+
+    // Visually hidden accessible text (sr-only)
+    const srText = document.createElement('span');
+    srText.className = 'sr-only';
+    srText.textContent = 'You win! Great job!';
+    resultEl.appendChild(srText);
+
   } else if (result === 'loss') {
-    // 😢 crying face — shape alone signals sadness/loss
-    resultEl.textContent = '😢 Oh no! 🤖 wins! Try again!';
+    resultEl.setAttribute('aria-label', 'Oh no! Robot wins! Try again!');
     resultEl.className = 'result-announcement result-loss';
+
+    // Large emoji icon — robot face (distinct shape from trophy and handshake)
+    const icon = document.createElement('span');
+    icon.className = 'result-icon';
+    icon.textContent = '🤖';
+    icon.setAttribute('aria-hidden', 'true');
+    resultEl.appendChild(icon);
+
+    // Visually hidden accessible text (sr-only)
+    const srText = document.createElement('span');
+    srText.className = 'sr-only';
+    srText.textContent = 'Oh no! Robot wins! Try again!';
+    resultEl.appendChild(srText);
+
   } else {
-    // 🤝 handshake — shape alone signals equality/tie
-    resultEl.textContent = '🤝 It is a Draw! Tie game!';
+    // draw
+    resultEl.setAttribute('aria-label', 'It is a draw! Tie game!');
     resultEl.className = 'result-announcement result-draw';
+
+    // Large emoji icon — handshake (distinct shape from trophy and robot)
+    const icon = document.createElement('span');
+    icon.className = 'result-icon';
+    icon.textContent = '🤝';
+    icon.setAttribute('aria-hidden', 'true');
+    resultEl.appendChild(icon);
+
+    // Visually hidden accessible text (sr-only)
+    const srText = document.createElement('span');
+    srText.className = 'sr-only';
+    srText.textContent = 'It is a draw! Tie game!';
+    resultEl.appendChild(srText);
   }
 
   resultEl.style.display = '';
@@ -546,7 +593,8 @@ function resetGame() {
   // Hide result
   resultEl.style.display = 'none';
   resultEl.setAttribute('data-result', '');
-  resultEl.textContent = '';
+  resultEl.innerHTML = '';
+  resultEl.removeAttribute('aria-label');
   resultEl.className = 'result-announcement';
 
   // J-13: Restore button to normal size
