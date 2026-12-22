@@ -131,6 +131,7 @@ tapInvitationEl.textContent = '👆 Tap a square to start!';
 app.appendChild(tapInvitationEl);
 
 // ── J-9: Identity panel ───────────────────────────────────────────────────
+// J-15: This panel is ALWAYS visible — before, during, and after every game.
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -189,13 +190,11 @@ let firstMoveMade = false;
 
 function showInvitation() {
   tapInvitationEl.style.display = '';
-  identityPanelEl.style.display = '';
   firstMoveMade = false;
 }
 
 function hideInvitation() {
   tapInvitationEl.style.display = 'none';
-  identityPanelEl.style.display = 'none';
   firstMoveMade = true;
 }
 
@@ -339,7 +338,7 @@ function handleCellClick(index: number) {
   if (boardDisabled) return;
   if (board[index] !== '') return;
 
-  // Hide invitation and identity panel on first move
+  // Hide invitation on first move; identity panel always stays visible (J-15)
   if (!firstMoveMade) {
     hideInvitation();
   }
@@ -508,7 +507,7 @@ function resetGame() {
   // J-13: Restore button to normal size
   makeButtonNormal();
 
-  // Show invitation and identity panel again for new game
+  // Show invitation again (identity panel was never hidden, J-15)
   showInvitation();
 
   updateTurnIndicator();
