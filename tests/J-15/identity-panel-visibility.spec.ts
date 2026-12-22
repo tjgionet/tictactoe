@@ -29,17 +29,17 @@ async function firstEmptyCellIndex(page: import('@playwright/test').Page): Promi
 }
 
 /**
- * Force a player (X) win by suppressing the bot timer and clicking the top row.
- * Math.random is not relevant here because the bot never fires.
+ * Force a player (X) win along the top row. The bot keeps playing (J-4: the player's clicks are ignored while the bot
+ * thinks, so the bot must not be switched off): with Math.random → 0.9999 it always takes the highest empty cell, so
+ * X 0 → O 8, X 1 → O 7, X 2 → top row win. Each X waits for the bot's O before the next click.
  */
 async function forcePlayerWin(page: import('@playwright/test').Page) {
-  // Suppress bot's setTimeout so only X marks are placed
-  await page.evaluate(() => {
-    (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0;
-  });
+  await page.evaluate(() => { Math.random = () => 0.9999; });
   const cells = page.locator('[data-testid="cell"]');
   await cells.nth(0).click(); // X → 0
+  await expect(cells.nth(8)).toHaveAttribute('data-mark', 'O'); // bot → 8
   await cells.nth(1).click(); // X → 1
+  await expect(cells.nth(7)).toHaveAttribute('data-mark', 'O'); // bot → 7
   await cells.nth(2).click(); // X → 2  → top row win
 }
 
