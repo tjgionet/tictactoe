@@ -230,3 +230,15 @@
 {"op":"edge","edge":{"src":"tests/J-16/identity-panel-pictures.spec.ts","dst":"J-16","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-19/layout-375x667.spec.ts","dst":"J-19","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-20/style-distinction.spec.ts","dst":"J-20","kind":"proves"}}
+{"op":"edge","edge":{"src":"f18e4876-1f31-4c76-bb55-6139f10d0d1a","dst":"848e5f72-c225-497e-9d61-eed2e26be169","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"f18e4876-1f31-4c76-bb55-6139f10d0d1a","dst":"bb161365-b7b9-46d4-95e0-64c0f5c8baac","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"f18e4876-1f31-4c76-bb55-6139f10d0d1a","dst":"2c5cecfb-41f9-4248-9947-0d532e42e538","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"84865270-c26c-4fc0-86d4-5fe6afc53b72","dst":"18e5c0a7-4a51-4dfa-9442-963b8eb5e412","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"84865270-c26c-4fc0-86d4-5fe6afc53b72","dst":"19ed7d6c-7d33-4945-9e11-ba7e486444cd","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"49228d4e-f86a-4e99-b4f6-c34efe4847ec","dst":"ab976d60-3069-4f6d-923b-00313560394f","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"4c49319a-47ee-4c99-b960-6546305e5f94","dst":"14ae7a94-1c09-4a80-8711-ebe93decdebc","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"4c49319a-47ee-4c99-b960-6546305e5f94","dst":"d4985592-2e71-4778-af37-7d5472174ec6","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"4c49319a-47ee-4c99-b960-6546305e5f94","dst":"e0043903-31f8-4315-81bb-f8d0b7a590f8","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"da979409-d8f0-4250-aa28-ab987e3176ea","dst":"128102ba-1388-4be5-9d55-1b8034cbc444","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"da979409-d8f0-4250-aa28-ab987e3176ea","dst":"e065c2f0-aa4b-4929-9a13-54663151479f","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"da979409-d8f0-4250-aa28-ab987e3176ea","dst":"3aa5af77-1552-4480-ac08-f3f6123c3346","kind":"supersedes"}}
