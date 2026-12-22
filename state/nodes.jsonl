@@ -605,3 +605,5 @@
 {"op":"status","id":"3d95cc2b-09f3-42c7-ad4f-b301f662f497","status":"superseded"}
 {"op":"node","node":{"id":"2a31bc3f-3755-43a8-9801-3f0f7cd36f1d","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 999dbccb-63d5-401c-be2a-24570af5d5a0","payload":{"findingId":"999dbccb-63d5-401c-be2a-24570af5d5a0","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: stale. The live v3 page at 375x667 no longer shows this; v3 (PRD-003, J-14..J-20) replaced it.","at":"2026-12-22T03:20:41.014Z"},"status":"open"}}
 {"op":"status","id":"999dbccb-63d5-401c-be2a-24570af5d5a0","status":"superseded"}
+{"op":"node","node":{"id":"e004d7c0-946b-4221-ae1e-366a8405a8d5","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 10a6ab02-5f55-486d-a2a4-e2a827be95af","payload":{"findingId":"10a6ab02-5f55-486d-a2a4-e2a827be95af","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: stale. The live v3 page at 375x667 no longer shows this; v3 (PRD-003, J-14..J-20) replaced it.","at":"2026-12-22T03:21:56.537Z"},"status":"open"}}
+{"op":"status","id":"10a6ab02-5f55-486d-a2a4-e2a827be95af","status":"superseded"}
