@@ -15,8 +15,8 @@ const svgNS = 'http://www.w3.org/2000/svg';
 /** Create an SVG X mark (two crossing strokes) */
 function createXSvg(): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '60');
-  svg.setAttribute('height', '60');
+  svg.setAttribute('width', '54');
+  svg.setAttribute('height', '54');
   svg.setAttribute('viewBox', '0 0 60 60');
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('cell-mark-svg');
@@ -47,8 +47,8 @@ function createXSvg(): SVGSVGElement {
 /** Create an SVG O mark (circle) */
 function createOSvg(): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '60');
-  svg.setAttribute('height', '60');
+  svg.setAttribute('width', '54');
+  svg.setAttribute('height', '54');
   svg.setAttribute('viewBox', '0 0 60 60');
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('cell-mark-svg');
@@ -66,7 +66,7 @@ function createOSvg(): SVGSVGElement {
 }
 
 /** Create a small SVG X mark for use in indicators */
-function createXSvgSmall(size: number = 36): SVGSVGElement {
+function createXSvgSmall(size: number = 32): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
@@ -97,7 +97,7 @@ function createXSvgSmall(size: number = 36): SVGSVGElement {
 }
 
 /** Create a small SVG O mark for use in indicators */
-function createOSvgSmall(size: number = 36): SVGSVGElement {
+function createOSvgSmall(size: number = 32): SVGSVGElement {
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
@@ -130,7 +130,7 @@ tapInvitationEl.className = 'tap-invitation';
 tapInvitationEl.textContent = '👆 Tap a square to start!';
 app.appendChild(tapInvitationEl);
 
-// ── J-9: Identity panel ───────────────────────────────────────────────────
+// ── J-9/J-15: Identity panel — always visible ────────────────────────────
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -145,7 +145,7 @@ xPicture.className = 'identity-picture';
 xPicture.textContent = '🧒';
 xCard.appendChild(xPicture);
 
-const xSvgEl = createXSvgSmall(36);
+const xSvgEl = createXSvgSmall(28);
 xCard.appendChild(xSvgEl);
 
 const xLabel = document.createElement('span');
@@ -161,7 +161,7 @@ vsDivider.className = 'identity-vs';
 vsDivider.textContent = 'vs';
 identityPanelEl.appendChild(vsDivider);
 
-// Robot (O) card — use "🤖 Robot" so 'Bot' never appears alone
+// Robot (O) card
 const oCard = document.createElement('div');
 oCard.className = 'identity-card';
 oCard.setAttribute('data-bot-mark', 'O');
@@ -171,17 +171,17 @@ oPicture.className = 'identity-picture';
 oPicture.textContent = '🤖';
 oCard.appendChild(oPicture);
 
-const oSvgEl = createOSvgSmall(36);
+const oSvgEl = createOSvgSmall(28);
 oCard.appendChild(oSvgEl);
 
 const oLabel = document.createElement('span');
 oLabel.className = 'identity-label';
-// Use '🤖 Robot' — child-friendly, no bare 'Bot'
 oLabel.textContent = '🤖 Robot = O';
 oCard.appendChild(oLabel);
 
 identityPanelEl.appendChild(oCard);
 
+// J-15: Identity panel is ALWAYS visible — never hide it
 app.appendChild(identityPanelEl);
 
 // Track whether the first move has been made in the current game
@@ -189,13 +189,11 @@ let firstMoveMade = false;
 
 function showInvitation() {
   tapInvitationEl.style.display = '';
-  identityPanelEl.style.display = '';
   firstMoveMade = false;
 }
 
 function hideInvitation() {
   tapInvitationEl.style.display = 'none';
-  identityPanelEl.style.display = 'none';
   firstMoveMade = true;
 }
 
@@ -228,7 +226,7 @@ function updateTurnIndicator() {
     turnIndicatorEl.appendChild(pictureSpan);
 
     // X mark SVG only — no text letter beside it
-    turnIndicatorEl.appendChild(createXSvgSmall(36));
+    turnIndicatorEl.appendChild(createXSvgSmall(32));
   } else {
     // Robot picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
@@ -237,7 +235,7 @@ function updateTurnIndicator() {
     turnIndicatorEl.appendChild(pictureSpan);
 
     // O mark SVG only — no text letter beside it
-    turnIndicatorEl.appendChild(createOSvgSmall(36));
+    turnIndicatorEl.appendChild(createOSvgSmall(32));
   }
 }
 
@@ -339,7 +337,7 @@ function handleCellClick(index: number) {
   if (boardDisabled) return;
   if (board[index] !== '') return;
 
-  // Hide invitation and identity panel on first move
+  // Hide invitation on first move (identity panel stays visible per J-15)
   if (!firstMoveMade) {
     hideInvitation();
   }
@@ -508,7 +506,7 @@ function resetGame() {
   // J-13: Restore button to normal size
   makeButtonNormal();
 
-  // Show invitation and identity panel again for new game
+  // Show invitation again (identity panel stays visible per J-15)
   showInvitation();
 
   updateTurnIndicator();
