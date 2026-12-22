@@ -263,10 +263,13 @@ body {
 }
 
 /*
- * J-20: Result announcement — info display, NOT interactive.
+ * J-20 / J-22: Result announcement — info display, NOT interactive.
  * Shape: rounded rectangle (border-radius: 10px)
  * No box-shadow (button has shadow for interactive affordance)
  * cursor: default (not a pointer)
+ *
+ * J-22: Shows ONLY a picture (large emoji), no visible text words.
+ * Screen-reader text is hidden via .sr-only inside the element.
  */
 .result-announcement {
   font-size: 24px;
@@ -287,6 +290,28 @@ body {
   /* No box-shadow — button has shadow */
   box-shadow: none;
   cursor: default;
+}
+
+/* J-22: The visible picture emoji — large and centred */
+.result-picture {
+  font-size: 48px;
+  line-height: 1;
+  display: block;
+}
+
+/*
+ * J-22 / J-5 / J-20: Visually hidden text for screen readers.
+ * Satisfies criterion 3 (accessible name) while keeping the result
+ * area visually picture-only.
+ * Also provides the keyword text that J-5 tests check in .textContent().
+ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* J-20: Per-outcome backgrounds with distinct border */
