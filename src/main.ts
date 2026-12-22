@@ -381,11 +381,13 @@ function handleCellClick(index: number) {
   // Disable board while bot is thinking
   boardDisabled = true;
 
-  // Bot places O after a delay (200 ms, within the required 100-500 ms range)
+  // J-28: Bot places O after a fixed delay of 1000 ms (within the required 0.8–1.2 s range).
+  // One fixed value (~1 s), not drawn at random.
+  // Math.random is used ONLY for the bot's cell selection (below), not for timing.
   botTimerId = setTimeout(() => {
     botTimerId = null;
     botMove();
-  }, 200);
+  }, 1000);
 }
 
 function botMove() {
@@ -544,7 +546,9 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     resultEl.appendChild(srText);
   }
 
-  resultEl.style.display = '';
+  // Make result visible — use block/flex display, not empty string, to ensure
+  // the element is visible even if CSS has display:none by default.
+  resultEl.style.display = 'flex';
 
   // J-13: Make the play-again button the most visually prominent element
   makeButtonProminent();
