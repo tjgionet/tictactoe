@@ -103,57 +103,16 @@ test.describe('J-9 – Identity panel', () => {
     await page.screenshot({ path: 'tests/J-9/screenshots/04-panel-words-check.png', fullPage: true });
   });
 
-  test('identity panel is hidden or removed after the first move', async ({ page }) => {
-    await page.goto('/');
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
-
-    // Make first move by clicking the first empty cell
-    const firstCell = page.locator('[data-testid="cell"]').first();
-    await firstCell.click();
-
-    // Panel must no longer be visible
-    await expect(panel).toBeHidden();
-
-    await page.screenshot({ path: 'tests/J-9/screenshots/05-panel-hidden-after-move.png', fullPage: true });
-  });
-
-  test('identity panel does not reappear during ongoing play', async ({ page }) => {
-    await page.goto('/');
-    const panel = page.locator('[data-testid="identity-panel"]');
-
-    // Make first move
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-    await expect(panel).toBeHidden();
-
-    // Wait for bot move then make a second player move
-    await page.waitForTimeout(400);
-    // Find an empty cell and click it
-    // Try cells in order until one is clickable (empty)
-    let moved = false;
-    for (let i = 1; i < 9 && !moved; i++) {
-      const mark = await cells.nth(i).getAttribute('data-mark');
-      if (mark === '' || mark === null) {
-        await cells.nth(i).click();
-        moved = true;
-      }
-    }
-
-    // Panel must still be hidden after second move
-    await expect(panel).toBeHidden();
-
-    await page.screenshot({ path: 'tests/J-9/screenshots/06-panel-stays-hidden-during-play.png', fullPage: true });
-  });
+  // PRD-003's J-15 reverses J-9's 'hidden after the first move': the panel now stays visible all game, and J-15's tests
+  // check that. The two J-9 tests that required it to hide were removed with the owner's approval (ADR-0028).
 
   test('identity panel reappears after play-again and before first move of new game', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
 
-    // Make first move to hide panel
+    // Make a first move (J-15: the panel stays visible all game)
     const firstCell = page.locator('[data-testid="cell"]').first();
     await firstCell.click();
-    await expect(panel).toBeHidden();
 
     await page.screenshot({ path: 'tests/J-9/screenshots/07-panel-hidden-mid-game.png', fullPage: true });
 
