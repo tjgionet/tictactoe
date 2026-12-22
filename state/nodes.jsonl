@@ -773,3 +773,5 @@
 {"op":"status","id":"8f8f4f41-a9af-4ca9-8d13-d480679cf561","status":"superseded"}
 {"op":"node","node":{"id":"fd4775fe-0368-4847-a792-0a8292d47fbb","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 15d2eb10-3ef5-44c6-8c63-c2bc84b7b8be","payload":{"findingId":"15d2eb10-3ef5-44c6-8c63-c2bc84b7b8be","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): dismissed: the pointing hand is enough of an invitation for now.","at":"2026-12-22T16:55:36.179Z"},"status":"open"}}
 {"op":"status","id":"15d2eb10-3ef5-44c6-8c63-c2bc84b7b8be","status":"superseded"}
+{"op":"node","node":{"id":"6738eb55-5d7c-4c82-b3c9-4b4a11a639f0","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 7417c28f-65fd-48a2-9675-2a4fa48aa25b","payload":{"findingId":"7417c28f-65fd-48a2-9675-2a4fa48aa25b","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): not on the live page: the two pairs have a clear gap between them (J-24).","at":"2026-12-22T16:55:50.941Z"},"status":"open"}}
+{"op":"status","id":"7417c28f-65fd-48a2-9675-2a4fa48aa25b","status":"superseded"}
