@@ -48,8 +48,6 @@ body {
 
 /*
  * J-7 / J-21: Tap invitation — wordless animated graphic.
- * No visible text. Contains an SVG with an animated pointing hand.
- * The aria-label on the element provides accessible text for screen readers.
  */
 .tap-invitation {
   font-size: 14px;
@@ -74,9 +72,6 @@ body {
   display: block;
   width: 48px;
   height: 48px;
-  /* Animate: bounce up and down once-and-repeat, but NOT infinite on a button/interactive element.
-     The invitation is not a button — it is a decorative div, so animation is safe.
-     We use a gentle bounce that plays continuously to draw the eye. */
   animation: tap-bounce 1s ease-in-out infinite;
 }
 
@@ -87,12 +82,22 @@ body {
   100% { transform: translateY(0); }
 }
 
-/* J-9: Identity panel — always visible (J-15) */
+/*
+ * J-9 / J-15 / J-16 / J-24: Identity panel — always visible.
+ *
+ * J-24 redesign:
+ *   - Each player card ([data-player-mark="X"] / [data-bot-mark="O"]) contains
+ *     picture + mark side-by-side with no other element between them.
+ *   - The two cards are separated by a visual divider (.identity-divider),
+ *     a plain styled bar — NO text content.
+ *   - No connector symbol (vs, =, arrow, etc.) is present.
+ */
 .identity-panel {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 0;
   padding: 4px 8px;
   background: #fff;
   border-radius: 10px;
@@ -103,33 +108,56 @@ body {
   flex-shrink: 0;
 }
 
+/*
+ * Each player card: picture emoji + mark SVG side by side.
+ * Flex row, centred, with a small gap between picture and SVG.
+ */
 .identity-card {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 8px;
+  flex: 1;
 }
 
 .identity-picture {
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
+  display: inline-block;
 }
 
-.identity-label {
-  font-size: 13px;
-  font-weight: bold;
-  color: #222;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  white-space: nowrap;
+/*
+ * J-24: Divider between the two player-mark pairs.
+ * This is a visual separator bar — no text content.
+ * It has positive width and height so it renders as a visible line.
+ */
+.identity-divider {
+  display: inline-block;
+  width: 2px;
+  height: 36px;
+  background-color: #ccc;
+  border-radius: 1px;
+  flex-shrink: 0;
+  align-self: center;
+  /* No text content — purely decorative separator */
 }
 
+/* Legacy .identity-vs class — if present, must NOT show any connector text.
+   We style it as a small visual divider (same as .identity-divider).
+   No text content ever set on this element in J-24 code. */
 .identity-vs {
-  font-size: 16px;
-  font-weight: bold;
-  color: #666;
-  padding: 0 2px;
+  display: inline-block;
+  width: 2px;
+  height: 36px;
+  background-color: #ccc;
+  border-radius: 1px;
+  flex-shrink: 0;
+  align-self: center;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
 }
 
 .board {
@@ -191,7 +219,6 @@ body {
 .cell[data-mark="X"] {
   color: #111111;
   background-color: #ffffff;
-  /* J-17: filled cells have no box-shadow (tappable affordance) */
   box-shadow: none;
   cursor: default;
 }
@@ -203,7 +230,6 @@ body {
 .cell[data-mark="O"] {
   color: #111111;
   background-color: #ffffff;
-  /* J-17: filled cells have no box-shadow (tappable affordance) */
   box-shadow: none;
   cursor: default;
 }
@@ -249,9 +275,6 @@ body {
 
 /*
  * J-26: Winning cell treatment — non-colour structural/spatial indicator.
- * Uses increased border-width (from 3px to 6px) plus a scale transform
- * so the difference is visible in greyscale.
- * No colour-only change: the structural properties change.
  */
 .winning-cell {
   border-width: 6px;
@@ -264,18 +287,11 @@ body {
 
 /*
  * J-20 / J-22: Result announcement — info display, NOT interactive.
- * Shape: rounded rectangle (border-radius: 10px)
- * No box-shadow (button has shadow for interactive affordance)
- * cursor: default (not a pointer)
- *
- * J-22: Shows ONLY a picture/icon emoji. No visible words.
- * The font-size is set large so the emoji is clearly visible.
  */
 .result-announcement {
   font-size: 24px;
   font-weight: bold;
   padding: 8px 14px;
-  /* Rounded rect — distinct from button's pill shape */
   border-radius: 10px;
   width: 100%;
   max-width: 340px;
@@ -287,7 +303,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* No box-shadow — button has shadow */
   box-shadow: none;
   cursor: default;
 }
@@ -301,9 +316,6 @@ body {
 
 /*
  * J-22: Screen-reader-only text — visually hidden but accessible.
- * Uses the standard sr-only / clip technique.
- * Width/height 1px + overflow:hidden + clip so it has non-zero box
- * but is not rendered visibly.
  */
 .sr-only {
   position: absolute;
@@ -335,10 +347,6 @@ body {
 
 /*
  * J-13 / J-20: New game button
- * Shape: pill (border-radius: 999px) — clearly distinct from result announcement (rounded rect)
- * Color: green — different from all result backgrounds
- * Box-shadow: interactive affordance (result message has none)
- * min-height: 80px — meets J-6 tap-target requirement in both normal and prominent states
  */
 .new-game-btn {
   display: flex;
@@ -347,9 +355,7 @@ body {
   gap: 8px;
   width: 100%;
   max-width: 340px;
-  /* J-20: pill shape distinguishes button from result message even in greyscale */
   border-radius: 999px;
-  /* J-6: tap target >= 80px */
   min-height: 80px;
   padding: 8px 20px;
   font-size: 18px;
@@ -363,7 +369,6 @@ body {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
-  /* Interactive affordance: shadow that result message lacks */
   box-shadow: 0 4px 16px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.20);
 }
 
@@ -381,7 +386,6 @@ body {
 
 /*
  * J-13 / J-20: After game over, make button much more prominent.
- * Larger size, elevated shadow. Still pill-shaped.
  */
 .new-game-btn--prominent {
   min-height: 90px;
@@ -407,18 +411,6 @@ body {
 
 /*
  * J-8 / J-14 / J-25: Turn indicator — player picture + mark SVG, no words.
- *
- * J-25 requirements:
- *  - Active panel distinguished by: visible border (border-width > 0, border-style solid)
- *    AND contrasting background (not transparent)
- *  - These structural properties hold for BOTH X turn and O turn
- *  - After game ends, indicator is hidden (display:none)
- *  - Identity panel (inactive reference) has border: 2px solid #333 and background: #fff
- *  - Turn indicator must differ from identity panel in at least one computed style
- *
- * Design: Turn indicator has a thicker border (3px vs identity's 2px)
- *   and a coloured background that changes per turn, plus a box-shadow
- *   to provide structural/spatial distinction beyond colour alone.
  */
 .turn-indicator {
   font-size: 20px;
@@ -428,16 +420,13 @@ body {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  /* J-25: contrasting background (not transparent, not same as page bg #f0f0f0) */
   background: #e8f4ff;
   border-radius: 8px;
-  /* J-25: visible border - border-style solid, border-width > 0 */
   border: 3px solid #1a5fa8;
   min-height: 48px;
   width: 100%;
   max-width: 340px;
   flex-shrink: 0;
-  /* J-25: box-shadow as additional non-colour structural distinction */
   box-shadow: 0 2px 8px rgba(26, 95, 168, 0.35);
 }
 
