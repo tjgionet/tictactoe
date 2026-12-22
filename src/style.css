@@ -87,12 +87,17 @@ body {
   100% { transform: translateY(0); }
 }
 
-/* J-9: Identity panel — always visible (J-15) */
+/*
+ * J-9 / J-15 / J-16 / J-24: Identity panel — always visible (J-15).
+ * J-24: Two player-mark pairs separated by a large gap.
+ *       No connector element between the pairs — gap is the only separator.
+ */
 .identity-panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  /* J-24: gap provides the visual separation between the two pairs */
+  gap: 24px;
   padding: 4px 8px;
   background: #fff;
   border-radius: 10px;
@@ -107,7 +112,7 @@ body {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 
 .identity-picture {
@@ -125,11 +130,15 @@ body {
   white-space: nowrap;
 }
 
+/*
+ * J-24: .identity-vs may still exist in CSS for future use but
+ * the element is not rendered in J-24 — the class is kept for
+ * compatibility with any future tests that look for it, but the
+ * element itself is not inserted into the DOM.
+ */
 .identity-vs {
-  font-size: 16px;
-  font-weight: bold;
-  color: #666;
-  padding: 0 2px;
+  /* empty — no content, not used in J-24 layout */
+  display: none;
 }
 
 .board {
