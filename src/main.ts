@@ -123,14 +123,9 @@ gameTitleEl.className = 'game-title';
 gameTitleEl.textContent = 'Tic Tac Toe';
 app.appendChild(gameTitleEl);
 
-// ── J-7: Tap invitation ───────────────────────────────────────────────────
-const tapInvitationEl = document.createElement('div');
-tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
-tapInvitationEl.className = 'tap-invitation';
-tapInvitationEl.textContent = '👆 Tap a square to start!';
-app.appendChild(tapInvitationEl);
-
-// ── J-9: Identity panel ───────────────────────────────────────────────────
+// ── J-9 / J-15: Identity panel — always visible ───────────────────────────
+// J-15: This panel must be visible before, during AND after every game.
+// J-9:  It was originally hidden after the first move; ADR-0028 reversed that.
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -184,18 +179,26 @@ identityPanelEl.appendChild(oCard);
 
 app.appendChild(identityPanelEl);
 
+// ── J-7: Tap invitation ───────────────────────────────────────────────────
+// Placed AFTER the identity panel so the panel is always above it in the DOM/layout
+const tapInvitationEl = document.createElement('div');
+tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
+tapInvitationEl.className = 'tap-invitation';
+tapInvitationEl.textContent = '👆 Tap a square to start!';
+app.appendChild(tapInvitationEl);
+
 // Track whether the first move has been made in the current game
 let firstMoveMade = false;
 
 function showInvitation() {
   tapInvitationEl.style.display = '';
-  identityPanelEl.style.display = '';
+  // J-15: identity panel is NEVER hidden — do NOT hide it here
   firstMoveMade = false;
 }
 
 function hideInvitation() {
   tapInvitationEl.style.display = 'none';
-  identityPanelEl.style.display = 'none';
+  // J-15: identity panel stays visible — do NOT hide it
   firstMoveMade = true;
 }
 
@@ -339,7 +342,7 @@ function handleCellClick(index: number) {
   if (boardDisabled) return;
   if (board[index] !== '') return;
 
-  // Hide invitation and identity panel on first move
+  // Hide invitation on first move (identity panel stays visible per J-15)
   if (!firstMoveMade) {
     hideInvitation();
   }
@@ -508,7 +511,7 @@ function resetGame() {
   // J-13: Restore button to normal size
   makeButtonNormal();
 
-  // Show invitation and identity panel again for new game
+  // Show invitation again (identity panel stays visible — J-15)
   showInvitation();
 
   updateTurnIndicator();
