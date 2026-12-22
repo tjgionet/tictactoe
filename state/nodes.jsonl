@@ -775,3 +775,5 @@
 {"op":"status","id":"15d2eb10-3ef5-44c6-8c63-c2bc84b7b8be","status":"superseded"}
 {"op":"node","node":{"id":"6738eb55-5d7c-4c82-b3c9-4b4a11a639f0","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 7417c28f-65fd-48a2-9675-2a4fa48aa25b","payload":{"findingId":"7417c28f-65fd-48a2-9675-2a4fa48aa25b","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): not on the live page: the two pairs have a clear gap between them (J-24).","at":"2026-12-22T16:55:50.941Z"},"status":"open"}}
 {"op":"status","id":"7417c28f-65fd-48a2-9675-2a4fa48aa25b","status":"superseded"}
+{"op":"node","node":{"id":"7905406b-a382-464d-b059-99a2577b6b07","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 7597e28b-a960-49a0-9bf9-426836a75e5a","payload":{"findingId":"7597e28b-a960-49a0-9bf9-426836a75e5a","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): decided before: play-again stays available during play, as in v1 to v3.","at":"2026-12-22T16:55:55.991Z"},"status":"open"}}
+{"op":"status","id":"7597e28b-a960-49a0-9bf9-426836a75e5a","status":"superseded"}
