@@ -306,12 +306,15 @@ resultEl.className = 'result-announcement';
 resultEl.style.display = 'none';
 app.appendChild(resultEl);
 
-// New game button — always visible
+// ── J-23: New game button — wordless, only SVG icon, accessible name via aria-label ──
+// J-6 test 8 checks toHaveAccessibleName — Playwright computes accessible name
+// from aria-label when button has no visible text. So aria-label satisfies both.
 const newGameBtn = document.createElement('button');
 newGameBtn.setAttribute('data-testid', 'new-game');
+newGameBtn.setAttribute('aria-label', 'Play Again');
 newGameBtn.className = 'new-game-btn';
 
-// SVG refresh/replay icon
+// SVG circular replay/refresh icon — the ONLY visible content
 const btnSvg = document.createElementNS(svgNS, 'svg');
 btnSvg.setAttribute('width', '32');
 btnSvg.setAttribute('height', '32');
@@ -325,10 +328,8 @@ btnPath.setAttribute('d', 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-
 btnSvg.appendChild(btnPath);
 newGameBtn.appendChild(btnSvg);
 
-// J-12: "Play Again" is simpler than "New Game" for a child, with emoji picture
-const btnLabel = document.createElement('span');
-btnLabel.textContent = '▶ Play Again';
-newGameBtn.appendChild(btnLabel);
+// J-23: No visible text. Accessible name comes from aria-label attribute.
+// No <span> with alphabetic text.
 
 newGameBtn.addEventListener('click', resetGame);
 app.appendChild(newGameBtn);
