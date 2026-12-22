@@ -381,11 +381,13 @@ function handleCellClick(index: number) {
   // Disable board while bot is thinking
   boardDisabled = true;
 
-  // Bot places O after a delay (200 ms, within the required 100-500 ms range)
+  // Bot places O after a fixed delay of 1000 ms (within the required 0.8–1.2 s range).
+  // J-28: One fixed value (~1 s), not drawn at random.
+  // Math.random is used ONLY for the bot's cell selection (below), not for timing.
   botTimerId = setTimeout(() => {
     botTimerId = null;
     botMove();
-  }, 200);
+  }, 1000);
 }
 
 function botMove() {
