@@ -123,8 +123,11 @@ gameTitleEl.className = 'game-title';
 gameTitleEl.textContent = 'Tic Tac Toe';
 app.appendChild(gameTitleEl);
 
-// ── J-9 / J-15 / J-16: Identity panel ────────────────────────────────────
+// ── J-9 / J-15 / J-16 / J-24: Identity panel ─────────────────────────────
 // Always visible (J-15). Fully pictographic — no text words (J-16).
+// J-24: Each player picture is directly beside their own mark.
+//       No connector symbol (no SVG icon, no text, no arrow) between pairs.
+//       The two pairs are separated by space (gap in flexbox) only.
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -139,42 +142,15 @@ xPicture.className = 'identity-picture';
 xPicture.textContent = '\u{1F9D2}'; // 🧒
 xCard.appendChild(xPicture);
 
-// SVG X mark (two lines)
+// SVG X mark (two lines) directly beside the emoji — no element between them
 const xCardSvg = createXSvgSmall(32);
 xCard.appendChild(xCardSvg);
 
 identityPanelEl.appendChild(xCard);
 
-// VS divider — rendered as an SVG graphic (two crossed swords / versus icon),
-// no text at all
-const vsDivider = document.createElement('span');
-vsDivider.className = 'identity-vs';
-// SVG graphic to separate the two cards (crossed swords icon)
-const vsSvg = document.createElementNS(svgNS, 'svg');
-vsSvg.setAttribute('width', '24');
-vsSvg.setAttribute('height', '24');
-vsSvg.setAttribute('viewBox', '0 0 24 24');
-vsSvg.setAttribute('fill', 'none');
-vsSvg.setAttribute('aria-hidden', 'true');
-// Two circles (representing a versus / battle symbol)
-const vsCircle1 = document.createElementNS(svgNS, 'circle');
-vsCircle1.setAttribute('cx', '8');
-vsCircle1.setAttribute('cy', '12');
-vsCircle1.setAttribute('r', '5');
-vsCircle1.setAttribute('stroke', '#888');
-vsCircle1.setAttribute('stroke-width', '2');
-vsCircle1.setAttribute('fill', 'none');
-const vsCircle2 = document.createElementNS(svgNS, 'circle');
-vsCircle2.setAttribute('cx', '16');
-vsCircle2.setAttribute('cy', '12');
-vsCircle2.setAttribute('r', '5');
-vsCircle2.setAttribute('stroke', '#888');
-vsCircle2.setAttribute('stroke-width', '2');
-vsCircle2.setAttribute('fill', 'none');
-vsSvg.appendChild(vsCircle1);
-vsSvg.appendChild(vsCircle2);
-vsDivider.appendChild(vsSvg);
-identityPanelEl.appendChild(vsDivider);
+// J-24: NO connector element between the two cards.
+// The visual separation is achieved purely via CSS gap/spacing.
+// (The old vsDivider with its SVG icon has been removed entirely.)
 
 // Robot (O) card — emoji picture + SVG O mark, no text
 const oCard = document.createElement('div');
@@ -186,7 +162,7 @@ oPicture.className = 'identity-picture';
 oPicture.textContent = '\u{1F916}'; // 🤖
 oCard.appendChild(oPicture);
 
-// SVG O mark (circle)
+// SVG O mark (circle) directly beside the emoji — no element between them
 const oCardSvg = createOSvgSmall(32);
 oCard.appendChild(oCardSvg);
 
