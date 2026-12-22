@@ -350,7 +350,7 @@ test('indicator is hidden when game is over (no picture or mark shown)', async (
     });
     if (emptyI === -1) break;
     await cells.nth(emptyI).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
   }
 
   await expect(result).toBeVisible({ timeout: 3000 });
