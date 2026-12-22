@@ -9,6 +9,7 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | [PRD-001](prd/PRD-001-tic-tac-toe-for-kids-single-player-vs-random-bot.md) | Tic Tac Toe for Kids — single-player vs random bot | outcomes/tic-tac-toe.md |
 | [PRD-002](prd/PRD-002-tic-tac-toe-for-kids-v2-a-child-can-play-without-help.md) | Tic Tac Toe for Kids, v2: a child can play without help | outcomes/tic-tac-toe-v2.md |
 | [PRD-003](prd/PRD-003-tic-tac-toe-for-kids-v3-nothing-to-read-during-play.md) | Tic Tac Toe for Kids, v3: nothing to read during play | outcomes/tic-tac-toe-v3.md |
+| [PRD-004](prd/PRD-004-tic-tac-toe-for-kids-v4-no-words-anywhere-a-child-looks.md) | Tic Tac Toe for Kids, v4: no words anywhere a child looks | outcomes/tic-tac-toe-v4.md |
 
 ## Jobs
 
@@ -34,3 +35,10 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-18 | Remove any differing background tint between X and O cells so filled squares differ only by mark shape | J-11 | `src/`, `index.html` | open |
 | J-19 | Fit the full board and play-again button on a 375×667 px screen without scrolling at all game states | J-6, J-13 | `src/`, `index.html` | open |
 | J-20 | Style the play-again button distinctly from the result message in colour or shape after a game ends | J-13, J-16 | `src/`, `index.html` | open |
+| J-21 | Replace the pre-game text invitation with a wordless animated graphic (e.g. pointing hand) | J-7, J-12 | `src/`, `index.html` | open |
+| J-22 | Show game result (win, loss, draw) using pictures only, no visible words | J-5, J-12 | `src/`, `index.html` | open |
+| J-23 | Replace the play-again button label with a wordless icon (e.g. replay arrow) | J-6, J-12, J-13 | `src/`, `index.html` | open |
+| J-24 | Redesign player-identity panel so each player picture is adjacent to their mark with no linking symbol between pairs | J-16 | `src/`, `index.html` | open |
+| J-25 | Make the turn indicator visually prominent by size, border, or background — not colour alone — and show it for both child and robot turns | J-14 | `src/` | open |
+| J-26 | Mark winning-line cells with a non-colour indicator such as a drawn line or size increase | J-5, J-11 | `src/`, `index.html` | open |
+| J-27 | Ensure result message and play-again button differ in both colour and shape | J-20, J-22, J-23 | `src/`, `index.html` | open |
