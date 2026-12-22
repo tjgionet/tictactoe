@@ -761,3 +761,5 @@
 {"op":"status","id":"cdcfb854-9030-4711-831d-ca0e75c92b25","status":"superseded"}
 {"op":"node","node":{"id":"d08b12d6-7104-4fb2-a93a-fe292b38432d","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 9903701c-bc32-4e7e-b11a-b7c36ddf0070","payload":{"findingId":"9903701c-bc32-4e7e-b11a-b7c36ddf0070","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): dismissed; the robot's turn is being slowed to 1 second so it is seen, and the turn panel's border and background already set it apart.","at":"2026-12-22T16:55:08.294Z"},"status":"open"}}
 {"op":"status","id":"9903701c-bc32-4e7e-b11a-b7c36ddf0070","status":"superseded"}
+{"op":"node","node":{"id":"b32e9b66-67d6-4bf8-bc28-a289cb63fbc4","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 84e81457-fa18-4118-8f64-82d724e9b229","payload":{"findingId":"84e81457-fa18-4118-8f64-82d724e9b229","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): v4 made the turn indicator stand out (J-25); dismissed.","at":"2026-12-22T16:55:13.774Z"},"status":"open"}}
+{"op":"status","id":"84e81457-fa18-4118-8f64-82d724e9b229","status":"superseded"}
