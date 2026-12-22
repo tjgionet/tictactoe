@@ -381,11 +381,13 @@ function handleCellClick(index: number) {
   // Disable board while bot is thinking
   boardDisabled = true;
 
-  // Bot places O after a delay (200 ms, within the required 100-500 ms range)
+  // J-28: Bot places O after a random delay between 0.8 s and 1.2 s
+  // Using formula: 800 + Math.random() * 400
+  const botDelay = 800 + Math.random() * 400;
   botTimerId = setTimeout(() => {
     botTimerId = null;
     botMove();
-  }, 200);
+  }, botDelay);
 }
 
 function botMove() {
