@@ -123,8 +123,11 @@ gameTitleEl.className = 'game-title';
 gameTitleEl.textContent = 'Tic Tac Toe';
 app.appendChild(gameTitleEl);
 
-// ── J-9 / J-15 / J-16: Identity panel ────────────────────────────────────
+// ── J-9 / J-15 / J-16 / J-24: Identity panel ─────────────────────────────
 // Always visible (J-15). Fully pictographic — no text words (J-16).
+// J-24: Each player card has picture + mark directly adjacent.
+//        No connector symbol between the two pairs.
+//        The two pairs are visually separated by spacing/gap.
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
@@ -139,42 +142,21 @@ xPicture.className = 'identity-picture';
 xPicture.textContent = '\u{1F9D2}'; // 🧒
 xCard.appendChild(xPicture);
 
-// SVG X mark (two lines)
+// SVG X mark (two lines) — directly beside the picture, inside xCard
 const xCardSvg = createXSvgSmall(32);
 xCard.appendChild(xCardSvg);
 
 identityPanelEl.appendChild(xCard);
 
-// VS divider — rendered as an SVG graphic (two crossed swords / versus icon),
-// no text at all
-const vsDivider = document.createElement('span');
-vsDivider.className = 'identity-vs';
-// SVG graphic to separate the two cards (crossed swords icon)
-const vsSvg = document.createElementNS(svgNS, 'svg');
-vsSvg.setAttribute('width', '24');
-vsSvg.setAttribute('height', '24');
-vsSvg.setAttribute('viewBox', '0 0 24 24');
-vsSvg.setAttribute('fill', 'none');
-vsSvg.setAttribute('aria-hidden', 'true');
-// Two circles (representing a versus / battle symbol)
-const vsCircle1 = document.createElementNS(svgNS, 'circle');
-vsCircle1.setAttribute('cx', '8');
-vsCircle1.setAttribute('cy', '12');
-vsCircle1.setAttribute('r', '5');
-vsCircle1.setAttribute('stroke', '#888');
-vsCircle1.setAttribute('stroke-width', '2');
-vsCircle1.setAttribute('fill', 'none');
-const vsCircle2 = document.createElementNS(svgNS, 'circle');
-vsCircle2.setAttribute('cx', '16');
-vsCircle2.setAttribute('cy', '12');
-vsCircle2.setAttribute('r', '5');
-vsCircle2.setAttribute('stroke', '#888');
-vsCircle2.setAttribute('stroke-width', '2');
-vsCircle2.setAttribute('fill', 'none');
-vsSvg.appendChild(vsCircle1);
-vsSvg.appendChild(vsCircle2);
-vsDivider.appendChild(vsSvg);
-identityPanelEl.appendChild(vsDivider);
+// Visual separator between the two player-mark pairs.
+// J-24: No connector symbol (no 'vs', '=', arrow, etc.).
+// This is a plain spacer element — no text content at all.
+// The CSS gap on .identity-panel already provides spacing;
+// we add an extra span as a visual divider bar (non-text, non-connector).
+const dividerEl = document.createElement('span');
+dividerEl.className = 'identity-divider';
+// No text content — purely a styled separator
+identityPanelEl.appendChild(dividerEl);
 
 // Robot (O) card — emoji picture + SVG O mark, no text
 const oCard = document.createElement('div');
@@ -186,7 +168,7 @@ oPicture.className = 'identity-picture';
 oPicture.textContent = '\u{1F916}'; // 🤖
 oCard.appendChild(oPicture);
 
-// SVG O mark (circle)
+// SVG O mark (circle) — directly beside the picture, inside oCard
 const oCardSvg = createOSvgSmall(32);
 oCard.appendChild(oCardSvg);
 
@@ -209,7 +191,6 @@ handSvg.setAttribute('aria-hidden', 'true');
 handSvg.setAttribute('class', 'tap-invitation-hand');
 
 // Hand emoji rendered as SVG text node (visually it's the emoji character)
-// We use a text element so it shows as the pointing finger emoji
 const handText = document.createElementNS(svgNS, 'text');
 handText.setAttribute('x', '50%');
 handText.setAttribute('y', '50%');
@@ -308,8 +289,6 @@ resultEl.style.display = 'none';
 app.appendChild(resultEl);
 
 // ── J-23: New game button — wordless, only SVG icon, accessible name via aria-label ──
-// J-6 test 8 checks toHaveAccessibleName — Playwright computes accessible name
-// from aria-label when button has no visible text. So aria-label satisfies both.
 const newGameBtn = document.createElement('button');
 newGameBtn.setAttribute('data-testid', 'new-game');
 newGameBtn.setAttribute('aria-label', 'Play Again');
@@ -328,9 +307,6 @@ const btnPath = document.createElementNS(svgNS, 'path');
 btnPath.setAttribute('d', 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z');
 btnSvg.appendChild(btnPath);
 newGameBtn.appendChild(btnSvg);
-
-// J-23: No visible text. Accessible name comes from aria-label attribute.
-// No <span> with alphabetic text.
 
 newGameBtn.addEventListener('click', resetGame);
 app.appendChild(newGameBtn);
@@ -489,13 +465,6 @@ function updateCell(index: number) {
 
 /**
  * J-22: Announce the result with ONLY emoji pictures, no visible words.
- * The result element shows only an emoji icon; accessible name is on aria-label.
- * - Win (child):  🏆 trophy
- * - Loss (robot): 🤖 robot face
- * - Draw:         🤝 handshake
- *
- * Each has a unique codepoint — colourblind users can tell them apart by shape.
- * Text is hidden with sr-only technique for screen readers.
  */
 function announceResult(result: 'win' | 'loss' | 'draw') {
   // J-26: Highlight winning cells if applicable
@@ -504,7 +473,7 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     for (const idx of winResult.line) {
       cells[idx].setAttribute('data-winning', 'true');
       cells[idx].classList.add('winning-cell');
-    }  
+    }
   }
 
   // Set the data-result attribute for tests
@@ -513,20 +482,16 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   // Clear previous content
   resultEl.innerHTML = '';
 
-  // Set accessible label on the element itself (screen readers read this)
-  // Set class for styling
   if (result === 'win') {
     resultEl.setAttribute('aria-label', 'You win! Great job!');
     resultEl.className = 'result-announcement result-win';
 
-    // Large emoji icon — the ONLY visible content
     const icon = document.createElement('span');
     icon.className = 'result-icon';
     icon.textContent = '\u{1F3C6}'; // 🏆
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
-    // Visually hidden accessible text (sr-only)
     const srText = document.createElement('span');
     srText.className = 'sr-only';
     srText.textContent = 'You win! Great job!';
@@ -536,32 +501,27 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     resultEl.setAttribute('aria-label', 'Oh no! Robot wins! Try again!');
     resultEl.className = 'result-announcement result-loss';
 
-    // Large emoji icon — robot face (distinct shape from trophy and handshake)
     const icon = document.createElement('span');
     icon.className = 'result-icon';
     icon.textContent = '\u{1F916}'; // 🤖
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
-    // Visually hidden accessible text (sr-only)
     const srText = document.createElement('span');
     srText.className = 'sr-only';
     srText.textContent = 'Oh no! Robot wins! Try again!';
     resultEl.appendChild(srText);
 
   } else {
-    // draw
     resultEl.setAttribute('aria-label', 'It is a draw! Tie game!');
     resultEl.className = 'result-announcement result-draw';
 
-    // Large emoji icon — handshake (distinct shape from trophy and robot)
     const icon = document.createElement('span');
     icon.className = 'result-icon';
     icon.textContent = '\u{1F91D}'; // 🤝
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
-    // Visually hidden accessible text (sr-only)
     const srText = document.createElement('span');
     srText.className = 'sr-only';
     srText.textContent = 'It is a draw! Tie game!';
