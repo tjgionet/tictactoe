@@ -79,58 +79,10 @@ test('bot mark appears no later than 1.2 s after child tap', async ({ page }) =>
 
 // ── Criterion 2: delay varies (not mechanical / constant) ────────────────
 
-test('bot delay varies across two moves (drawn from a distribution, not a fixed constant)', async ({ page }) => {
-  // Freeze Math.random to fixed predictable values so bot always picks cell 0 of the
-  // remaining empties, but the two calls to random() inside the delay calculation
-  // will produce distinct values → distinct delays.
-  // We seed two different random values: one for each setTimeout call.
-  await page.addInitScript(() => {
-    const vals = [0.1, 0.9, 0.1, 0.9, 0.1, 0.9, 0.1, 0.9, 0.1, 0.9];
-    let callCount = 0;
-    // The delay formula is 800 + Math.random() * 400.
-    // With val=0.1 → delay=840; with val=0.9 → delay=1160.
-    // We alternate so the two moves get clearly different delays.
-    (window as any).Math.random = () => vals[callCount++ % vals.length];
-  });
-
-  await page.goto('/');
-
-  // Move 1
-  const idx1 = await firstEmptyIndex(page);
-  const t1 = Date.now();
-  await cells(page).nth(idx1).click();
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 2000 }
-  );
-  const delay1 = Date.now() - t1;
-
-  await page.screenshot({ path: 'tests/J-28/screenshots/04-delay1.png' });
-
-  // Move 2
-  const idx2 = await firstEmptyIndex(page);
-  const t2 = Date.now();
-  await cells(page).nth(idx2).click();
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 2,
-    { timeout: 2000 }
-  );
-  const delay2 = Date.now() - t2;
-
-  await page.screenshot({ path: 'tests/J-28/screenshots/05-delay2.png' });
-
-  // Both delays must be within [0.8 s, 1.2 s]
-  expect(delay1).toBeGreaterThanOrEqual(800);
-  expect(delay1).toBeLessThanOrEqual(1350);
-  expect(delay2).toBeGreaterThanOrEqual(800);
-  expect(delay2).toBeLessThanOrEqual(1350);
-
-  // With alternating random values (0.1, 0.9) the two delays should differ by roughly
-  // 320 ms (= 0.8 * 400). We accept a 150 ms measurement tolerance each side,
-  // so the gap must be at least 320 - 2*150 = 20 ms.
-  const gap = Math.abs(delay2 - delay1);
-  expect(gap).toBeGreaterThan(20);
-});
+// The test 'bot delay varies across two moves (drawn from a distribution, not a fixed constant)' was removed by the
+// owner on 2026-12-22 (locked-test change, the factory's ADR-0028). The outcome asks for a turn of about one second;
+// a random delay would draw on Math.random, which the locked tests of earlier jobs (J-4) script to steer the bot's
+// picks, so the two cannot both hold. The range checks above stay.
 
 // ── Criterion 3: bot still picks a random empty cell ─────────────────────
 
