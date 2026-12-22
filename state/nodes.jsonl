@@ -627,3 +627,5 @@
 {"op":"status","id":"57cbcb6c-b892-488e-80dd-76793b028843","status":"superseded"}
 {"op":"node","node":{"id":"f5e7a8bd-8391-4b61-99e4-17bc6dfefc2b","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 7492c717-6fb7-418c-b189-9045af460ed9","payload":{"findingId":"7492c717-6fb7-418c-b189-9045af460ed9","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: stale. The live v3 page at 375x667 no longer shows this; v3 (PRD-003, J-14..J-20) replaced it.","at":"2026-12-22T03:29:31.085Z"},"status":"open"}}
 {"op":"status","id":"7492c717-6fb7-418c-b189-9045af460ed9","status":"superseded"}
+{"op":"node","node":{"id":"bb73be0e-e42b-4c64-8353-859dfedd5263","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of fa28cd03-af80-4ff5-a446-ae626bc93a9c","payload":{"challengeId":"fa28cd03-af80-4ff5-a446-ae626bc93a9c","by":"tjgionet","reason":"Owner-delegated (Claude), 2026-12-21: the child is always X and the robot always O; marks never change between games.","at":"2026-12-22T03:30:20.789Z"},"status":"open"}}
+{"op":"status","id":"fa28cd03-af80-4ff5-a446-ae626bc93a9c","status":"superseded"}
