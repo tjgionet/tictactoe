@@ -136,7 +136,7 @@ xCard.setAttribute('data-player-mark', 'X');
 
 const xPicture = document.createElement('span');
 xPicture.className = 'identity-picture';
-xPicture.textContent = '🧒';
+xPicture.textContent = '\u{1F9D2}'; // 🧒
 xCard.appendChild(xPicture);
 
 // SVG X mark (two lines)
@@ -183,7 +183,7 @@ oCard.setAttribute('data-bot-mark', 'O');
 
 const oPicture = document.createElement('span');
 oPicture.className = 'identity-picture';
-oPicture.textContent = '🤖';
+oPicture.textContent = '\u{1F916}'; // 🤖
 oCard.appendChild(oPicture);
 
 // SVG O mark (circle)
@@ -216,7 +216,7 @@ handText.setAttribute('y', '50%');
 handText.setAttribute('dominant-baseline', 'middle');
 handText.setAttribute('text-anchor', 'middle');
 handText.setAttribute('font-size', '36');
-handText.textContent = '👆';
+handText.textContent = '\u{1F446}'; // 👆
 handSvg.appendChild(handText);
 
 tapInvitationEl.appendChild(handSvg);
@@ -236,7 +236,7 @@ function hideInvitation() {
   firstMoveMade = true;
 }
 
-// ── J-8 / J-14: Turn indicator — player picture paired with mark symbol ──
+// ── J-8 / J-14 / J-25: Turn indicator — player picture paired with mark symbol ──
 const turnIndicatorEl = document.createElement('div');
 turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
 turnIndicatorEl.className = 'turn-indicator';
@@ -249,19 +249,20 @@ function updateTurnIndicator() {
   turnIndicatorEl.innerHTML = '';
 
   if (gameOver) {
-    // Hide the turn indicator when game is over
+    // J-25: Hide the turn indicator when game is over — no panel appears active
+    // on the result screen. Use display:none so it is truly hidden.
     turnIndicatorEl.style.display = 'none';
     return;
   }
 
-  // Make sure it's visible during active game
+  // J-25: Make sure it's visible during active game (all phases including bot thinking)
   turnIndicatorEl.style.display = '';
 
   if (currentTurn === 'X') {
     // Child picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
     pictureSpan.className = 'turn-indicator-picture';
-    pictureSpan.textContent = '🧒';
+    pictureSpan.textContent = '\u{1F9D2}'; // 🧒 child
     turnIndicatorEl.appendChild(pictureSpan);
 
     // X mark SVG only — no text letter beside it
@@ -270,7 +271,7 @@ function updateTurnIndicator() {
     // Robot picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
     pictureSpan.className = 'turn-indicator-picture';
-    pictureSpan.textContent = '🤖';
+    pictureSpan.textContent = '\u{1F916}'; // 🤖 robot
     turnIndicatorEl.appendChild(pictureSpan);
 
     // O mark SVG only — no text letter beside it
@@ -386,6 +387,7 @@ function handleCellClick(index: number) {
   board[index] = 'X';
   currentTurn = 'O';
   updateCell(index);
+  // J-25 criterion 1: update indicator immediately when robot's turn begins
   updateTurnIndicator();
   updateTappableStyles();
 
@@ -393,6 +395,7 @@ function handleCellClick(index: number) {
   const afterPlayerResult = getResultType(board);
   if (afterPlayerResult !== null) {
     gameOver = true;
+    // J-25: neutralise indicator when game ends
     updateTurnIndicator();
     updateTappableStyles();
     announceResult(afterPlayerResult);
@@ -433,6 +436,7 @@ function botMove() {
     gameOver = true;
     boardDisabled = false;
     currentTurn = 'X'; // doesn't matter, game over
+    // J-25: neutralise indicator when game ends
     updateTurnIndicator();
     updateTappableStyles();
     announceResult(afterBotResult);
@@ -441,6 +445,7 @@ function botMove() {
 
   // Switch turn back to X
   currentTurn = 'X';
+  // J-25 criterion 1: update indicator when child's turn begins
   updateTurnIndicator();
   updateTappableStyles();
 
@@ -517,7 +522,7 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     // Large emoji icon — the ONLY visible content
     const icon = document.createElement('span');
     icon.className = 'result-icon';
-    icon.textContent = '🏆';
+    icon.textContent = '\u{1F3C6}'; // 🏆
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
@@ -534,7 +539,7 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     // Large emoji icon — robot face (distinct shape from trophy and handshake)
     const icon = document.createElement('span');
     icon.className = 'result-icon';
-    icon.textContent = '🤖';
+    icon.textContent = '\u{1F916}'; // 🤖
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 
@@ -552,7 +557,7 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     // Large emoji icon — handshake (distinct shape from trophy and robot)
     const icon = document.createElement('span');
     icon.className = 'result-icon';
-    icon.textContent = '🤝';
+    icon.textContent = '\u{1F91D}'; // 🤝
     icon.setAttribute('aria-hidden', 'true');
     resultEl.appendChild(icon);
 

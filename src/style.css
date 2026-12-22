@@ -405,7 +405,21 @@ body {
   height: 44px;
 }
 
-/* J-8 / J-14: Turn indicator — player picture + mark SVG, no words */
+/*
+ * J-8 / J-14 / J-25: Turn indicator — player picture + mark SVG, no words.
+ *
+ * J-25 requirements:
+ *  - Active panel distinguished by: visible border (border-width > 0, border-style solid)
+ *    AND contrasting background (not transparent)
+ *  - These structural properties hold for BOTH X turn and O turn
+ *  - After game ends, indicator is hidden (display:none)
+ *  - Identity panel (inactive reference) has border: 2px solid #333 and background: #fff
+ *  - Turn indicator must differ from identity panel in at least one computed style
+ *
+ * Design: Turn indicator has a thicker border (3px vs identity's 2px)
+ *   and a coloured background that changes per turn, plus a box-shadow
+ *   to provide structural/spatial distinction beyond colour alone.
+ */
 .turn-indicator {
   font-size: 20px;
   font-weight: bold;
@@ -414,13 +428,17 @@ body {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: #fff;
+  /* J-25: contrasting background (not transparent, not same as page bg #f0f0f0) */
+  background: #e8f4ff;
   border-radius: 8px;
-  border: 2px solid #333;
-  min-height: 44px;
+  /* J-25: visible border - border-style solid, border-width > 0 */
+  border: 3px solid #1a5fa8;
+  min-height: 48px;
   width: 100%;
   max-width: 340px;
   flex-shrink: 0;
+  /* J-25: box-shadow as additional non-colour structural distinction */
+  box-shadow: 0 2px 8px rgba(26, 95, 168, 0.35);
 }
 
 /* J-14: Player picture emoji in the turn indicator */
@@ -460,7 +478,7 @@ body {
     height: 82px;
   }
   .turn-indicator {
-    min-height: 40px;
+    min-height: 44px;
     padding: 3px 8px;
   }
   .new-game-btn {
