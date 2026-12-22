@@ -124,7 +124,7 @@ test.describe('J-10: Tappable cell styles', () => {
       }
       await clickFirstEmpty();
       // Wait for bot move
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
       attempts++;
     }
 
