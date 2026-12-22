@@ -30,6 +30,7 @@ Requires: J-5, J-12. Anchors: `src/`, `index.html`.
 - Three distinct pictures are used: one for child wins, one for robot wins, one for draw
 - The result picture's accessible name still contains descriptive text readable by screen readers
 - The visible result picture changes correctly for all three outcomes
+- The three result pictures differ from one another by shape or symbol, not by colour alone, so that a child who cannot distinguish red from blue can still tell the outcomes apart
 
 ### J-23 Replace the play-again button label with a wordless icon (e.g. replay arrow)
 Requires: J-6, J-12, J-13. Anchors: `src/`, `index.html`.
@@ -53,6 +54,7 @@ Requires: J-14. Anchors: `src/`.
 - The active panel is distinguished from inactive panels by at least one of: larger size, visible border, or contrasting background — not by colour change alone
 - When the colour is stripped (greyscale), the active panel is still distinguishable from the inactive panel
 - The indicator is visible during every phase of play including while the bot is computing its move
+- After the game ends (win, loss, or draw) the turn indicator is neutralised so that no panel appears active on the result screen
 
 ### J-26 Mark winning-line cells with a non-colour indicator such as a drawn line or size increase
 Requires: J-5, J-11. Anchors: `src/`, `index.html`.
@@ -61,6 +63,7 @@ Requires: J-5, J-11. Anchors: `src/`, `index.html`.
 - The non-colour indicator is visible when the page is viewed in greyscale or high-contrast mode
 - Non-winning cells do not receive the winning-line treatment
 - The treatment is applied for both child-wins and robot-wins outcomes
+- When the game ends in a draw, no winning-line treatment is applied to any cell
 
 ### J-27 Ensure result message and play-again button differ in both colour and shape
 Requires: J-20, J-22, J-23. Anchors: `src/`, `index.html`.
