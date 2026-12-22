@@ -763,3 +763,5 @@
 {"op":"status","id":"9903701c-bc32-4e7e-b11a-b7c36ddf0070","status":"superseded"}
 {"op":"node","node":{"id":"b32e9b66-67d6-4bf8-bc28-a289cb63fbc4","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 84e81457-fa18-4118-8f64-82d724e9b229","payload":{"findingId":"84e81457-fa18-4118-8f64-82d724e9b229","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): v4 made the turn indicator stand out (J-25); dismissed.","at":"2026-12-22T16:55:13.774Z"},"status":"open"}}
 {"op":"status","id":"84e81457-fa18-4118-8f64-82d724e9b229","status":"superseded"}
+{"op":"node","node":{"id":"bde43525-ca31-4257-af4b-c5fb9d081471","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 3918a738-7b99-4645-9620-92056cd05b3e","payload":{"findingId":"3918a738-7b99-4645-9620-92056cd05b3e","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): dismissed: the loss banner and button differ in colour and shape, and the winning line's heavy frame meets the not-by-colour criterion.","at":"2026-12-22T16:55:18.734Z"},"status":"open"}}
+{"op":"status","id":"3918a738-7b99-4645-9620-92056cd05b3e","status":"superseded"}
