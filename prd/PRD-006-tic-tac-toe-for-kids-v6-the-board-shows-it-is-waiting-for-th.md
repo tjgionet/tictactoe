@@ -13,7 +13,7 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 ### J-30 Make empty cells look visually different during the robot's turn — dimmed and without their raised, tappable appearance
 Requires: J-29, J-10. Anchors: `src/`, `index.html`.
 
-- During the robot's 0.8–1.2 s delay turn, every empty cell loses its raised/tappable style (box-shadow removed and cell--tappable class absent) and gains a dimmed appearance (reduced opacity or a greyed overlay) that is distinct from the normal child-turn appearance by more than colour alone (e.g. flat/inset rather than raised)
+- During the robot's 0.8–1.2 s delay turn, every empty cell loses its raised/tappable style (box-shadow removed and cell--tappable class absent) and gains a dimmed appearance (reduced opacity or a greyed overlay) that is distinct from the normal child-turn appearance by more than colour alone (e.g. flat/inset rather than raised) [subject: empty cell look; replaces J-10#1, J-17#2]
 - The visual change to empty cells must be detectable in greyscale — the structural affordance difference (box-shadow present vs absent, or opacity change) is the distinguishing cue, not colour alone
 - Filled (marked) cells are unaffected by the bot-delay visual treatment — they look the same during the bot's turn as during the child's turn
 - As soon as the bot places its mark, all remaining empty cells immediately regain their raised/tappable appearance (box-shadow or equivalent restored, dimming removed) without requiring any extra interaction
