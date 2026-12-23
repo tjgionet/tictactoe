@@ -47,7 +47,7 @@ body {
 }
 
 /*
- * J-7 / J-21: Tap invitation — wordless animated graphic.
+ * J-7 / J-21 / J-31: Tap invitation — wordless animated graphic.
  */
 .tap-invitation {
   font-size: 14px;
@@ -67,11 +67,15 @@ body {
   flex-shrink: 0;
 }
 
-/* J-21: Animated pointing hand inside the invitation */
+/*
+ * J-21 / J-31: Animated pointing-down hand inside the invitation.
+ * Uses the 👇 emoji (U+1F447) which points downward toward the board.
+ * The animation bounces downward to reinforce the direction.
+ */
 .tap-invitation-hand {
   display: block;
-  width: 48px;
-  height: 48px;
+  font-size: 36px;
+  line-height: 1;
   animation: tap-bounce 1s ease-in-out infinite;
 }
 
@@ -220,23 +224,9 @@ body {
 
 /*
  * J-30: Bot-turn visual treatment for empty cells.
- *
- * During the robot's 0.8-1.2 s delay:
- *  - cell--tappable is REMOVED (box-shadow gone — tappable affordance removed)
- *  - cell--bot-turn is ADDED (reduced opacity — greyscale-detectable dimming)
- *
- * The combination of:
- *  1. No box-shadow (structural affordance absent)
- *  2. Reduced opacity (dimming visible in greyscale)
- * makes the state clearly distinct from child-turn both visually and structurally.
- *
- * Filled cells are unaffected because they never receive cell--bot-turn
- * (they have data-mark="X" or data-mark="O" and neither class is set on them).
  */
 .cell--bot-turn {
-  /* No box-shadow — flat appearance, tappable affordance absent */
   box-shadow: none;
-  /* Reduced opacity — greyscale-detectable dimming */
   opacity: 0.45;
   cursor: default;
 }
