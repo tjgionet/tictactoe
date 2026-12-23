@@ -160,29 +160,19 @@ identityPanelEl.appendChild(oCard);
 
 app.appendChild(identityPanelEl);
 
-// ── J-7 / J-21: Tap invitation — wordless animated graphic ─────────────────
+// ── J-7 / J-21 / J-31: Tap invitation — wordless animated graphic pointing DOWN ─────────────────
 const tapInvitationEl = document.createElement('div');
 tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
 tapInvitationEl.className = 'tap-invitation';
 tapInvitationEl.setAttribute('aria-label', 'Tap a square to start the game');
 
-const handSvg = document.createElementNS(svgNS, 'svg');
-handSvg.setAttribute('width', '48');
-handSvg.setAttribute('height', '48');
-handSvg.setAttribute('viewBox', '0 0 48 48');
-handSvg.setAttribute('aria-hidden', 'true');
-handSvg.setAttribute('class', 'tap-invitation-hand');
+// Use the pointing-down emoji 👇 (U+1F447) directly — no rotation needed
+const handEl = document.createElement('span');
+handEl.className = 'tap-invitation-hand';
+handEl.setAttribute('aria-hidden', 'true');
+handEl.textContent = '\u{1F447}'; // 👇 pointing down
 
-const handText = document.createElementNS(svgNS, 'text');
-handText.setAttribute('x', '50%');
-handText.setAttribute('y', '50%');
-handText.setAttribute('dominant-baseline', 'middle');
-handText.setAttribute('text-anchor', 'middle');
-handText.setAttribute('font-size', '36');
-handText.textContent = '\u{1F446}'; // 👆
-handSvg.appendChild(handText);
-
-tapInvitationEl.appendChild(handSvg);
+tapInvitationEl.appendChild(handEl);
 
 app.appendChild(tapInvitationEl);
 
@@ -302,28 +292,19 @@ updateTurnIndicator();
 /**
  * Apply or remove the tappable / bot-turn visual classes from all cells
  * based on current game state.
- *
- * Rules:
- *  - Filled cells: neither cell--tappable nor cell--bot-turn
- *  - Game over: neither class on any cell
- *  - Bot's turn (botTurn=true): empty cells get cell--bot-turn, NOT cell--tappable
- *  - Child's turn (botTurn=false, not game over): empty cells get cell--tappable
  */
 function updateTappableStyles() {
   for (let i = 0; i < 9; i++) {
     const cell = cells[i];
     if (!gameOver && board[i] === '') {
       if (botTurn) {
-        // J-30: during bot delay, empty cells are dimmed / not tappable
         cell.classList.remove('cell--tappable');
         cell.classList.add('cell--bot-turn');
       } else {
-        // Child's turn: empty cells are tappable
         cell.classList.add('cell--tappable');
         cell.classList.remove('cell--bot-turn');
       }
     } else {
-      // Filled cell or game over: remove both classes
       cell.classList.remove('cell--tappable');
       cell.classList.remove('cell--bot-turn');
     }
@@ -349,7 +330,6 @@ function makeButtonNormal() {
 }
 
 function handleCellClick(index: number) {
-  // J-29: Reject if game over OR board is disabled during bot's delay
   if (gameOver) return;
   if (boardDisabled) return;
   if (board[index] !== '') return;
@@ -393,7 +373,6 @@ function handleCellClick(index: number) {
 }
 
 function botMove() {
-  // Sample empty cells at the moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
 
   if (empty.length === 0 || gameOver) {
@@ -406,7 +385,6 @@ function botMove() {
   board[pick] = 'O';
   updateCell(pick);
 
-  // Check win/draw after bot's move
   const afterBotResult = getResultType(board);
   if (afterBotResult !== null) {
     gameOver = true;
@@ -419,13 +397,11 @@ function botMove() {
     return;
   }
 
-  // Switch turn back to X (child)
   currentTurn = 'X';
   botTurn = false;
   updateTurnIndicator();
   updateTappableStyles();
 
-  // Re-enable board for player
   boardDisabled = false;
 }
 
@@ -434,7 +410,6 @@ function updateCell(index: number) {
   const mark = board[index];
   cell.setAttribute('data-mark', mark);
 
-  // Clear existing content
   cell.innerHTML = '';
 
   if (mark === 'X') {
@@ -451,8 +426,6 @@ function updateCell(index: number) {
     cell.appendChild(span);
   }
 
-  // Update tappable style for this cell specifically
-  // (updateTappableStyles will be called after, but handle it here too for safety)
   if (!gameOver && mark === '') {
     if (botTurn) {
       cell.classList.remove('cell--tappable');
@@ -471,7 +444,6 @@ function updateCell(index: number) {
  * J-22: Announce the result with ONLY emoji pictures, no visible words.
  */
 function announceResult(result: 'win' | 'loss' | 'draw') {
-  // J-26: Highlight winning cells if applicable
   const winResult = checkWinner(board);
   if (winResult) {
     for (const idx of winResult.line) {
@@ -535,13 +507,11 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
 }
 
 function resetGame() {
-  // Cancel any pending bot move
   if (botTimerId !== null) {
     clearTimeout(botTimerId);
     botTimerId = null;
   }
 
-  // Reset board state
   for (let i = 0; i < 9; i++) {
     board[i] = '';
     cells[i].setAttribute('data-mark', '');
@@ -554,10 +524,8 @@ function resetGame() {
   botTurn = false;
   currentTurn = 'X';
 
-  // Restore tappable styles for all empty cells (child's turn, not bot's)
   updateTappableStyles();
 
-  // Hide result
   resultEl.style.display = 'none';
   resultEl.setAttribute('data-result', '');
   resultEl.innerHTML = '';
