@@ -358,3 +358,4 @@
 {"op":"edge","edge":{"src":"83950be3-914d-41c5-98bf-afc8bc019de4","dst":"f4af4d09-c6d1-4eff-ae9a-5cc00baea8bc","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"2a823f67-e124-4ae3-a7df-61b510675aae","dst":"77b8aed1-d4e0-4b06-8b29-2949c19c9bff","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-30/bot-turn-dimming.spec.ts","dst":"J-30","kind":"proves"}}
+{"op":"edge","edge":{"src":"J-28#1","dst":"J-4#8","kind":"supersedes"}}
