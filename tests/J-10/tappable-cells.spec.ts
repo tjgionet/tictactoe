@@ -249,7 +249,8 @@ test.describe('J-10: Tappable cell styles', () => {
 
     // Click cell 0
     await cells.nth(0).click();
-    await page.waitForTimeout(400);
+    // Wait for the bot's mark, not a fixed time: since v6 the board is dimmed during the bot's turn (owner, 2026-12-23).
+    await expect(page.locator('[data-testid="cell"][data-mark="O"]')).toHaveCount(1, { timeout: 3000 });
 
     // Now cell 0 is filled with X. The bot has also moved, possibly into the
     // centre, so find a cell that is still empty rather than assuming one.
