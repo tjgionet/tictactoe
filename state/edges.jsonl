@@ -345,3 +345,4 @@
 {"op":"edge","edge":{"src":"tests/J-27/result-button-distinct-colour.spec.ts","dst":"J-27","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-28/bot-delay.spec.ts","dst":"J-28","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-29/bot-input-block.spec.ts","dst":"J-29","kind":"proves"}}
+{"op":"edge","edge":{"src":"b77fb937-6544-41e1-ad78-c82fd9ca1c3a","dst":"b9cc8ed8-936b-46f4-8541-9e622d20da52","kind":"supersedes"}}
