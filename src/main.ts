@@ -124,15 +124,11 @@ gameTitleEl.textContent = 'Tic Tac Toe';
 app.appendChild(gameTitleEl);
 
 // ── J-9 / J-15 / J-16 / J-24: Identity panel ─────────────────────────────
-// Always visible (J-15). Fully pictographic — no text words (J-16).
-// J-24: Each player picture is directly beside their own mark.
-//       No connector symbol (no SVG icon, no text, no arrow) between pairs.
-//       The two pairs are separated by space (gap in flexbox) only.
 const identityPanelEl = document.createElement('div');
 identityPanelEl.setAttribute('data-testid', 'identity-panel');
 identityPanelEl.className = 'identity-panel';
 
-// Child (X) card — emoji picture + SVG X mark, no text
+// Child (X) card
 const xCard = document.createElement('div');
 xCard.className = 'identity-card';
 xCard.setAttribute('data-player-mark', 'X');
@@ -142,16 +138,12 @@ xPicture.className = 'identity-picture';
 xPicture.textContent = '\u{1F9D2}'; // 🧒
 xCard.appendChild(xPicture);
 
-// SVG X mark (two lines) directly beside the emoji — no element between them
 const xCardSvg = createXSvgSmall(32);
 xCard.appendChild(xCardSvg);
 
 identityPanelEl.appendChild(xCard);
 
-// J-24: NO connector element between the two cards.
-// The visual separation is achieved purely via CSS gap/spacing.
-
-// Robot (O) card — emoji picture + SVG O mark, no text
+// Robot (O) card
 const oCard = document.createElement('div');
 oCard.className = 'identity-card';
 oCard.setAttribute('data-bot-mark', 'O');
@@ -161,7 +153,6 @@ oPicture.className = 'identity-picture';
 oPicture.textContent = '\u{1F916}'; // 🤖
 oCard.appendChild(oPicture);
 
-// SVG O mark (circle) directly beside the emoji — no element between them
 const oCardSvg = createOSvgSmall(32);
 oCard.appendChild(oCardSvg);
 
@@ -169,13 +160,12 @@ identityPanelEl.appendChild(oCard);
 
 app.appendChild(identityPanelEl);
 
-// ── J-7 / J-21: Tap invitation — wordless animated graphic ─────────────────
+// ── J-7 / J-21: Tap invitation ─────────────────────────────────────────────
 const tapInvitationEl = document.createElement('div');
 tapInvitationEl.setAttribute('data-testid', 'tap-invitation');
 tapInvitationEl.className = 'tap-invitation';
 tapInvitationEl.setAttribute('aria-label', 'Tap a square to start the game');
 
-// Create the animated hand SVG pointing down
 const handSvg = document.createElementNS(svgNS, 'svg');
 handSvg.setAttribute('width', '48');
 handSvg.setAttribute('height', '48');
@@ -183,7 +173,6 @@ handSvg.setAttribute('viewBox', '0 0 48 48');
 handSvg.setAttribute('aria-hidden', 'true');
 handSvg.setAttribute('class', 'tap-invitation-hand');
 
-// Hand emoji rendered as SVG text node (visually it's the emoji character)
 const handText = document.createElementNS(svgNS, 'text');
 handText.setAttribute('x', '50%');
 handText.setAttribute('y', '50%');
@@ -197,7 +186,6 @@ tapInvitationEl.appendChild(handSvg);
 
 app.appendChild(tapInvitationEl);
 
-// Track whether the first move has been made in the current game
 let firstMoveMade = false;
 
 function showInvitation() {
@@ -210,45 +198,35 @@ function hideInvitation() {
   firstMoveMade = true;
 }
 
-// ── J-8 / J-14 / J-25: Turn indicator — player picture paired with mark symbol ──
+// ── J-8 / J-14 / J-25: Turn indicator ──
 const turnIndicatorEl = document.createElement('div');
 turnIndicatorEl.setAttribute('data-testid', 'turn-indicator');
 turnIndicatorEl.className = 'turn-indicator';
 app.appendChild(turnIndicatorEl);
 
-// currentTurn: whose turn it currently is ('X' or 'O')
 let currentTurn: 'X' | 'O' = 'X';
 
 function updateTurnIndicator() {
   turnIndicatorEl.innerHTML = '';
 
   if (gameOver) {
-    // J-25: Hide the turn indicator when game is over — no panel appears active
-    // on the result screen. Use display:none so it is truly hidden.
     turnIndicatorEl.style.display = 'none';
     return;
   }
 
-  // J-25: Make sure it's visible during active game (all phases including bot thinking)
   turnIndicatorEl.style.display = '';
 
   if (currentTurn === 'X') {
-    // Child picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
     pictureSpan.className = 'turn-indicator-picture';
     pictureSpan.textContent = '\u{1F9D2}'; // 🧒 child
     turnIndicatorEl.appendChild(pictureSpan);
-
-    // X mark SVG only — no text letter beside it
     turnIndicatorEl.appendChild(createXSvgSmall(32));
   } else {
-    // Robot picture — emoji as a visible span
     const pictureSpan = document.createElement('span');
     pictureSpan.className = 'turn-indicator-picture';
     pictureSpan.textContent = '\u{1F916}'; // 🤖 robot
     turnIndicatorEl.appendChild(pictureSpan);
-
-    // O mark SVG only — no text letter beside it
     turnIndicatorEl.appendChild(createOSvgSmall(32));
   }
 }
@@ -281,13 +259,12 @@ resultEl.className = 'result-announcement';
 resultEl.style.display = 'none';
 app.appendChild(resultEl);
 
-// ── J-23: New game button — wordless, only SVG icon, accessible name via aria-label ──
+// ── J-23: New game button ──
 const newGameBtn = document.createElement('button');
 newGameBtn.setAttribute('data-testid', 'new-game');
 newGameBtn.setAttribute('aria-label', 'Play Again');
 newGameBtn.className = 'new-game-btn';
 
-// SVG circular replay/refresh icon — the ONLY visible content
 const btnSvg = document.createElementNS(svgNS, 'svg');
 btnSvg.setAttribute('width', '32');
 btnSvg.setAttribute('height', '32');
@@ -308,9 +285,7 @@ let gameOver = false;
 
 /**
  * J-29: boardDisabled controls whether cell clicks are accepted.
- * - true when the bot is computing its move (after child taps, before bot places)
- * - true after game over
- * - false otherwise (child's turn, board accepting taps)
+ * J-30: also controls bot-turn visual dimming
  */
 let boardDisabled = false;
 
@@ -318,17 +293,40 @@ let boardDisabled = false;
 updateTurnIndicator();
 
 /**
- * Apply or remove the tappable class from all cells based on current game state.
+ * J-30: Apply or remove the bot-turn dimming from all empty cells.
+ * During bot's turn: remove cell--tappable, add cell--bot-turn (reduces opacity, removes shadow).
+ * During child's turn: add cell--tappable, remove cell--bot-turn.
+ * Filled cells are never touched here.
  */
-function updateTappableStyles() {
+function updateBotTurnStyling() {
   for (let i = 0; i < 9; i++) {
     const cell = cells[i];
-    if (!gameOver && board[i] === '') {
-      cell.classList.add('cell--tappable');
-    } else {
+    if (board[i] !== '') {
+      // Filled cells: neither tappable class nor bot-turn class
       cell.classList.remove('cell--tappable');
+      cell.classList.remove('cell--bot-turn');
+    } else if (gameOver) {
+      // Game over: no tappable, no bot-turn
+      cell.classList.remove('cell--tappable');
+      cell.classList.remove('cell--bot-turn');
+    } else if (boardDisabled) {
+      // Bot's turn: dimmed, no tappable affordance
+      cell.classList.remove('cell--tappable');
+      cell.classList.add('cell--bot-turn');
+    } else {
+      // Child's turn: tappable, not dimmed
+      cell.classList.add('cell--tappable');
+      cell.classList.remove('cell--bot-turn');
     }
   }
+}
+
+/**
+ * Apply or remove the tappable class from all cells based on current game state.
+ * (Legacy function — now delegates to updateBotTurnStyling)
+ */
+function updateTappableStyles() {
+  updateBotTurnStyling();
 }
 
 /**
@@ -355,7 +353,7 @@ function handleCellClick(index: number) {
   if (boardDisabled) return;
   if (board[index] !== '') return;
 
-  // Hide invitation on first move (identity panel stays visible — J-15)
+  // Hide invitation on first move
   if (!firstMoveMade) {
     hideInvitation();
   }
@@ -370,26 +368,22 @@ function handleCellClick(index: number) {
     gameOver = true;
     boardDisabled = false;
     currentTurn = 'X';
-    // J-25: neutralise indicator when game ends
     updateTurnIndicator();
-    updateTappableStyles();
+    updateBotTurnStyling();
     announceResult(afterPlayerResult);
     return;
   }
 
-  // Switch to bot's turn and update indicator IMMEDIATELY (before delay)
-  // J-29: Turn indicator must show robot for the ENTIRE delay period,
-  // from the moment the child's mark lands until the bot places its mark.
+  // Switch to bot's turn
   currentTurn = 'O';
   updateTurnIndicator();
-  updateTappableStyles();
 
-  // J-29: Disable board while bot is computing — taps during this period are ignored
+  // J-29: Disable board while bot is computing
+  // J-30: Apply dimming to empty cells during bot delay
   boardDisabled = true;
+  updateBotTurnStyling();
 
-  // J-28: Bot places O after a fixed delay of 1000 ms (within the required 0.8–1.2 s range).
-  // One fixed value, not drawn at random.
-  // Math.random is used ONLY for the bot's cell selection (below), not for timing.
+  // J-28: Bot places O after a fixed delay of 1000 ms
   botTimerId = setTimeout(() => {
     botTimerId = null;
     botMove();
@@ -397,11 +391,11 @@ function handleCellClick(index: number) {
 }
 
 function botMove() {
-  // Sample empty cells at the moment of execution
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
 
   if (empty.length === 0 || gameOver) {
     boardDisabled = false;
+    updateBotTurnStyling();
     return;
   }
 
@@ -414,24 +408,20 @@ function botMove() {
   if (afterBotResult !== null) {
     gameOver = true;
     boardDisabled = false;
-    currentTurn = 'X'; // doesn't matter, game over
-    // J-25: neutralise indicator when game ends
+    currentTurn = 'X';
     updateTurnIndicator();
-    updateTappableStyles();
+    updateBotTurnStyling();
     announceResult(afterBotResult);
     return;
   }
 
   // Switch turn back to X (child)
   currentTurn = 'X';
-  // J-29: Re-enable board AFTER updating indicator
-  // J-25: update indicator when child's turn begins
-  updateTurnIndicator();
-  updateTappableStyles();
-
-  // Re-enable board for player
-  // J-29: boardDisabled = false AFTER the bot's mark is placed and indicator updated
+  // J-29: Re-enable board BEFORE updating styles
+  // J-30: Remove dimming — restore tappable style to all empty cells
   boardDisabled = false;
+  updateTurnIndicator();
+  updateBotTurnStyling();
 }
 
 function updateCell(index: number) {
@@ -443,29 +433,26 @@ function updateCell(index: number) {
   cell.innerHTML = '';
 
   if (mark === 'X') {
-    // Add SVG shape
     cell.appendChild(createXSvg());
-    // Add hidden text for tests/screen readers
     const span = document.createElement('span');
     span.className = 'cell-mark-text';
     span.textContent = 'X';
     cell.appendChild(span);
   } else if (mark === 'O') {
-    // Add SVG shape
     cell.appendChild(createOSvg());
-    // Add hidden text for tests/screen readers
     const span = document.createElement('span');
     span.className = 'cell-mark-text';
     span.textContent = 'O';
     cell.appendChild(span);
   }
 
-  // Update tappable style for this cell specifically
-  if (!gameOver && mark === '') {
-    cell.classList.add('cell--tappable');
-  } else {
+  // Update classes for this single cell
+  if (mark !== '') {
+    // Filled: no tappable, no bot-turn
     cell.classList.remove('cell--tappable');
+    cell.classList.remove('cell--bot-turn');
   }
+  // Empty cells are handled by updateBotTurnStyling() called from the caller
 }
 
 /**
@@ -481,13 +468,9 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     }  
   }
 
-  // Set the data-result attribute for tests
   resultEl.setAttribute('data-result', result);
-
-  // Clear previous content
   resultEl.innerHTML = '';
 
-  // Set accessible label on the element itself (screen readers read this)
   if (result === 'win') {
     resultEl.setAttribute('aria-label', 'You win! Great job!');
     resultEl.className = 'result-announcement result-win';
@@ -519,7 +502,6 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
     resultEl.appendChild(srText);
 
   } else {
-    // draw
     resultEl.setAttribute('aria-label', 'It is a draw! Tie game!');
     resultEl.className = 'result-announcement result-draw';
 
@@ -536,8 +518,6 @@ function announceResult(result: 'win' | 'loss' | 'draw') {
   }
 
   resultEl.style.display = '';
-
-  // J-13: Make the play-again button the most visually prominent element
   makeButtonProminent();
 }
 
@@ -560,8 +540,8 @@ function resetGame() {
   boardDisabled = false;
   currentTurn = 'X';
 
-  // Restore tappable styles for all empty cells
-  updateTappableStyles();
+  // J-30: Restore tappable styles for all empty cells (child's turn, no dimming)
+  updateBotTurnStyling();
 
   // Hide result
   resultEl.style.display = 'none';
@@ -570,12 +550,8 @@ function resetGame() {
   resultEl.removeAttribute('aria-label');
   resultEl.className = 'result-announcement';
 
-  // J-13: Restore button to normal size
   makeButtonNormal();
-
-  // Show invitation again (identity panel is always visible — J-15)
   showInvitation();
-
   updateTurnIndicator();
 }
 
