@@ -829,17 +829,22 @@ test.describe('J-30 criterion 5 — normal tappable style from first moment afte
     const result = page.locator('[data-testid="result-announcement"]');
     const newGameBtn = page.locator('[data-testid="new-game"]');
 
-    // Drive to game over quickly
-    await c.nth(0).click();
-    await page.waitForFunction(
-      () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-      { timeout: BOT_TIMEOUT }
-    );
-    const over1 = await result.isVisible();
-    if (!over1) {
-      await c.nth(2).click();
-      await expect(result).toBeVisible({ timeout: BOT_TIMEOUT + 1000 });
+    // Drive the game to a real end: tap the first empty cell, wait for the bot, until the result shows (owner,
+    // 2026-12-23: the earlier version expected a result after two of the child's moves, which no game reaches).
+    const deadline = Date.now() + 30_000;
+    while (!(await result.isVisible()) && Date.now() < deadline) {
+      const marks = await c.evaluateAll((els) => els.map((el) => el.getAttribute('data-mark')));
+      const empty = marks.indexOf('');
+      if (empty === -1) break;
+      const os = marks.filter((m) => m === 'O').length;
+      await c.nth(empty).click();
+      await page.waitForFunction(
+        (n) => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length > n
+          || !!document.querySelector('[data-testid="result-announcement"]')?.textContent?.trim(),
+        os, { timeout: BOT_TIMEOUT + 1000 },
+      );
     }
+    await expect(result).toBeVisible({ timeout: BOT_TIMEOUT + 1000 });
 
     await newGameBtn.click();
 
