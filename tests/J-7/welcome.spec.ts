@@ -1,7 +1,7 @@
 // Contract:
 // src/main.ts (already exists) renders into #app.
 // J-7 requires:
-//   - A game name heading, e.g. <h1 data-testid="game-title"> containing "Tic Tac Toe" (or similar)
+//   - (The game name heading was J-7#1; v8 replaced it, owner-confirmed: J-32 checks that no title is shown.)
 //   - An invitation graphic/phrase, e.g. <div data-testid="tap-invitation"> visible before the first move
 //   - The invitation is hidden/removed after the first move
 //   - After play-again (data-testid="new-game") is clicked and before the first move, the invitation is visible again
@@ -10,20 +10,6 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 
 test.describe('J-7: Welcome header and tap-to-start invitation', () => {
-
-  test('game name is visible before first move', async ({ page }) => {
-    await page.goto('/');
-
-    // The game title element must exist and be visible
-    const title = page.locator('[data-testid="game-title"]');
-    await expect(title).toBeVisible();
-
-    // Must contain the game name
-    const titleText = await title.textContent();
-    expect(titleText?.toLowerCase()).toContain('tic tac toe');
-
-    await page.screenshot({ path: 'tests/J-7/screenshots/01-game-title-visible.png', fullPage: true });
-  });
 
   test('invitation graphic is visible before first move', async ({ page }) => {
     await page.goto('/');
@@ -111,34 +97,6 @@ test.describe('J-7: Welcome header and tap-to-start invitation', () => {
     await expect(invitation).toBeVisible();
 
     await page.screenshot({ path: 'tests/J-7/screenshots/06-invitation-visible-after-new-game.png', fullPage: true });
-  });
-
-  test('game title is visible at all times (during and after play)', async ({ page }) => {
-    await page.goto('/');
-
-    const title = page.locator('[data-testid="game-title"]');
-
-    // Visible before move
-    await expect(title).toBeVisible();
-
-    // Make a move
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-    await page.waitForTimeout(400);
-
-    // Still visible after move
-    await expect(title).toBeVisible();
-
-    await page.screenshot({ path: 'tests/J-7/screenshots/07-title-visible-after-move.png', fullPage: true });
-
-    // Click new game
-    const newGameBtn = page.locator('[data-testid="new-game"]');
-    await newGameBtn.click();
-
-    // Still visible after reset
-    await expect(title).toBeVisible();
-
-    await page.screenshot({ path: 'tests/J-7/screenshots/08-title-visible-after-reset.png', fullPage: true });
   });
 
   test('invitation graphic has visible dimensions before first move', async ({ page }) => {
