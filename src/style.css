@@ -218,7 +218,7 @@ body {
   background-color: #ffffff;
 }
 
-/* J-10: Tappable style for empty cells during active play */
+/* J-10: Tappable style for empty cells during active child's turn */
 .cell--tappable {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
 }
@@ -232,6 +232,22 @@ body {
 .cell--tappable:focus-visible {
   outline: none;
   background-color: #ffffff;
+}
+
+/*
+ * J-30: Bot-turn dimming style for empty cells during the robot's delay.
+ * - box-shadow is removed (flat/inset appearance — no raised affordance)
+ * - opacity reduced to show the cells are not interactive
+ * - cell--tappable is absent when this class is active
+ *
+ * This provides a structural/spatial difference detectable in greyscale:
+ *   child-turn: box-shadow present, opacity 1
+ *   bot-turn:   box-shadow none, opacity 0.45
+ */
+.cell--bot-turn {
+  box-shadow: none;
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* SVG marks inside cells */
