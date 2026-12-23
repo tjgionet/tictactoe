@@ -18,59 +18,59 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 ### J-7 Add welcome header with game name and tap-to-start invitation graphic
 Requires: J-2. Anchors: `src/`, `index.html`.
 
-- Before the first move the game name is visible on screen
-- Before the first move a picture or illustrated phrase inviting the child to tap a square is visible
-- The invitation graphic is hidden or replaced once the first move is made and does not reappear during play
-- After play-again is tapped and before the first move of the new game, the invitation graphic is visible again
+- Before the first move the game name is visible on screen [subject: game name]
+- Before the first move a picture or illustrated phrase inviting the child to tap a square is visible [subject: invitation shown before first move]
+- The invitation graphic is hidden or replaced once the first move is made and does not reappear during play [subject: invitation visibility after move]
+- After play-again is tapped and before the first move of the new game, the invitation graphic is visible again [subject: invitation reappears after reset]
 
 ### J-8 Show whose turn it is with a picture icon before and during play
 Requires: J-3, J-4, J-7. Anchors: `src/`.
 
-- Before the first move the UI shows that X goes first with a picture icon, not only text
-- After each move the turn indicator updates to show the current player's icon
-- The turn indicator is visible at all times during an active game
-- When the game ends (win, loss, or draw) the turn indicator is hidden or replaced so no 'your turn' icon remains on screen
-- The X icon and O icon used in the turn indicator differ in shape so that a user who cannot distinguish colours can tell them apart without colour cues
+- Before the first move the UI shows that X goes first with a picture icon, not only text [subject: turn indicator before first move]
+- After each move the turn indicator updates to show the current player's icon [subject: turn indicator updates]
+- The turn indicator is visible at all times during an active game [subject: turn indicator always visible]
+- When the game ends (win, loss, or draw) the turn indicator is hidden or replaced so no 'your turn' icon remains on screen [subject: turn indicator after game end]
+- The X icon and O icon used in the turn indicator differ in shape so that a user who cannot distinguish colours can tell them apart without colour cues [subject: mark shapes outside board]
 
 ### J-9 Display player-identity panel showing child plays X and bot plays O before first move
 Requires: J-7. Anchors: `src/`, `index.html`.
 
-- Before the first move the screen shows a panel with the child's mark (X) labelled with a recognisable picture
-- Before the first move the same panel shows the bot's mark (O) labelled with a recognisable picture
-- The panel uses no word a five-year-old cannot recognise, or pairs every such word with a picture
+- Before the first move the screen shows a panel with the child's mark (X) labelled with a recognisable picture [subject: player panel content]
+- Before the first move the same panel shows the bot's mark (O) labelled with a recognisable picture [subject: player panel content]
+- The panel uses no word a five-year-old cannot recognise, or pairs every such word with a picture [subject: player panel words]
 - The identity panel is hidden or replaced once the first move is made and does not persist during play [subject: player panel visibility]
-- After play-again is tapped and before the first move of the new game, the identity panel is visible again
+- After play-again is tapped and before the first move of the new game, the identity panel is visible again [subject: player panel visibility]
 
 ### J-10 Style empty cells to look tappable and disable that style when the game ends
 Requires: J-2, J-5. Anchors: `src/`, `index.html`.
 
 - Empty cells have a visible raised or outlined style that suggests they can be tapped [subject: empty cell look]
-- After the game ends (win, loss, or draw) all cells lose the tappable style
-- Already-filled cells do not show the tappable style during play
-- When a new game starts after a rematch all empty cells regain the tappable style
+- After the game ends (win, loss, or draw) all cells lose the tappable style [subject: cell look after game end]
+- Already-filled cells do not show the tappable style during play [subject: filled cell look]
+- When a new game starts after a rematch all empty cells regain the tappable style [subject: cell look on new game]
 
 ### J-11 Make X and O distinguishable by shape and contrast independently of colour
 Requires: J-2. Anchors: `src/`, `index.html`.
 
-- X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature
-- Each mark has sufficient contrast ratio against its cell background to be seen at a glance
-- A user with red-green colour blindness can tell X from O without colour cues
-- Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely
-- X and O differ in shape wherever they appear outside the board, including inside the turn indicator and the identity panel, so colour is never the sole differentiator in those elements either
+- X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature [subject: mark distinguishability]
+- Each mark has sufficient contrast ratio against its cell background to be seen at a glance [subject: mark contrast]
+- A user with red-green colour blindness can tell X from O without colour cues [subject: mark distinguishability]
+- Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely [subject: mark size]
+- X and O differ in shape wherever they appear outside the board, including inside the turn indicator and the identity panel, so colour is never the sole differentiator in those elements either [subject: mark shapes outside board]
 
 ### J-12 Replace or picture-label all child-facing words a five-year-old may not know
 Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
 
-- The word 'Bot' does not appear alone; it is replaced with a child-friendly word or accompanied by a picture
-- The phrase 'New Game' is replaced with a simpler phrase or accompanied by a picture
-- Every other message or button a child must interact with uses only familiar words or has a picture beside it
-- The result announcement message (for example a win, loss, or draw outcome) uses only words a five-year-old is likely to know or is accompanied by a picture
+- The word 'Bot' does not appear alone; it is replaced with a child-friendly word or accompanied by a picture [subject: robot name word]
+- The phrase 'New Game' is replaced with a simpler phrase or accompanied by a picture [subject: play-again words]
+- Every other message or button a child must interact with uses only familiar words or has a picture beside it [subject: child-friendly words]
+- The result announcement message (for example a win, loss, or draw outcome) uses only words a five-year-old is likely to know or is accompanied by a picture [subject: result in words]
 
 ### J-13 Make the play-again button the most visually prominent element after the result is shown
 Requires: J-6, J-12. Anchors: `src/`, `index.html`.
 
-- After the game ends the play-again button is larger or more visually prominent than any other interactive element on screen
-- The result announcement is visible at the same time as the play-again button
-- One tap on the play-again button starts a new game, satisfying the original rematch requirement
-- The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture
-- On a viewport 375 px wide the play-again button is fully visible without scrolling and remains the most visually prominent control on screen
+- After the game ends the play-again button is larger or more visually prominent than any other interactive element on screen [subject: play-again prominence]
+- The result announcement is visible at the same time as the play-again button [subject: result stays visible]
+- One tap on the play-again button starts a new game, satisfying the original rematch requirement [subject: rematch one tap]
+- The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture [subject: play-again words]
+- On a viewport 375 px wide the play-again button is fully visible without scrolling and remains the most visually prominent control on screen [subject: play-again prominence]
