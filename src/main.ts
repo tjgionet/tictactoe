@@ -311,24 +311,50 @@ let gameOver = false;
  * - true when the bot is computing its move (after child taps, before bot places)
  * - true after game over
  * - false otherwise (child's turn, board accepting taps)
+ *
+ * J-30: botTurnActive tracks whether we are in the bot-delay visual state.
+ * When true, empty cells show dimmed/flat appearance (cell--bot-turn class).
+ * When false, empty cells show raised/tappable appearance (cell--tappable class).
  */
 let boardDisabled = false;
+let botTurnActive = false;
 
 // Initialize turn indicator (X goes first)
 updateTurnIndicator();
 
 /**
- * Apply or remove the tappable class from all cells based on current game state.
+ * J-30: Apply or remove the bot-turn dimming class from all empty cells.
+ * During bot's turn: add cell--bot-turn, remove cell--tappable from empty cells.
+ * During child's turn: add cell--tappable, remove cell--bot-turn from empty cells.
+ * Filled cells always have neither class.
  */
-function updateTappableStyles() {
+function updateCellBotTurnState() {
   for (let i = 0; i < 9; i++) {
     const cell = cells[i];
-    if (!gameOver && board[i] === '') {
-      cell.classList.add('cell--tappable');
+    if (board[i] === '' && !gameOver) {
+      if (botTurnActive) {
+        // J-30: During bot delay — dim empty cells, remove tappable affordance
+        cell.classList.remove('cell--tappable');
+        cell.classList.add('cell--bot-turn');
+      } else {
+        // Child's turn or after bot places — restore tappable affordance
+        cell.classList.add('cell--tappable');
+        cell.classList.remove('cell--bot-turn');
+      }
     } else {
+      // Filled cells or game over — no tappable, no bot-turn dimming
       cell.classList.remove('cell--tappable');
+      cell.classList.remove('cell--bot-turn');
     }
   }
+}
+
+/**
+ * Apply or remove the tappable class from all cells based on current game state.
+ * This handles game-over state (remove all tappable classes).
+ */
+function updateTappableStyles() {
+  updateCellBotTurnState();
 }
 
 /**
@@ -369,6 +395,7 @@ function handleCellClick(index: number) {
   if (afterPlayerResult !== null) {
     gameOver = true;
     boardDisabled = false;
+    botTurnActive = false;
     currentTurn = 'X';
     // J-25: neutralise indicator when game ends
     updateTurnIndicator();
@@ -382,10 +409,13 @@ function handleCellClick(index: number) {
   // from the moment the child's mark lands until the bot places its mark.
   currentTurn = 'O';
   updateTurnIndicator();
-  updateTappableStyles();
 
   // J-29: Disable board while bot is computing — taps during this period are ignored
   boardDisabled = true;
+
+  // J-30: Activate bot-turn visual state — dim empty cells, remove tappable affordance
+  botTurnActive = true;
+  updateTappableStyles();
 
   // J-28: Bot places O after a fixed delay of 1000 ms (within the required 0.8–1.2 s range).
   // One fixed value, not drawn at random.
@@ -402,6 +432,8 @@ function botMove() {
 
   if (empty.length === 0 || gameOver) {
     boardDisabled = false;
+    botTurnActive = false;
+    updateTappableStyles();
     return;
   }
 
@@ -414,6 +446,7 @@ function botMove() {
   if (afterBotResult !== null) {
     gameOver = true;
     boardDisabled = false;
+    botTurnActive = false;
     currentTurn = 'X'; // doesn't matter, game over
     // J-25: neutralise indicator when game ends
     updateTurnIndicator();
@@ -424,10 +457,15 @@ function botMove() {
 
   // Switch turn back to X (child)
   currentTurn = 'X';
+
+  // J-30: Deactivate bot-turn visual state — restore tappable affordance IMMEDIATELY
+  // This must happen before boardDisabled = false so the visual update is atomic.
+  botTurnActive = false;
+  updateTappableStyles();
+
   // J-29: Re-enable board AFTER updating indicator
   // J-25: update indicator when child's turn begins
   updateTurnIndicator();
-  updateTappableStyles();
 
   // Re-enable board for player
   // J-29: boardDisabled = false AFTER the bot's mark is placed and indicator updated
@@ -461,10 +499,19 @@ function updateCell(index: number) {
   }
 
   // Update tappable style for this cell specifically
+  // (the full updateTappableStyles will be called after, but let's keep this
+  // consistent for the filled cell case)
   if (!gameOver && mark === '') {
-    cell.classList.add('cell--tappable');
+    if (botTurnActive) {
+      cell.classList.remove('cell--tappable');
+      cell.classList.add('cell--bot-turn');
+    } else {
+      cell.classList.add('cell--tappable');
+      cell.classList.remove('cell--bot-turn');
+    }
   } else {
     cell.classList.remove('cell--tappable');
+    cell.classList.remove('cell--bot-turn');
   }
 }
 
@@ -558,9 +605,11 @@ function resetGame() {
   }
   gameOver = false;
   boardDisabled = false;
+  // J-30: Reset bot-turn visual state — all cells should be tappable after reset
+  botTurnActive = false;
   currentTurn = 'X';
 
-  // Restore tappable styles for all empty cells
+  // Restore tappable styles for all empty cells (botTurnActive is false, so all get cell--tappable)
   updateTappableStyles();
 
   // Hide result
