@@ -826,3 +826,5 @@
 {"op":"status","id":"63e214e5-29f1-4565-ab2f-2f6c7e4374a4","status":"superseded"}
 {"op":"node","node":{"id":"fd2c0c8f-0756-4860-a66c-59d8c6484d77","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of 1dee9c5e-02b3-4e51-b096-dbf7c0bc37d5","payload":{"findingId":"1dee9c5e-02b3-4e51-b096-dbf7c0bc37d5","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): dismissed: taps are ignored during the robot's short turn, and the turn indicator shows whose turn it is.","at":"2026-12-23T00:10:33.423Z"},"status":"open"}}
 {"op":"status","id":"1dee9c5e-02b3-4e51-b096-dbf7c0bc37d5","status":"superseded"}
+{"op":"node","node":{"id":"4cf2d8b5-48fb-481a-9d46-a10530d168ca","graph":"exploration","kind":"design-finding-dismissal","title":"dismissal of a5095cae-936e-4400-b3a7-10a29ae0b7aa","payload":{"findingId":"a5095cae-936e-4400-b3a7-10a29ae0b7aa","by":"tjgionet","reason":"Owner, 2026-12-22 (Trevor; entered by Claude): dismissed: the spacing is acceptable for now.","at":"2026-12-23T00:10:42.212Z"},"status":"open"}}
+{"op":"status","id":"a5095cae-936e-4400-b3a7-10a29ae0b7aa","status":"superseded"}
