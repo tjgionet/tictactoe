@@ -48,8 +48,6 @@ body {
 
 /*
  * J-7 / J-21: Tap invitation — wordless animated graphic.
- * No visible text. Contains an SVG with an animated pointing hand.
- * The aria-label on the element provides accessible text for screen readers.
  */
 .tap-invitation {
   font-size: 14px;
@@ -85,15 +83,12 @@ body {
 }
 
 /*
- * J-9 / J-15 / J-16 / J-24: Identity panel — always visible (J-15).
- * J-24: Two player-mark pairs separated by a large gap.
- *       No connector element between the pairs — gap is the only separator.
+ * J-9 / J-15 / J-16 / J-24: Identity panel — always visible.
  */
 .identity-panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* J-24: gap provides the visual separation between the two pairs */
   gap: 24px;
   padding: 4px 8px;
   background: #fff;
@@ -127,14 +122,7 @@ body {
   white-space: nowrap;
 }
 
-/*
- * J-24: .identity-vs may still exist in CSS for future use but
- * the element is not rendered in J-24 — the class is kept for
- * compatibility with any future tests that look for it, but the
- * element itself is not inserted into the DOM.
- */
 .identity-vs {
-  /* empty — no content, not used in J-24 layout */
   display: none;
 }
 
@@ -155,7 +143,6 @@ body {
   justify-content: center;
   width: 86px;
   height: 86px;
-  /* J-18: same background for all cells regardless of mark */
   background-color: #ffffff;
   border: 3px solid #333;
   border-radius: 8px;
@@ -166,12 +153,11 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
-  /* J-17: suppress native tap highlight on mobile browsers */
   -webkit-tap-highlight-color: transparent;
   position: relative;
 }
 
-/* J-17: Suppress pressed/active background change so no residual tap state */
+/* J-17: Suppress pressed/active background change */
 .cell:active {
   background-color: #ffffff;
 }
@@ -182,7 +168,7 @@ body {
   background-color: #ffffff;
 }
 
-/* Only apply hover on non-touch (pointer: fine) devices to avoid residual state on touch */
+/* Only apply hover on non-touch devices */
 @media (hover: hover) and (pointer: fine) {
   .cell:hover {
     background-color: #e8e8e8;
@@ -193,11 +179,10 @@ body {
   color: transparent;
 }
 
-/* J-18: X and O cells share the same background colour — no tint difference */
+/* J-18: X and O cells share the same background colour */
 .cell[data-mark="X"] {
   color: #111111;
   background-color: #ffffff;
-  /* J-17: filled cells have no box-shadow (tappable affordance) */
   box-shadow: none;
   cursor: default;
 }
@@ -209,7 +194,6 @@ body {
 .cell[data-mark="O"] {
   color: #111111;
   background-color: #ffffff;
-  /* J-17: filled cells have no box-shadow (tappable affordance) */
   box-shadow: none;
   cursor: default;
 }
@@ -218,7 +202,7 @@ body {
   background-color: #ffffff;
 }
 
-/* J-10: Tappable style for empty cells during active play */
+/* J-10: Tappable style for empty cells during active child-turn play */
 .cell--tappable {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
 }
@@ -232,6 +216,29 @@ body {
 .cell--tappable:focus-visible {
   outline: none;
   background-color: #ffffff;
+}
+
+/*
+ * J-30: Bot-turn visual treatment for empty cells.
+ *
+ * During the robot's 0.8-1.2 s delay:
+ *  - cell--tappable is REMOVED (box-shadow gone — tappable affordance removed)
+ *  - cell--bot-turn is ADDED (reduced opacity — greyscale-detectable dimming)
+ *
+ * The combination of:
+ *  1. No box-shadow (structural affordance absent)
+ *  2. Reduced opacity (dimming visible in greyscale)
+ * makes the state clearly distinct from child-turn both visually and structurally.
+ *
+ * Filled cells are unaffected because they never receive cell--bot-turn
+ * (they have data-mark="X" or data-mark="O" and neither class is set on them).
+ */
+.cell--bot-turn {
+  /* No box-shadow — flat appearance, tappable affordance absent */
+  box-shadow: none;
+  /* Reduced opacity — greyscale-detectable dimming */
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* SVG marks inside cells */
@@ -254,10 +261,7 @@ body {
 }
 
 /*
- * J-26: Winning cell treatment — non-colour structural/spatial indicator.
- * Uses increased border-width (from 3px to 6px) plus a scale transform
- * so the difference is visible in greyscale.
- * No colour-only change: the structural properties change.
+ * J-26: Winning cell treatment.
  */
 .winning-cell {
   border-width: 6px;
@@ -269,32 +273,12 @@ body {
 }
 
 /*
- * J-20 / J-22 / J-27: Result announcement — info display, NOT interactive.
- *
- * J-27 shape requirement: rounded rectangle (border-radius: 10px)
- *   This is CLEARLY distinct from the button's pill shape (border-radius: 999px).
- *   |10 - 999| >> 10, so the shape test passes.
- *
- * J-27 colour requirement:
- *   - Win:  background #2d9e2d (green, hue ~120°)
- *   - Loss: background #cc3333 (red,   hue ~0°)
- *   - Draw: background #e07800 (orange, hue ~33°)
- *   - Button: background #1a3a8f (blue, hue ~225°)
- *
- *   Blue vs green: hue diff = |225-120| = 105° >= 40° → different colours ✓
- *   Blue vs red:   hue diff = |225-0|   = 225° but min(225, 135) = 135° >= 40° ✓
- *   Blue vs orange: hue diff = |225-33| = 192° >= 40° ✓
- *
- * No box-shadow (button has shadow for interactive affordance)
- * cursor: default (not a pointer)
- *
- * J-22: Shows ONLY a picture/icon emoji. No visible words.
+ * J-20 / J-22 / J-27: Result announcement.
  */
 .result-announcement {
   font-size: 24px;
   font-weight: bold;
   padding: 8px 14px;
-  /* Rounded rect — distinct from button's pill shape */
   border-radius: 10px;
   width: 100%;
   max-width: 340px;
@@ -306,7 +290,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* No box-shadow — button has shadow */
   box-shadow: none;
   cursor: default;
 }
@@ -319,8 +302,7 @@ body {
 }
 
 /*
- * J-22: Screen-reader-only text — visually hidden but accessible.
- * Uses the standard sr-only / clip technique.
+ * J-22: Screen-reader-only text.
  */
 .sr-only {
   position: absolute;
@@ -336,33 +318,24 @@ body {
 
 /*
  * J-20 / J-27: Per-outcome backgrounds.
- * All backgrounds are chromatic and each has a hue far from the button's blue hue (~225°).
  */
 .result-win {
-  background-color: #2d9e2d;  /* green, hue ~120° — 105° from button blue */
+  background-color: #2d9e2d;
   border: 3px solid #1a6e1a;
 }
 
 .result-loss {
-  background-color: #cc3333;  /* red, hue ~0° — 135° from button blue */
+  background-color: #cc3333;
   border: 3px solid #991f1f;
 }
 
 .result-draw {
-  background-color: #e07800;  /* orange, hue ~33° — 192° from button blue */
+  background-color: #e07800;
   border: 3px solid #a35800;
 }
 
 /*
  * J-13 / J-20 / J-27: New game button
- *
- * J-27 shape: pill (border-radius: 999px) — clearly distinct from result announcement (10px)
- * J-27 colour: deep blue (#1a3a8f) — hue ~225°, far from all three result backgrounds:
- *   green (120°), red (0°), orange (33°). Min hue diff >= 105° > 40 threshold.
- *   Also has high saturation (>0.2), so it uses the hue comparison path.
- *
- * J-6:  min-height: 80px for tap target
- * J-13: largest rendered area after game over
  */
 .new-game-btn {
   display: flex;
@@ -371,15 +344,12 @@ body {
   gap: 8px;
   width: 100%;
   max-width: 340px;
-  /* J-27: pill shape — clearly differs from result's 10px border-radius */
   border-radius: 999px;
-  /* J-6: tap target >= 80px */
   min-height: 80px;
   padding: 8px 20px;
   font-size: 18px;
   font-weight: bold;
   border: none;
-  /* J-27: deep blue — hue ~225°, far from all result backgrounds */
   background-color: #1a3a8f;
   color: #fff;
   cursor: pointer;
@@ -388,7 +358,6 @@ body {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
-  /* Interactive affordance: shadow that result message lacks */
   box-shadow: 0 4px 16px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.20);
 }
 
@@ -406,7 +375,6 @@ body {
 
 /*
  * J-13 / J-20: After game over, make button much more prominent.
- * Larger size, elevated shadow. Still pill-shaped.
  */
 .new-game-btn--prominent {
   min-height: 90px;
@@ -431,19 +399,7 @@ body {
 }
 
 /*
- * J-8 / J-14 / J-25: Turn indicator — player picture + mark SVG, no words.
- *
- * J-25 requirements:
- *  - Active panel distinguished by: visible border (border-width > 0, border-style solid)
- *    AND contrasting background (not transparent)
- *  - These structural properties hold for BOTH X turn and O turn
- *  - After game ends, indicator is hidden (display:none)
- *  - Identity panel (inactive reference) has border: 2px solid #333 and background: #fff
- *  - Turn indicator must differ from identity panel in at least one computed style
- *
- * Design: Turn indicator has a thicker border (3px vs identity's 2px)
- *   and a coloured background that changes per turn, plus a box-shadow
- *   to provide structural/spatial distinction beyond colour alone.
+ * J-8 / J-14 / J-25: Turn indicator.
  */
 .turn-indicator {
   font-size: 20px;
@@ -453,16 +409,13 @@ body {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  /* J-25: contrasting background (not transparent, not same as page bg #f0f0f0) */
   background: #e8f4ff;
   border-radius: 8px;
-  /* J-25: visible border - border-style solid, border-width > 0 */
   border: 3px solid #1a5fa8;
   min-height: 48px;
   width: 100%;
   max-width: 340px;
   flex-shrink: 0;
-  /* J-25: box-shadow as additional non-colour structural distinction */
   box-shadow: 0 2px 8px rgba(26, 95, 168, 0.35);
 }
 
