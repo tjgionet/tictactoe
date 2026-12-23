@@ -366,3 +366,4 @@
 {"op":"edge","edge":{"src":"tests/J-31/invitation-hand-down.spec.ts","dst":"J-31","kind":"proves"}}
 {"op":"edge","edge":{"src":"J-22#1","dst":"J-5#5","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"J-22#1","dst":"J-12#4","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"J-23#1","dst":"J-12#2","kind":"supersedes"}}
