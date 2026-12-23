@@ -12,6 +12,7 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | [PRD-004](prd/PRD-004-tic-tac-toe-for-kids-v4-no-words-anywhere-a-child-looks.md) | Tic Tac Toe for Kids, v4: no words anywhere a child looks | outcomes/tic-tac-toe-v4.md |
 | [PRD-005](prd/PRD-005-tic-tac-toe-for-kids-v5-the-robot-s-turn-can-be-seen.md) | Tic Tac Toe for Kids, v5: the robot's turn can be seen | outcomes/tic-tac-toe-v5.md |
 | [PRD-006](prd/PRD-006-tic-tac-toe-for-kids-v6-the-board-shows-it-is-waiting-for-th.md) | Tic Tac Toe for Kids, v6: the board shows it is waiting for the robot | outcomes/tic-tac-toe-v6.md |
+| [PRD-007](prd/PRD-007-tic-tac-toe-for-kids-v7-the-hand-points-down-at-the-squares.md) | Tic Tac Toe for Kids, v7: the hand points down at the squares | outcomes/tic-tac-toe-v7.md |
 
 ## Jobs
 
@@ -47,3 +48,4 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-28 | Delay the bot move by 0.8–1.2 seconds after the child places a mark | J-4 | `src/` | open |
 | J-29 | Block child board input during the bot's delay turn and show the robot's turn indicator for the full wait | J-28, J-25 | `src/` | open |
 | J-30 | Make empty cells look visually different during the robot's turn — dimmed and without their raised, tappable appearance | J-29, J-10 | `src/`, `index.html` | open |
+| J-31 | Rotate the pre-game invitation hand graphic so it points down towards the board | J-21 | `src/`, `index.html` | open |
