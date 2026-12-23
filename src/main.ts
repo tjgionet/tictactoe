@@ -116,11 +116,12 @@ function createOSvgSmall(size: number = 32): SVGSVGElement {
   return svg;
 }
 
-// ── J-7: Game title heading ───────────────────────────────────────────────
+// ── J-7: Game title heading — hidden per J-32 ───────────────────────────────
 const gameTitleEl = document.createElement('h1');
 gameTitleEl.setAttribute('data-testid', 'game-title');
 gameTitleEl.className = 'game-title';
 gameTitleEl.textContent = 'Tic Tac Toe';
+gameTitleEl.style.display = 'none';
 app.appendChild(gameTitleEl);
 
 // ── J-9 / J-15 / J-16 / J-24: Identity panel ─────────────────────────────
