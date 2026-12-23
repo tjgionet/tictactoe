@@ -38,13 +38,13 @@ Requires: J-7. Anchors: `src/`, `index.html`.
 - Before the first move the screen shows a panel with the child's mark (X) labelled with a recognisable picture
 - Before the first move the same panel shows the bot's mark (O) labelled with a recognisable picture
 - The panel uses no word a five-year-old cannot recognise, or pairs every such word with a picture
-- The identity panel is hidden or replaced once the first move is made and does not persist during play
+- The identity panel is hidden or replaced once the first move is made and does not persist during play [subject: player panel visibility]
 - After play-again is tapped and before the first move of the new game, the identity panel is visible again
 
 ### J-10 Style empty cells to look tappable and disable that style when the game ends
 Requires: J-2, J-5. Anchors: `src/`, `index.html`.
 
-- Empty cells have a visible raised or outlined style that suggests they can be tapped
+- Empty cells have a visible raised or outlined style that suggests they can be tapped [subject: empty cell look]
 - After the game ends (win, loss, or draw) all cells lose the tappable style
 - Already-filled cells do not show the tappable style during play
 - When a new game starts after a rematch all empty cells regain the tappable style

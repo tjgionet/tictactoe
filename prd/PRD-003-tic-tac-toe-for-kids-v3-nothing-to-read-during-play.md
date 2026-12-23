@@ -27,7 +27,7 @@ Requires: J-8, J-12. Anchors: `src/`.
 ### J-15 Keep player-identity panel visible for the whole game, not only before the first move
 Requires: J-9, J-12. Anchors: `src/`, `index.html`.
 
-- The panel pairing each player with their mark is visible before, during, and after every game
+- The panel pairing each player with their mark is visible before, during, and after every game [subject: player panel visibility; replaces J-9#4]
 - The panel is not hidden or removed when the first move is made
 - The panel is not hidden or removed when the game ends
 - On a 375×667 px viewport, the player-identity panel is fully visible at all game states without vertical or horizontal scrolling
@@ -44,7 +44,7 @@ Requires: J-15. Anchors: `src/`, `index.html`.
 Requires: J-10. Anchors: `src/`, `index.html`.
 
 - After tapping an empty cell on a 375×667 px touch screen, that cell does not retain a pressed, highlighted, or greyed-out appearance
-- All empty cells have the same visual appearance during play with no residual tap state
+- All empty cells have the same visual appearance during play with no residual tap state [subject: empty cell look]
 - The fix applies in mobile Safari and Chrome on a 375×667 px viewport
 - Filled (occupied) cells do not display a tappable or interactive visual appearance on touch devices, and are visually distinct from empty cells
 

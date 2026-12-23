@@ -26,7 +26,7 @@ Requires: J-7, J-12. Anchors: `src/`, `index.html`.
 ### J-22 Show game result (win, loss, draw) using pictures only, no visible words
 Requires: J-5, J-12. Anchors: `src/`, `index.html`.
 
-- After the game ends, the result area shows only a picture or icon (e.g. trophy, robot face, handshake) with no visible text
+- After the game ends, the result area shows only a picture or icon (e.g. trophy, robot face, handshake) with no visible text [subject: result in words; replaces J-5#6]
 - Three distinct pictures are used: one for child wins, one for robot wins, one for draw
 - The result picture's accessible name still contains descriptive text readable by screen readers
 - The visible result picture changes correctly for all three outcomes

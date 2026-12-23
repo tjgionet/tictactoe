@@ -13,7 +13,7 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 ### J-28 Delay the bot move by 0.8–1.2 seconds after the child places a mark
 Requires: J-4. Anchors: `src/`.
 
-- After the child taps a cell, the bot's mark appears no sooner than 0.8 seconds and no later than 1.2 seconds after the child's mark is placed
+- After the child taps a cell, the bot's mark appears no sooner than 0.8 seconds and no later than 1.2 seconds after the child's mark is placed [subject: robot turn timing; replaces J-4#8]
 - The delay is one fixed value of about one second (for example 1000 ms), not drawn at random: Math.random is used only for the robot's choice of cell, because earlier jobs' locked tests script it to steer that choice (owner, 2026-12-22)
 - The bot still picks the same random-empty-cell logic as before; only the timing changes
 

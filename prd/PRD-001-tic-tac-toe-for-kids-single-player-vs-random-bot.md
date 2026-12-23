@@ -48,7 +48,7 @@ Requires: J-3. Anchors: `src/`.
 - The bot does not place a mark when the game is already in a terminal state (win, loss, or draw)
 - The bot does not place a mark when no empty cells remain after the player's move, regardless of whether a formal draw has been announced yet
 - After the bot places its mark, a win/loss/draw check is performed before returning control to the player, so a bot-completing win is detected and announced immediately
-- The bot's move is applied no sooner than 100 ms and no later than 500 ms after the player's valid tap, so the child can perceive their own mark appearing before the bot responds and the response still feels immediate
+- The bot's move is applied no sooner than 100 ms and no later than 500 ms after the player's valid tap, so the child can perceive their own mark appearing before the bot responds and the response still feels immediate [subject: robot turn timing]
 - The bot's random selection is made by sampling only the set of cells that are confirmed empty at the exact moment the selection is executed, so that any state changes occurring between the player's tap and the bot's selection cannot cause the bot to target a cell that is no longer empty
 
 ### J-5 Detect win, loss, and draw conditions and announce the result
@@ -59,7 +59,7 @@ Requires: J-4. Anchors: `src/`.
 - The bot winning displays a clear loss message
 - All nine cells filled with no winner displays a draw message
 - The announcement uses simple language appropriate for a 5-year-old
-- The result announcement is displayed in text at least 24 px in height and in a visually prominent area so that it is noticeable without an adult pointing it out
+- The result announcement is displayed in text at least 24 px in height and in a visually prominent area so that it is noticeable without an adult pointing it out [subject: result in words]
 - Each result state (win, loss, draw) is presented with a visually distinct treatment — such as differing colours or imagery — so that a pre-reader or early reader can distinguish outcomes without relying solely on reading the message text
 - The board becomes non-interactive immediately after a result is announced, so that subsequent taps on any cell have no effect
 - When a win occurs, the three cells forming the winning line are visually highlighted in a way that is distinct from non-winning cells, so that a young child can see at a glance which marks caused the game to end
