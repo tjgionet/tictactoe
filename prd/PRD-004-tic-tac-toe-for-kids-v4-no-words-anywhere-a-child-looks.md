@@ -26,7 +26,7 @@ Requires: J-7, J-12. Anchors: `src/`, `index.html`.
 ### J-22 Show game result (win, loss, draw) using pictures only, no visible words
 Requires: J-5, J-12. Anchors: `src/`, `index.html`.
 
-- After the game ends, the result area shows only a picture or icon (e.g. trophy, robot face, handshake) with no visible text [subject: result in words; replaces J-5#6]
+- After the game ends, the result area shows only a picture or icon (e.g. trophy, robot face, handshake) with no visible text [subject: result in words; replaces J-5#6, J-5#5, J-12#4]
 - Three distinct pictures are used: one for child wins, one for robot wins, one for draw [subject: result picture; refines J-20#4]
 - The result picture's accessible name still contains descriptive text readable by screen readers [subject: result accessible label]
 - The visible result picture changes correctly for all three outcomes [subject: result shown; refines J-5#2, J-5#3, J-5#4]
@@ -35,7 +35,7 @@ Requires: J-5, J-12. Anchors: `src/`, `index.html`.
 ### J-23 Replace the play-again button label with a wordless icon (e.g. replay arrow)
 Requires: J-6, J-12, J-13. Anchors: `src/`, `index.html`.
 
-- The play-again button displays no visible text, only a recognisable icon such as a circular replay arrow [subject: play-again words]
+- The play-again button displays no visible text, only a recognisable icon such as a circular replay arrow [subject: play-again words; replaces J-12#2, J-13#4]
 - The button's accessible name attribute still contains descriptive text readable by screen readers [subject: play-again accessible label]
 - Activating the button still starts a new game [subject: rematch one tap; refines J-6#3, J-13#3]
 
@@ -43,7 +43,7 @@ Requires: J-6, J-12, J-13. Anchors: `src/`, `index.html`.
 Requires: J-16. Anchors: `src/`, `index.html`.
 
 - No link icon, arrow, 'vs', '=', or any other connector symbol appears between the two player-mark pairs [subject: player panel connectors; refines J-16#1, J-16#2]
-- Each player's picture is placed directly beside only their own mark with no other element between them [subject: player panel pairing]
+- Each player's picture is placed directly beside only their own mark with no other element between them [subject: player panel pairing; replaces J-16#3]
 - The two pairs are visually separated from each other (e.g. by spacing, a divider, or distinct grouping) [subject: player panel pair separation]
 - The panel remains visible throughout the game [subject: player panel visibility; refines J-9#5, J-15#1, J-15#2, J-15#3]
 
