@@ -14,8 +14,8 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 Requires: J-21. Anchors: `src/`, `index.html`.
 
 - Before the first move, the animated invitation graphic shows a hand pointing downward (towards the board's cells below it), not upward, sideways, or in any other direction [subject: invitation hand direction]
-- The graphic is still animated — it still moves in a way that reads as an invitation to tap — confirming the motion cue from J-21 is preserved [subject: invitation animation]
-- The invitation graphic continues to show no visible words before the first move, so a child who cannot read can still understand it [subject: invitation words]
-- After the first move is made, the downward-pointing invitation is hidden, the same as before this change [subject: invitation visibility after move]
-- After play-again is tapped and before the first move of the new game, the downward-pointing invitation reappears [subject: invitation reappears after reset]
-- The invitation's accessible name (aria-label, title, or screen-reader-only text) still contains descriptive text so screen readers can describe it [subject: invitation accessible label]
+- The graphic is still animated — it still moves in a way that reads as an invitation to tap — confirming the motion cue from J-21 is preserved [subject: invitation animation; refines J-21#2]
+- The invitation graphic continues to show no visible words before the first move, so a child who cannot read can still understand it [subject: invitation words; refines J-21#1]
+- After the first move is made, the downward-pointing invitation is hidden, the same as before this change [subject: invitation visibility after move; refines J-7#3, J-21#4]
+- After play-again is tapped and before the first move of the new game, the downward-pointing invitation reappears [subject: invitation reappears after reset; refines J-7#4]
+- The invitation's accessible name (aria-label, title, or screen-reader-only text) still contains descriptive text so screen readers can describe it [subject: invitation accessible label; refines J-21#3]
