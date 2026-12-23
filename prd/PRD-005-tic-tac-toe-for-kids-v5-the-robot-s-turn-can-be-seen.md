@@ -15,13 +15,13 @@ Requires: J-4. Anchors: `src/`.
 
 - After the child taps a cell, the bot's mark appears no sooner than 0.8 seconds and no later than 1.2 seconds after the child's mark is placed [subject: robot turn timing; replaces J-4#8]
 - The delay is one fixed value of about one second (for example 1000 ms), not drawn at random: Math.random is used only for the robot's choice of cell, because earlier jobs' locked tests script it to steer that choice (owner, 2026-12-22) [subject: robot delay fixed value]
-- The bot still picks the same random-empty-cell logic as before; only the timing changes [subject: robot random move]
+- The bot still picks the same random-empty-cell logic as before; only the timing changes [subject: robot random move; refines J-4#1]
 
 ### J-29 Block child board input during the bot's delay turn and show the robot's turn indicator for the full wait
 Requires: J-28, J-25. Anchors: `src/`.
 
-- Tapping any board cell during the 0.8–1.2 s bot delay does not place a mark and does not shorten the delay [subject: board locked during robot turn]
-- The turn indicator displays the robot's picture and mark for the entire delay period, from the moment the child's mark lands until the bot places its mark [subject: turn indicator during robot turn]
-- After the bot places its mark the turn indicator reverts to the child and the board accepts taps again [subject: turn indicator updates]
-- Win, loss, and draw detection still runs correctly after the delayed bot move [subject: result check after robot move]
+- Tapping any board cell during the 0.8–1.2 s bot delay does not place a mark and does not shorten the delay [subject: board locked during robot turn; refines J-4#3, J-4#4]
+- The turn indicator displays the robot's picture and mark for the entire delay period, from the moment the child's mark lands until the bot places its mark [subject: turn indicator during robot turn; refines J-25#4]
+- After the bot places its mark the turn indicator reverts to the child and the board accepts taps again [subject: turn indicator updates; refines J-8#2, J-14#4, J-25#1]
+- Win, loss, and draw detection still runs correctly after the delayed bot move [subject: result check after robot move; refines J-4#7]
 - All behaviour from PRD-001 through PRD-004 (player move, bot move, win detection, turn indicator, picture-only UI, accessibility) continues to work unchanged [subject: earlier versions still work]

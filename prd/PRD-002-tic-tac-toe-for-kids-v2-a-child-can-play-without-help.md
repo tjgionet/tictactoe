@@ -46,17 +46,17 @@ Requires: J-2, J-5. Anchors: `src/`, `index.html`.
 
 - Empty cells have a visible raised or outlined style that suggests they can be tapped [subject: empty cell look]
 - After the game ends (win, loss, or draw) all cells lose the tappable style [subject: cell look after game end]
-- Already-filled cells do not show the tappable style during play [subject: filled cell look]
+- Already-filled cells do not show the tappable style during play [subject: filled cell look; refines J-2#3]
 - When a new game starts after a rematch all empty cells regain the tappable style [subject: cell look on new game]
 
 ### J-11 Make X and O distinguishable by shape and contrast independently of colour
 Requires: J-2. Anchors: `src/`, `index.html`.
 
-- X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature [subject: mark distinguishability]
+- X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature [subject: mark distinguishability; refines J-2#4]
 - Each mark has sufficient contrast ratio against its cell background to be seen at a glance [subject: mark contrast]
-- A user with red-green colour blindness can tell X from O without colour cues [subject: mark distinguishability]
-- Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely [subject: mark size]
-- X and O differ in shape wherever they appear outside the board, including inside the turn indicator and the identity panel, so colour is never the sole differentiator in those elements either [subject: mark shapes outside board]
+- A user with red-green colour blindness can tell X from O without colour cues [subject: mark distinguishability; refines J-2#4]
+- Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely [subject: mark size; refines J-2#5]
+- X and O differ in shape wherever they appear outside the board, including inside the turn indicator and the identity panel, so colour is never the sole differentiator in those elements either [subject: mark shapes outside board; refines J-8#5]
 
 ### J-12 Replace or picture-label all child-facing words a five-year-old may not know
 Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
@@ -64,13 +64,13 @@ Requires: J-6, J-8, J-9. Anchors: `src/`, `index.html`.
 - The word 'Bot' does not appear alone; it is replaced with a child-friendly word or accompanied by a picture [subject: robot name word]
 - The phrase 'New Game' is replaced with a simpler phrase or accompanied by a picture [subject: play-again words]
 - Every other message or button a child must interact with uses only familiar words or has a picture beside it [subject: child-friendly words]
-- The result announcement message (for example a win, loss, or draw outcome) uses only words a five-year-old is likely to know or is accompanied by a picture [subject: result in words]
+- The result announcement message (for example a win, loss, or draw outcome) uses only words a five-year-old is likely to know or is accompanied by a picture [subject: result in words; refines J-5#5]
 
 ### J-13 Make the play-again button the most visually prominent element after the result is shown
 Requires: J-6, J-12. Anchors: `src/`, `index.html`.
 
 - After the game ends the play-again button is larger or more visually prominent than any other interactive element on screen [subject: play-again prominence]
-- The result announcement is visible at the same time as the play-again button [subject: result stays visible]
-- One tap on the play-again button starts a new game, satisfying the original rematch requirement [subject: rematch one tap]
-- The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture [subject: play-again words]
+- The result announcement is visible at the same time as the play-again button [subject: result stays visible; refines J-5#10]
+- One tap on the play-again button starts a new game, satisfying the original rematch requirement [subject: rematch one tap; refines J-6#3]
+- The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture [subject: play-again words; refines J-12#2]
 - On a viewport 375 px wide the play-again button is fully visible without scrolling and remains the most visually prominent control on screen [subject: play-again prominence]
