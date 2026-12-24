@@ -75,106 +75,128 @@ async function visibleTokensInPanel(
 
 // ── Criterion 1: 'vs' does not appear in the identity panel ──────────────────
 
-test('identity panel does not contain the word "vs" [PRD-003-C10]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test("the identity panel never shows the word 'vs' [PRD-003-C10]", async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'identity panel does not contain the word "vs"', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/01-panel-initial.png`, fullPage: true });
+      await page.screenshot({ path: `${SCREENSHOTS}/01-panel-initial.png`, fullPage: true });
 
-  const panelText = await panel.innerText();
+      const panelText = await panel.innerText();
 
-  // 'vs' must not appear as a text token (case-insensitive)
-  expect(panelText.toLowerCase()).not.toMatch(/\bvs\b/);
-});
+      // 'vs' must not appear as a text token (case-insensitive)
+      expect(panelText.toLowerCase()).not.toMatch(/\bvs\b/);
+    } },
+    { name: 'identity panel does not contain the word "vs" in any visible text node', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('identity panel does not contain the word "vs" in any visible text node [PRD-003-C10]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const tokens = await visibleTokensInPanel(page);
+      await page.screenshot({ path: `${SCREENSHOTS}/02-panel-no-vs-tokens.png`, fullPage: true });
 
-  const tokens = await visibleTokensInPanel(page);
-  await page.screenshot({ path: `${SCREENSHOTS}/02-panel-no-vs-tokens.png`, fullPage: true });
+      for (const token of tokens) {
+        // Strip punctuation to check the core word
+        const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
+        expect(word).not.toBe('vs');
+      }
+    } },
+    { name: 'identity panel element with class "identity-vs" or similar does not contain visible "vs" text', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  for (const token of tokens) {
-    // Strip punctuation to check the core word
-    const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
-    expect(word).not.toBe('vs');
-  }
-});
+      // Any element with 'vs' in its class name that is visible must not render the
+      // text 'vs' visibly (it may contain a graphic instead)
+      const vsEl = page.locator('[data-testid="identity-panel"] .identity-vs').first();
+      const vsCount = await vsEl.count();
 
-test('identity panel element with class "identity-vs" or similar does not contain visible "vs" text [PRD-003-C10]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      await page.screenshot({ path: `${SCREENSHOTS}/03-vs-element-check.png`, fullPage: true });
 
-  // Any element with 'vs' in its class name that is visible must not render the
-  // text 'vs' visibly (it may contain a graphic instead)
-  const vsEl = page.locator('[data-testid="identity-panel"] .identity-vs').first();
-  const vsCount = await vsEl.count();
-
-  await page.screenshot({ path: `${SCREENSHOTS}/03-vs-element-check.png`, fullPage: true });
-
-  if (vsCount > 0) {
-    const isVisible = await vsEl.isVisible();
-    if (isVisible) {
-      // The element exists and is visible — it must NOT render the text 'vs'
-      const vsText = await vsEl.innerText();
-      expect(vsText.toLowerCase().trim()).not.toBe('vs');
-      expect(vsText.toLowerCase()).not.toMatch(/\bvs\b/);
-    }
+      if (vsCount > 0) {
+        const isVisible = await vsEl.isVisible();
+        if (isVisible) {
+          // The element exists and is visible — it must NOT render the text 'vs'
+          const vsText = await vsEl.innerText();
+          expect(vsText.toLowerCase().trim()).not.toBe('vs');
+          expect(vsText.toLowerCase()).not.toMatch(/\bvs\b/);
+        }
+      }
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
 });
 
 // ── Criterion 2: '=' or 'equals' does not appear in the identity panel ────────
 
-test('identity panel does not contain the "=" symbol in visible text [PRD-003-C11]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test("the identity panel never shows '=' or 'equals' [PRD-003-C11]", async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'identity panel does not contain the "=" symbol in visible text', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/04-panel-no-equals.png`, fullPage: true });
+      await page.screenshot({ path: `${SCREENSHOTS}/04-panel-no-equals.png`, fullPage: true });
 
-  const tokens = await visibleTokensInPanel(page);
+      const tokens = await visibleTokensInPanel(page);
 
-  for (const token of tokens) {
-    expect(token).not.toContain('=');
-  }
-});
+      for (const token of tokens) {
+        expect(token).not.toContain('=');
+      }
+    } },
+    { name: 'identity panel does not contain the word "equals" in visible text', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('identity panel does not contain the word "equals" in visible text [PRD-003-C11]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      await page.screenshot({ path: `${SCREENSHOTS}/05-panel-no-equals-word.png`, fullPage: true });
 
-  await page.screenshot({ path: `${SCREENSHOTS}/05-panel-no-equals-word.png`, fullPage: true });
+      const panelText = await panel.innerText();
+      expect(panelText.toLowerCase()).not.toMatch(/\bequals\b/);
+    } },
+    { name: 'identity label elements do not contain "=" in their visible text', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const panelText = await panel.innerText();
-  expect(panelText.toLowerCase()).not.toMatch(/\bequals\b/);
-});
+      // Check each .identity-label (or any child element of the panel)
+      const labels = page.locator('[data-testid="identity-panel"] .identity-label');
+      const labelCount = await labels.count();
 
-test('identity label elements do not contain "=" in their visible text [PRD-003-C11]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      await page.screenshot({ path: `${SCREENSHOTS}/06-identity-labels-no-equals.png`, fullPage: true });
 
-  // Check each .identity-label (or any child element of the panel)
-  const labels = page.locator('[data-testid="identity-panel"] .identity-label');
-  const labelCount = await labels.count();
-
-  await page.screenshot({ path: `${SCREENSHOTS}/06-identity-labels-no-equals.png`, fullPage: true });
-
-  for (let i = 0; i < labelCount; i++) {
-    const label = labels.nth(i);
-    const isVisible = await label.isVisible();
-    if (isVisible) {
-      const labelText = await label.innerText();
-      expect(labelText).not.toContain('=');
-      expect(labelText.toLowerCase()).not.toMatch(/\bequals\b/);
-    }
+      for (let i = 0; i < labelCount; i++) {
+        const label = labels.nth(i);
+        const isVisible = await label.isVisible();
+        if (isVisible) {
+          const labelText = await label.innerText();
+          expect(labelText).not.toContain('=');
+          expect(labelText.toLowerCase()).not.toMatch(/\bequals\b/);
+        }
+      }
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
 });
 
@@ -275,95 +297,145 @@ test('the connection between picture and mark in each card uses no text symbol (
 
 // ── Criterion 4: No other word/letter/text symbol requiring reading appears ───
 
-test('the identity panel contains no readable words (only pictographs/marks/emojis) [PRD-003-C13]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the identity panel holds nothing to read at any point of the game [PRD-003-C13]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'the identity panel contains no readable words (only pictographs/marks/emojis)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/10-no-readable-words.png`, fullPage: true });
+      await page.screenshot({ path: `${SCREENSHOTS}/10-no-readable-words.png`, fullPage: true });
 
-  const tokens = await visibleTokensInPanel(page);
+      const tokens = await visibleTokensInPanel(page);
 
-  // Extract only alphabetic words (length > 1) from visible tokens
-  // Single letters like 'X' and 'O' are acceptable as mark identifiers
-  const readableWords = tokens
-    .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-    .filter(w => w.length > 1); // words of 2+ letters require reading
+      // Extract only alphabetic words (length > 1) from visible tokens
+      // Single letters like 'X' and 'O' are acceptable as mark identifiers
+      const readableWords = tokens
+        .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+        .filter(w => w.length > 1); // words of 2+ letters require reading
 
-  // No multi-letter word should appear
-  expect(readableWords).toHaveLength(0);
-});
+      // No multi-letter word should appear
+      expect(readableWords).toHaveLength(0);
+    } },
+    { name: 'the identity panel contains no text that requires reading even after playing', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('the identity panel contains no text that requires reading even after playing [PRD-003-C13]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      // Make a move to ensure the panel state doesn't change mid-game
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
+      await page.waitForTimeout(400);
 
-  // Make a move to ensure the panel state doesn't change mid-game
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
-  await page.waitForTimeout(400);
+      await page.screenshot({ path: `${SCREENSHOTS}/11-no-words-mid-game.png`, fullPage: true });
 
-  await page.screenshot({ path: `${SCREENSHOTS}/11-no-words-mid-game.png`, fullPage: true });
+      const tokens = await visibleTokensInPanel(page);
 
-  const tokens = await visibleTokensInPanel(page);
+      const readableWords = tokens
+        .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+        .filter(w => w.length > 1);
 
-  const readableWords = tokens
-    .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-    .filter(w => w.length > 1);
+      expect(readableWords).toHaveLength(0);
+    } },
+    { name: 'the identity panel contains no text that requires reading after the game ends', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  expect(readableWords).toHaveLength(0);
-});
+      // Force a player win: X wins top row with bot suppressed
+      await page.evaluate(() => { (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0; });
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
+      await cells.nth(1).click();
+      await cells.nth(2).click();
 
-test('the identity panel contains no text that requires reading after the game ends [PRD-003-C13]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      // Wait for result if it appears
+      await page.locator('[data-testid="result-announcement"]').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
 
-  // Force a player win: X wins top row with bot suppressed
-  await page.evaluate(() => { (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0; });
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
-  await cells.nth(1).click();
-  await cells.nth(2).click();
+      await page.screenshot({ path: `${SCREENSHOTS}/12-no-words-game-over.png`, fullPage: true });
 
-  // Wait for result if it appears
-  await page.locator('[data-testid="result-announcement"]').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+      const tokens = await visibleTokensInPanel(page);
 
-  await page.screenshot({ path: `${SCREENSHOTS}/12-no-words-game-over.png`, fullPage: true });
+      const readableWords = tokens
+        .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+        .filter(w => w.length > 1);
 
-  const tokens = await visibleTokensInPanel(page);
+      expect(readableWords).toHaveLength(0);
+    } },
+    { name: 'the identity panel contains no text that requires reading after play-again', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const readableWords = tokens
-    .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-    .filter(w => w.length > 1);
+      // Win a game then reset
+      await page.evaluate(() => { (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0; });
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
+      await cells.nth(1).click();
+      await cells.nth(2).click();
+      await page.locator('[data-testid="result-announcement"]').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
 
-  expect(readableWords).toHaveLength(0);
-});
+      await page.locator('[data-testid="new-game"]').click();
 
-test('the identity panel contains no text that requires reading after play-again [PRD-003-C13]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      await page.screenshot({ path: `${SCREENSHOTS}/13-no-words-after-play-again.png`, fullPage: true });
 
-  // Win a game then reset
-  await page.evaluate(() => { (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0; });
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
-  await cells.nth(1).click();
-  await cells.nth(2).click();
-  await page.locator('[data-testid="result-announcement"]').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+      const tokens = await visibleTokensInPanel(page);
 
-  await page.locator('[data-testid="new-game"]').click();
+      const readableWords = tokens
+        .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+        .filter(w => w.length > 1);
 
-  await page.screenshot({ path: `${SCREENSHOTS}/13-no-words-after-play-again.png`, fullPage: true });
+      expect(readableWords).toHaveLength(0);
+    } },
+    { name: 'identity panel remains visible and text-free throughout the whole game lifecycle', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const tokens = await visibleTokensInPanel(page);
+      const panel = page.locator('[data-testid="identity-panel"]');
 
-  const readableWords = tokens
-    .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-    .filter(w => w.length > 1);
+      // Before first move
+      await expect(panel).toBeVisible();
+      let tokens = await visibleTokensInPanel(page);
+      let readableWords = tokens.map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(w => w.length > 1);
+      expect(readableWords).toHaveLength(0);
+      await page.screenshot({ path: `${SCREENSHOTS}/17-lifecycle-before.png`, fullPage: true });
 
-  expect(readableWords).toHaveLength(0);
+      // During game: make a move
+      await page.evaluate(() => { Math.random = () => 0; });
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
+      await page.waitForTimeout(400);
+
+      await expect(panel).toBeVisible();
+      tokens = await visibleTokensInPanel(page);
+      readableWords = tokens.map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(w => w.length > 1);
+      expect(readableWords).toHaveLength(0);
+      await page.screenshot({ path: `${SCREENSHOTS}/18-lifecycle-during.png`, fullPage: true });
+
+      // After game ends: force win
+      await page.goto('/');
+      await page.evaluate(() => { (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0; });
+      const cells2 = page.locator('[data-testid="cell"]');
+      await cells2.nth(0).click();
+      await cells2.nth(1).click();
+      await cells2.nth(2).click();
+      await page.locator('[data-testid="result-announcement"]').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+
+      await expect(panel).toBeVisible();
+      tokens = await visibleTokensInPanel(page);
+      readableWords = tokens.map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(w => w.length > 1);
+      expect(readableWords).toHaveLength(0);
+      await page.screenshot({ path: `${SCREENSHOTS}/19-lifecycle-after.png`, fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ── Combined: panel has graphic connectors and no text connectors ─────────────
@@ -458,43 +530,3 @@ test('each player card: picture (emoji) and mark (SVG) are both rendered at posi
 
 // ── Verify the panel still meets J-15 requirements (always visible) ───────────
 
-test('identity panel remains visible and text-free throughout the whole game lifecycle [PRD-003-C13]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  const panel = page.locator('[data-testid="identity-panel"]');
-
-  // Before first move
-  await expect(panel).toBeVisible();
-  let tokens = await visibleTokensInPanel(page);
-  let readableWords = tokens.map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(w => w.length > 1);
-  expect(readableWords).toHaveLength(0);
-  await page.screenshot({ path: `${SCREENSHOTS}/17-lifecycle-before.png`, fullPage: true });
-
-  // During game: make a move
-  await page.evaluate(() => { Math.random = () => 0; });
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
-  await page.waitForTimeout(400);
-
-  await expect(panel).toBeVisible();
-  tokens = await visibleTokensInPanel(page);
-  readableWords = tokens.map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(w => w.length > 1);
-  expect(readableWords).toHaveLength(0);
-  await page.screenshot({ path: `${SCREENSHOTS}/18-lifecycle-during.png`, fullPage: true });
-
-  // After game ends: force win
-  await page.goto('/');
-  await page.evaluate(() => { (window as any).setTimeout = (_fn: unknown, _ms: unknown) => 0; });
-  const cells2 = page.locator('[data-testid="cell"]');
-  await cells2.nth(0).click();
-  await cells2.nth(1).click();
-  await cells2.nth(2).click();
-  await page.locator('[data-testid="result-announcement"]').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
-
-  await expect(panel).toBeVisible();
-  tokens = await visibleTokensInPanel(page);
-  readableWords = tokens.map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(w => w.length > 1);
-  expect(readableWords).toHaveLength(0);
-  await page.screenshot({ path: `${SCREENSHOTS}/19-lifecycle-after.png`, fullPage: true });
-});

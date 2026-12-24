@@ -85,345 +85,389 @@ async function forceDraw(page: import('@playwright/test').Page) {
 
 // ── Criterion 1 & 2: Panel is visible before and during (after first move) the game ─
 
-test('identity panel is visible before the first move [PRD-003-C6]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the identity panel is visible before, during and after every game [PRD-003-C6]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'identity panel is visible before the first move', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/01-panel-before-first-move.png', fullPage: true });
-});
+      await page.screenshot({ path: 'tests/J-15/screenshots/01-panel-before-first-move.png', fullPage: true });
+    } },
+    { name: 'identity panel remains visible during ongoing play (multiple moves)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('identity panel is NOT hidden when the first move is made [PRD-003-C7]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      // Suppress bot to keep the game in-progress under our control
+      await page.evaluate(() => { Math.random = () => 0; });
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      const cells = page.locator('[data-testid="cell"]');
 
-  // Make the first move
-  const idx = await firstEmptyCellIndex(page);
-  await page.locator('[data-testid="cell"]').nth(idx).click();
+      // Make first move
+      let idx = await firstEmptyCellIndex(page);
+      await cells.nth(idx).click();
+      await page.waitForTimeout(400); // allow bot move
 
-  // Panel must still be visible right after the first move
-  await expect(panel).toBeVisible();
+      await expect(panel).toBeVisible();
+      await page.screenshot({ path: 'tests/J-15/screenshots/03-panel-after-move-1.png', fullPage: true });
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
+      // Make a second move if the game is still going
+      idx = await firstEmptyCellIndex(page);
+      if (idx !== -1) {
+        await cells.nth(idx).click();
+        await page.waitForTimeout(400);
+      }
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/02-panel-after-first-move.png', fullPage: true });
-});
+      await expect(panel).toBeVisible();
+      await page.screenshot({ path: 'tests/J-15/screenshots/04-panel-after-move-2.png', fullPage: true });
+    } },
+    { name: 'identity panel is visible after play-again, before next first move', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('identity panel remains visible during ongoing play (multiple moves) [PRD-003-C6]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      await forcePlayerWin(page);
 
-  // Suppress bot to keep the game in-progress under our control
-  await page.evaluate(() => { Math.random = () => 0; });
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  const cells = page.locator('[data-testid="cell"]');
+      // Reset via play-again button
+      await page.locator('[data-testid="new-game"]').click();
 
-  // Make first move
-  let idx = await firstEmptyCellIndex(page);
-  await cells.nth(idx).click();
-  await page.waitForTimeout(400); // allow bot move
+      await expect(panel).toBeVisible();
 
-  await expect(panel).toBeVisible();
-  await page.screenshot({ path: 'tests/J-15/screenshots/03-panel-after-move-1.png', fullPage: true });
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
 
-  // Make a second move if the game is still going
-  idx = await firstEmptyCellIndex(page);
-  if (idx !== -1) {
-    await cells.nth(idx).click();
-    await page.waitForTimeout(400);
+      await page.screenshot({ path: 'tests/J-15/screenshots/08-panel-visible-after-play-again.png', fullPage: true });
+    } },
+    { name: 'panel display/visibility CSS is not "none" or "hidden" at any game state', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
+
+      const panel = page.locator('[data-testid="identity-panel"]');
+
+      // Before first move
+      let styles = await panel.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { display: s.display, visibility: s.visibility };
+      });
+      expect(styles.display).not.toBe('none');
+      expect(styles.visibility).not.toBe('hidden');
+
+      await page.screenshot({ path: 'tests/J-15/screenshots/09-styles-before-move.png', fullPage: true });
+
+      // After first move
+      const idx = await firstEmptyCellIndex(page);
+      await page.locator('[data-testid="cell"]').nth(idx).click();
+
+      styles = await panel.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { display: s.display, visibility: s.visibility };
+      });
+      expect(styles.display).not.toBe('none');
+      expect(styles.visibility).not.toBe('hidden');
+
+      await page.screenshot({ path: 'tests/J-15/screenshots/10-styles-after-first-move.png', fullPage: true });
+
+      // After game ends (suppress bot to get game-over quickly)
+      await page.goto('/');
+      await forcePlayerWin(page);
+
+      styles = await panel.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { display: s.display, visibility: s.visibility };
+      });
+      expect(styles.display).not.toBe('none');
+      expect(styles.visibility).not.toBe('hidden');
+
+      await page.screenshot({ path: 'tests/J-15/screenshots/11-styles-after-game-over.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
+});
 
-  await expect(panel).toBeVisible();
-  await page.screenshot({ path: 'tests/J-15/screenshots/04-panel-after-move-2.png', fullPage: true });
+test('the identity panel stays shown when the first move is made [PRD-003-C7]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'identity panel is NOT hidden when the first move is made', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
+
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
+
+      // Make the first move
+      const idx = await firstEmptyCellIndex(page);
+      await page.locator('[data-testid="cell"]').nth(idx).click();
+
+      // Panel must still be visible right after the first move
+      await expect(panel).toBeVisible();
+
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
+
+      await page.screenshot({ path: 'tests/J-15/screenshots/02-panel-after-first-move.png', fullPage: true });
+    } },
+    { name: 'identity panel element stays in the DOM after first move', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
+
+      // Confirm it exists before
+      expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
+
+      const idx = await firstEmptyCellIndex(page);
+      await page.locator('[data-testid="cell"]').nth(idx).click();
+
+      // Must still be in the DOM after the first move
+      expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
+
+      await page.screenshot({ path: 'tests/J-15/screenshots/21-panel-in-dom-after-move.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ── Criterion 3: Panel is NOT hidden when the game ends (win) ────────────────
 
-test('identity panel is NOT hidden or removed when the game ends with a player win [PRD-003-C8]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the identity panel stays shown when the game ends, whatever the result [PRD-003-C8]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'identity panel is NOT hidden or removed when the game ends with a player win', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  await forcePlayerWin(page);
+      await forcePlayerWin(page);
 
-  // Result must be visible (confirms game ended)
-  const result = page.locator('[data-testid="result-announcement"]');
-  await expect(result).toBeVisible();
+      // Result must be visible (confirms game ended)
+      const result = page.locator('[data-testid="result-announcement"]');
+      await expect(result).toBeVisible();
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/05-panel-visible-after-player-win.png', fullPage: true });
-});
+      await page.screenshot({ path: 'tests/J-15/screenshots/05-panel-visible-after-player-win.png', fullPage: true });
+    } },
+    { name: 'identity panel is NOT hidden or removed when the game ends with a bot win', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('identity panel is NOT hidden or removed when the game ends with a bot win [PRD-003-C8]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      await forceBotWin(page);
 
-  await forceBotWin(page);
+      const result = page.locator('[data-testid="result-announcement"]');
+      await expect(result).toBeVisible();
 
-  const result = page.locator('[data-testid="result-announcement"]');
-  await expect(result).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
+      await page.screenshot({ path: 'tests/J-15/screenshots/06-panel-visible-after-bot-win.png', fullPage: true });
+    } },
+    { name: 'identity panel is NOT hidden or removed when the game ends in a draw', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/06-panel-visible-after-bot-win.png', fullPage: true });
-});
+      await forceDraw(page);
 
-test('identity panel is NOT hidden or removed when the game ends in a draw [PRD-003-C8]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const result = page.locator('[data-testid="result-announcement"]');
+      // Draw may or may not have fired depending on sequence; check panel regardless
+      const resultVisible = await result.isVisible();
 
-  await forceDraw(page);
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const result = page.locator('[data-testid="result-announcement"]');
-  // Draw may or may not have fired depending on sequence; check panel regardless
-  const resultVisible = await result.isVisible();
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      await page.screenshot({ path: 'tests/J-15/screenshots/07-panel-visible-after-draw.png', fullPage: true });
+    } },
+    { name: 'identity panel element stays in the DOM after game ends', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
+      await forcePlayerWin(page);
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/07-panel-visible-after-draw.png', fullPage: true });
+      // Must still be in the DOM after game over
+      expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
+
+      await page.screenshot({ path: 'tests/J-15/screenshots/22-panel-in-dom-after-gameover.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ── Criterion 1: Panel is visible at page load AND after play-again ───────────
 
-test('identity panel is visible after play-again, before next first move [PRD-003-C6]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  await forcePlayerWin(page);
-
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
-
-  // Reset via play-again button
-  await page.locator('[data-testid="new-game"]').click();
-
-  await expect(panel).toBeVisible();
-
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
-
-  await page.screenshot({ path: 'tests/J-15/screenshots/08-panel-visible-after-play-again.png', fullPage: true });
-});
-
 // ── The panel is not hidden by display:none or visibility:hidden ─────────────
-
-test('panel display/visibility CSS is not "none" or "hidden" at any game state [PRD-003-C6]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  const panel = page.locator('[data-testid="identity-panel"]');
-
-  // Before first move
-  let styles = await panel.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { display: s.display, visibility: s.visibility };
-  });
-  expect(styles.display).not.toBe('none');
-  expect(styles.visibility).not.toBe('hidden');
-
-  await page.screenshot({ path: 'tests/J-15/screenshots/09-styles-before-move.png', fullPage: true });
-
-  // After first move
-  const idx = await firstEmptyCellIndex(page);
-  await page.locator('[data-testid="cell"]').nth(idx).click();
-
-  styles = await panel.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { display: s.display, visibility: s.visibility };
-  });
-  expect(styles.display).not.toBe('none');
-  expect(styles.visibility).not.toBe('hidden');
-
-  await page.screenshot({ path: 'tests/J-15/screenshots/10-styles-after-first-move.png', fullPage: true });
-
-  // After game ends (suppress bot to get game-over quickly)
-  await page.goto('/');
-  await forcePlayerWin(page);
-
-  styles = await panel.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { display: s.display, visibility: s.visibility };
-  });
-  expect(styles.display).not.toBe('none');
-  expect(styles.visibility).not.toBe('hidden');
-
-  await page.screenshot({ path: 'tests/J-15/screenshots/11-styles-after-game-over.png', fullPage: true });
-});
 
 // ── Criterion 4: Fully visible on 375×667 px viewport at all game states ─────
 
-test('panel fits within viewport width (no horizontal overflow) before first move [PRD-003-C9]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the identity panel fits a 375×667 screen at every game state [PRD-003-C9]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'panel fits within viewport width (no horizontal overflow) before first move', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  // Panel left edge must be on or after the left edge of the viewport
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  // Panel right edge must be within the viewport width
-  expect(box!.x + box!.width).toBeLessThanOrEqual(VIEWPORT.width + 1); // 1px tolerance for sub-pixel
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      // Panel left edge must be on or after the left edge of the viewport
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      // Panel right edge must be within the viewport width
+      expect(box!.x + box!.width).toBeLessThanOrEqual(VIEWPORT.width + 1); // 1px tolerance for sub-pixel
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/12-panel-fits-viewport-before.png', fullPage: true });
-});
+      await page.screenshot({ path: 'tests/J-15/screenshots/12-panel-fits-viewport-before.png', fullPage: true });
+    } },
+    { name: 'panel fits within viewport width (no horizontal overflow) during play', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('panel fits within viewport width (no horizontal overflow) during play [PRD-003-C9]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const idx = await firstEmptyCellIndex(page);
+      await page.locator('[data-testid="cell"]').nth(idx).click();
+      await page.waitForTimeout(400);
 
-  const idx = await firstEmptyCellIndex(page);
-  await page.locator('[data-testid="cell"]').nth(idx).click();
-  await page.waitForTimeout(400);
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(VIEWPORT.width + 1);
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(VIEWPORT.width + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/13-panel-fits-viewport-during.png', fullPage: true });
+    } },
+    { name: 'panel fits within viewport width (no horizontal overflow) after game ends', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/13-panel-fits-viewport-during.png', fullPage: true });
-});
+      await forcePlayerWin(page);
 
-test('panel fits within viewport width (no horizontal overflow) after game ends [PRD-003-C9]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
 
-  await forcePlayerWin(page);
+      const box = await panel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(VIEWPORT.width + 1);
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      await page.screenshot({ path: 'tests/J-15/screenshots/14-panel-fits-viewport-after.png', fullPage: true });
+    } },
+    { name: 'page has no horizontal scroll at any game state on 375×667 viewport', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
 
-  const box = await panel.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(VIEWPORT.width + 1);
+      // Before first move
+      await page.goto('/');
+      let scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(VIEWPORT.width + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/15-no-hscroll-before.png', fullPage: true });
 
-  await page.screenshot({ path: 'tests/J-15/screenshots/14-panel-fits-viewport-after.png', fullPage: true });
+      // After first move
+      const idx = await firstEmptyCellIndex(page);
+      await page.locator('[data-testid="cell"]').nth(idx).click();
+      await page.waitForTimeout(400);
+      scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(VIEWPORT.width + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/16-no-hscroll-during.png', fullPage: true });
+
+      // After game ends
+      await page.goto('/');
+      await forcePlayerWin(page);
+      scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(VIEWPORT.width + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/17-no-hscroll-after.png', fullPage: true });
+    } },
+    { name: 'page fits within viewport height at all game states on 375×667 (no vertical scroll needed)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+
+      // Before first move
+      await page.goto('/');
+      let scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(scrollHeight).toBeLessThanOrEqual(VIEWPORT.height + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/18-no-vscroll-before.png', fullPage: true });
+
+      // During play
+      const idx = await firstEmptyCellIndex(page);
+      await page.locator('[data-testid="cell"]').nth(idx).click();
+      await page.waitForTimeout(400);
+      scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(scrollHeight).toBeLessThanOrEqual(VIEWPORT.height + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/19-no-vscroll-during.png', fullPage: true });
+
+      // After game ends
+      await page.goto('/');
+      await forcePlayerWin(page);
+      scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(scrollHeight).toBeLessThanOrEqual(VIEWPORT.height + 1);
+      await page.screenshot({ path: 'tests/J-15/screenshots/20-no-vscroll-after.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 /**
  * Full-page scrollWidth must not exceed viewport width, meaning no horizontal
  * scroll is needed to see the panel (or any content) at any game state.
  */
-test('page has no horizontal scroll at any game state on 375×667 viewport [PRD-003-C9]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-
-  // Before first move
-  await page.goto('/');
-  let scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(scrollWidth).toBeLessThanOrEqual(VIEWPORT.width + 1);
-  await page.screenshot({ path: 'tests/J-15/screenshots/15-no-hscroll-before.png', fullPage: true });
-
-  // After first move
-  const idx = await firstEmptyCellIndex(page);
-  await page.locator('[data-testid="cell"]').nth(idx).click();
-  await page.waitForTimeout(400);
-  scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(scrollWidth).toBeLessThanOrEqual(VIEWPORT.width + 1);
-  await page.screenshot({ path: 'tests/J-15/screenshots/16-no-hscroll-during.png', fullPage: true });
-
-  // After game ends
-  await page.goto('/');
-  await forcePlayerWin(page);
-  scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(scrollWidth).toBeLessThanOrEqual(VIEWPORT.width + 1);
-  await page.screenshot({ path: 'tests/J-15/screenshots/17-no-hscroll-after.png', fullPage: true });
-});
 
 /**
  * The page content including the panel must all fit within the viewport HEIGHT
  * on 375×667 without vertical scroll, so the player does not need to scroll to
  * find any element (the full page should be at most 667 px tall).
  */
-test('page fits within viewport height at all game states on 375×667 (no vertical scroll needed) [PRD-003-C9]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-
-  // Before first move
-  await page.goto('/');
-  let scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(scrollHeight).toBeLessThanOrEqual(VIEWPORT.height + 1);
-  await page.screenshot({ path: 'tests/J-15/screenshots/18-no-vscroll-before.png', fullPage: true });
-
-  // During play
-  const idx = await firstEmptyCellIndex(page);
-  await page.locator('[data-testid="cell"]').nth(idx).click();
-  await page.waitForTimeout(400);
-  scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(scrollHeight).toBeLessThanOrEqual(VIEWPORT.height + 1);
-  await page.screenshot({ path: 'tests/J-15/screenshots/19-no-vscroll-during.png', fullPage: true });
-
-  // After game ends
-  await page.goto('/');
-  await forcePlayerWin(page);
-  scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(scrollHeight).toBeLessThanOrEqual(VIEWPORT.height + 1);
-  await page.screenshot({ path: 'tests/J-15/screenshots/20-no-vscroll-after.png', fullPage: true });
-});
 
 // ── The panel element must remain in the DOM at all times ────────────────────
 
-test('identity panel element stays in the DOM after first move [PRD-003-C7]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  // Confirm it exists before
-  expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
-
-  const idx = await firstEmptyCellIndex(page);
-  await page.locator('[data-testid="cell"]').nth(idx).click();
-
-  // Must still be in the DOM after the first move
-  expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
-
-  await page.screenshot({ path: 'tests/J-15/screenshots/21-panel-in-dom-after-move.png', fullPage: true });
-});
-
-test('identity panel element stays in the DOM after game ends [PRD-003-C8]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  await forcePlayerWin(page);
-
-  // Must still be in the DOM after game over
-  expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
-
-  await page.screenshot({ path: 'tests/J-15/screenshots/22-panel-in-dom-after-gameover.png', fullPage: true });
-});

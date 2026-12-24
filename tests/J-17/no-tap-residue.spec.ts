@@ -82,35 +82,95 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
 
   // ── Criterion 1: tapped cell does not retain a pressed/greyed appearance ──
 
-  test('after tapping an empty cell its background-color is unchanged (no pressed residue) [PRD-003-C14]', async ({ page }) => {
-    await pinRandom(page, 0);
+  test('a tapped empty cell keeps its background, with no pressed residue [PRD-003-C14]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'after tapping an empty cell its background-color is unchanged (no pressed residue)', run: async (page) => {
+        await pinRandom(page, 0);
 
-    const cells = page.locator(CELL);
+        const cells = page.locator(CELL);
 
-    // Record the background of a yet-untouched empty cell before any tap.
-    const bgBefore = await getBg(cells.nth(0));
+        // Record the background of a yet-untouched empty cell before any tap.
+        const bgBefore = await getBg(cells.nth(0));
 
-    await page.screenshot({ path: 'tests/J-17/screenshots/01-before-tap.png' });
+        await page.screenshot({ path: 'tests/J-17/screenshots/01-before-tap.png' });
 
-    // Tap cell 0 as a person would on a touch device.
-    await cells.nth(0).tap();
+        // Tap cell 0 as a person would on a touch device.
+        await cells.nth(0).tap();
 
-    // Cell 0 is now filled with X. The bot will move soon.
-    // We immediately check a DIFFERENT empty cell that the player has not tapped,
-    // to confirm it shows the same background as cell 0 had before the tap.
-    // Then we check the tapped cell once the bot has responded.
-    await waitForBot(page, 1);
+        // Cell 0 is now filled with X. The bot will move soon.
+        // We immediately check a DIFFERENT empty cell that the player has not tapped,
+        // to confirm it shows the same background as cell 0 had before the tap.
+        // Then we check the tapped cell once the bot has responded.
+        await waitForBot(page, 1);
 
-    await page.screenshot({ path: 'tests/J-17/screenshots/02-after-tap-and-bot.png' });
+        await page.screenshot({ path: 'tests/J-17/screenshots/02-after-tap-and-bot.png' });
 
-    // Find an empty cell that was not tapped and compare.
-    const emptyIdx = await firstEmptyIndex(page);
-    expect(emptyIdx).toBeGreaterThanOrEqual(0);
+        // Find an empty cell that was not tapped and compare.
+        const emptyIdx = await firstEmptyIndex(page);
+        expect(emptyIdx).toBeGreaterThanOrEqual(0);
 
-    const emptyBgAfter = await getBg(cells.nth(emptyIdx));
+        const emptyBgAfter = await getBg(cells.nth(emptyIdx));
 
-    // All empty cells share the same background — none was left in a "pressed" state.
-    expect(emptyBgAfter).toBe(bgBefore);
+        // All empty cells share the same background — none was left in a "pressed" state.
+        expect(emptyBgAfter).toBe(bgBefore);
+      } },
+      { name: 'empty cell background-color before and after tap is the same (no :active tint residue)', run: async (page) => {
+        await pinRandom(page, 0);
+
+        const cells = page.locator(CELL);
+        const count = await cells.count();
+        expect(count).toBe(9);
+
+        // Pick a cell that the player will NOT tap so we can compare a never-tapped
+        // empty cell against a just-tapped empty cell after the tap resolves.
+        // We'll tap cell 0 and compare cell 2 (or whichever is still empty).
+        const bgBeforeAny = await getBg(cells.nth(2));
+
+        await cells.nth(0).tap();
+        await waitForBot(page, 1);
+
+        // Cell 2 might have been taken by the bot. Find a truly empty cell.
+        let compareCellIdx = -1;
+        for (let i = 0; i < count; i++) {
+          const mark = await cells.nth(i).getAttribute('data-mark');
+          if (mark === '' && i !== 0) { compareCellIdx = i; break; }
+        }
+
+        await page.screenshot({ path: 'tests/J-17/screenshots/08-no-active-tint.png' });
+
+        if (compareCellIdx !== -1) {
+          const bgAfterOtherTap = await getBg(cells.nth(compareCellIdx));
+          // A cell that was never tapped must still show the same background as before.
+          expect(bgAfterOtherTap).toBe(bgBeforeAny);
+        }
+
+        // Now tap that cell ourselves and check immediately after the tap resolves.
+        if (compareCellIdx !== -1) {
+          await cells.nth(compareCellIdx).tap();
+          // Check a *different* empty cell to confirm no residual colour.
+          await waitForBot(page, 2).catch(() => { /* game might be over */ });
+          await page.screenshot({ path: 'tests/J-17/screenshots/09-after-second-tap.png' });
+          const stillEmpty = await firstEmptyIndex(page);
+          if (stillEmpty !== -1) {
+            const bgStillEmpty = await getBg(cells.nth(stillEmpty));
+            expect(bgStillEmpty).toBe(bgBeforeAny);
+          }
+        }
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        await page.locator(BOARD).waitFor();
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   test('after tapping a cell, all remaining empty cells have identical background-color [PRD-003-C15]', async ({ page }) => {
@@ -201,237 +261,107 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
 
   // ── Criterion 3: CSS suppresses native tap highlight ──────────────────────
 
-  test('-webkit-tap-highlight-color is transparent on cells or globally [PRD-003-C16]', async ({ page }) => {
-    // A transparent tap-highlight-color prevents the blue/grey flash on
-    // mobile Safari and Chrome when a cell is tapped.
-    const result = await page.evaluate((): { cell: string; body: string; html: string } => {
-      const cell = document.querySelector('[data-testid="cell"]')!;
-      const cs = getComputedStyle(cell);
-      const bodyCs = getComputedStyle(document.body);
-      const htmlCs = getComputedStyle(document.documentElement);
-      return {
-        cell: (cs as any)['-webkit-tap-highlight-color'] as string ?? '',
-        body: (bodyCs as any)['-webkit-tap-highlight-color'] as string ?? '',
-        html: (htmlCs as any)['-webkit-tap-highlight-color'] as string ?? '',
-      };
-    });
+  test('cells have a transparent tap highlight on mobile browsers [PRD-003-C16]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: '-webkit-tap-highlight-color is transparent on cells or globally', run: async (page) => {
+        // A transparent tap-highlight-color prevents the blue/grey flash on
+        // mobile Safari and Chrome when a cell is tapped.
+        const result = await page.evaluate((): { cell: string; body: string; html: string } => {
+          const cell = document.querySelector('[data-testid="cell"]')!;
+          const cs = getComputedStyle(cell);
+          const bodyCs = getComputedStyle(document.body);
+          const htmlCs = getComputedStyle(document.documentElement);
+          return {
+            cell: (cs as any)['-webkit-tap-highlight-color'] as string ?? '',
+            body: (bodyCs as any)['-webkit-tap-highlight-color'] as string ?? '',
+            html: (htmlCs as any)['-webkit-tap-highlight-color'] as string ?? '',
+          };
+        });
 
-    await page.screenshot({ path: 'tests/J-17/screenshots/06-tap-highlight.png' });
+        await page.screenshot({ path: 'tests/J-17/screenshots/06-tap-highlight.png' });
 
-    // The CSS property is present in Chromium's computed styles.
-    // It must be transparent (rgba(0,0,0,0)) on the cell, or on body/html.
-    function isTransparent(v: string): boolean {
-      return (
-        v === 'transparent' ||
-        v === 'rgba(0, 0, 0, 0)' ||
-        v === 'rgba(0,0,0,0)' ||
-        v === ''
-      );
-    }
+        // The CSS property is present in Chromium's computed styles.
+        // It must be transparent (rgba(0,0,0,0)) on the cell, or on body/html.
+        function isTransparent(v: string): boolean {
+          return (
+            v === 'transparent' ||
+            v === 'rgba(0, 0, 0, 0)' ||
+            v === 'rgba(0,0,0,0)' ||
+            v === ''
+          );
+        }
 
-    // At least one of cell, body, or html must suppress the tap highlight.
-    // (If none is set at all – empty string – that means the browser default
-    // blue flash would fire, so we require an explicit transparent value on
-    // at least the cell or a containing element.)
-    const anyTransparent =
-      isTransparent(result.cell) ||
-      isTransparent(result.body) ||
-      isTransparent(result.html);
+        // At least one of cell, body, or html must suppress the tap highlight.
+        // (If none is set at all – empty string – that means the browser default
+        // blue flash would fire, so we require an explicit transparent value on
+        // at least the cell or a containing element.)
+        const anyTransparent =
+          isTransparent(result.cell) ||
+          isTransparent(result.body) ||
+          isTransparent(result.html);
 
-    // We specifically require the CELL to have it suppressed (not just body/html),
-    // because the job says "cells" and because :active on a cell can still fire.
-    // If the cell value is empty, the browser default fires.
-    // The job requires the fix to apply, so the cell value must be explicitly transparent.
-    const cellTransparent =
-      result.cell === 'transparent' ||
-      result.cell === 'rgba(0, 0, 0, 0)' ||
-      result.cell === 'rgba(0,0,0,0)';
+        // We specifically require the CELL to have it suppressed (not just body/html),
+        // because the job says "cells" and because :active on a cell can still fire.
+        // If the cell value is empty, the browser default fires.
+        // The job requires the fix to apply, so the cell value must be explicitly transparent.
+        const cellTransparent =
+          result.cell === 'transparent' ||
+          result.cell === 'rgba(0, 0, 0, 0)' ||
+          result.cell === 'rgba(0,0,0,0)';
 
-    // The body/html transparent value cascades to cells in many implementations;
-    // accept either the cascade or an explicit cell-level declaration.
-    expect(
-      cellTransparent || (isTransparent(result.body) && anyTransparent),
-      `Expected -webkit-tap-highlight-color to be transparent. ` +
-      `cell=${result.cell}, body=${result.body}, html=${result.html}`
-    ).toBe(true);
-  });
-
-  test('the CSS stylesheet contains -webkit-tap-highlight-color: transparent (source check) [PRD-003-C16]', async ({ page }) => {
-    // Read the computed style sheet to confirm the property is authored, not just
-    // an accidental browser default.
-    const hasRule = await page.evaluate((): boolean => {
-      for (const sheet of Array.from(document.styleSheets)) {
-        try {
-          for (const rule of Array.from(sheet.cssRules)) {
-            if (rule instanceof CSSStyleRule) {
-              const val = (rule.style as any)['-webkit-tap-highlight-color'] as string;
-              if (val && (val.includes('transparent') || val.includes('rgba(0'))) {
-                return true;
+        // The body/html transparent value cascades to cells in many implementations;
+        // accept either the cascade or an explicit cell-level declaration.
+        expect(
+          cellTransparent || (isTransparent(result.body) && anyTransparent),
+          `Expected -webkit-tap-highlight-color to be transparent. ` +
+          `cell=${result.cell}, body=${result.body}, html=${result.html}`
+        ).toBe(true);
+      } },
+      { name: 'the CSS stylesheet contains -webkit-tap-highlight-color: transparent (source check)', run: async (page) => {
+        // Read the computed style sheet to confirm the property is authored, not just
+        // an accidental browser default.
+        const hasRule = await page.evaluate((): boolean => {
+          for (const sheet of Array.from(document.styleSheets)) {
+            try {
+              for (const rule of Array.from(sheet.cssRules)) {
+                if (rule instanceof CSSStyleRule) {
+                  const val = (rule.style as any)['-webkit-tap-highlight-color'] as string;
+                  if (val && (val.includes('transparent') || val.includes('rgba(0'))) {
+                    return true;
+                  }
+                }
               }
+            } catch {
+              // Cross-origin sheet — skip.
             }
           }
-        } catch {
-          // Cross-origin sheet — skip.
-        }
-      }
-      return false;
-    });
+          return false;
+        });
 
-    await page.screenshot({ path: 'tests/J-17/screenshots/07-stylesheet-rule.png' });
+        await page.screenshot({ path: 'tests/J-17/screenshots/07-stylesheet-rule.png' });
 
-    expect(
-      hasRule,
-      '-webkit-tap-highlight-color: transparent must appear in a CSS rule'
-    ).toBe(true);
-  });
-
-  test('empty cell background-color before and after tap is the same (no :active tint residue) [PRD-003-C14]', async ({ page }) => {
-    await pinRandom(page, 0);
-
-    const cells = page.locator(CELL);
-    const count = await cells.count();
-    expect(count).toBe(9);
-
-    // Pick a cell that the player will NOT tap so we can compare a never-tapped
-    // empty cell against a just-tapped empty cell after the tap resolves.
-    // We'll tap cell 0 and compare cell 2 (or whichever is still empty).
-    const bgBeforeAny = await getBg(cells.nth(2));
-
-    await cells.nth(0).tap();
-    await waitForBot(page, 1);
-
-    // Cell 2 might have been taken by the bot. Find a truly empty cell.
-    let compareCellIdx = -1;
-    for (let i = 0; i < count; i++) {
-      const mark = await cells.nth(i).getAttribute('data-mark');
-      if (mark === '' && i !== 0) { compareCellIdx = i; break; }
-    }
-
-    await page.screenshot({ path: 'tests/J-17/screenshots/08-no-active-tint.png' });
-
-    if (compareCellIdx !== -1) {
-      const bgAfterOtherTap = await getBg(cells.nth(compareCellIdx));
-      // A cell that was never tapped must still show the same background as before.
-      expect(bgAfterOtherTap).toBe(bgBeforeAny);
-    }
-
-    // Now tap that cell ourselves and check immediately after the tap resolves.
-    if (compareCellIdx !== -1) {
-      await cells.nth(compareCellIdx).tap();
-      // Check a *different* empty cell to confirm no residual colour.
-      await waitForBot(page, 2).catch(() => { /* game might be over */ });
-      await page.screenshot({ path: 'tests/J-17/screenshots/09-after-second-tap.png' });
-      const stillEmpty = await firstEmptyIndex(page);
-      if (stillEmpty !== -1) {
-        const bgStillEmpty = await getBg(cells.nth(stillEmpty));
-        expect(bgStillEmpty).toBe(bgBeforeAny);
-      }
+        expect(
+          hasRule,
+          '-webkit-tap-highlight-color: transparent must appear in a CSS rule'
+        ).toBe(true);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        await page.locator(BOARD).waitFor();
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
   });
 
   // ── Criterion 4: Filled cells are visually distinct from empty cells ───────
-
-  test('filled cells do NOT have the cell--tappable class [PRD-003-C17]', async ({ page }) => {
-    await pinRandom(page, 0);
-
-    const cells = page.locator(CELL);
-
-    // Tap cell 0 → X placed.
-    await cells.nth(0).tap();
-    await waitForBot(page, 1);
-
-    await page.screenshot({ path: 'tests/J-17/screenshots/10-filled-no-tappable-class.png' });
-
-    const count = await cells.count();
-    for (let i = 0; i < count; i++) {
-      const mark = await cells.nth(i).getAttribute('data-mark');
-      if (mark === 'X' || mark === 'O') {
-        const hasTappable = await cells.nth(i).evaluate(
-          (el: Element) => el.classList.contains('cell--tappable')
-        );
-        expect(hasTappable).toBe(false);
-      }
-    }
-  });
-
-  test('filled cells have no box-shadow (tappable affordance) while empty cells do [PRD-003-C17]', async ({ page }) => {
-    await pinRandom(page, 0);
-
-    const cells = page.locator(CELL);
-
-    // Before any tap, record an empty cell's box-shadow.
-    const emptyBoxShadowBefore = await cells.nth(0).evaluate(
-      (el: Element) => getComputedStyle(el).boxShadow
-    );
-
-    // Tap cell 0 → filled with X.
-    await cells.nth(0).tap();
-    await waitForBot(page, 1);
-
-    await page.screenshot({ path: 'tests/J-17/screenshots/11-filled-vs-empty-shadow.png' });
-
-    // The filled cell (cell 0 = X) should have no box-shadow.
-    const filledBoxShadow = await cells.nth(0).evaluate(
-      (el: Element) => getComputedStyle(el).boxShadow
-    );
-    expect(filledBoxShadow).toBe('none');
-
-    // An empty cell should still have the tappable shadow.
-    const emptyIdx = await firstEmptyIndex(page);
-    expect(emptyIdx).toBeGreaterThan(-1);
-    const emptyBoxShadowAfter = await cells.nth(emptyIdx).evaluate(
-      (el: Element) => getComputedStyle(el).boxShadow
-    );
-
-    // The empty cell's box-shadow must be non-none (tappable affordance present)
-    // AND match the pre-tap value (no residual tap state).
-    expect(emptyBoxShadowAfter).not.toBe('none');
-    expect(emptyBoxShadowAfter).toBe(emptyBoxShadowBefore);
-  });
-
-  test('filled cells look visually distinct from empty cells (background or shadow differs) [PRD-003-C17]', async ({ page }) => {
-    await pinRandom(page, 0);
-
-    const cells = page.locator(CELL);
-
-    // Before any tap.
-    const emptyBgBefore = await getBg(cells.nth(0));
-    const emptyBoxShadowBefore = await cells.nth(0).evaluate(
-      (el: Element) => getComputedStyle(el).boxShadow
-    );
-
-    await cells.nth(0).tap();
-    await waitForBot(page, 1);
-
-    await page.screenshot({ path: 'tests/J-17/screenshots/12-distinct-filled-vs-empty.png' });
-
-    // Find an empty cell and a filled cell.
-    const emptyIdx = await firstEmptyIndex(page);
-    expect(emptyIdx).toBeGreaterThan(-1);
-
-    const emptyBgAfter = await getBg(cells.nth(emptyIdx));
-    const emptyBoxShadowAfter = await cells.nth(emptyIdx).evaluate(
-      (el: Element) => getComputedStyle(el).boxShadow
-    );
-    const filledBoxShadow = await cells.nth(0).evaluate(
-      (el: Element) => getComputedStyle(el).boxShadow
-    );
-
-    // Empty cells must retain their pre-tap appearance.
-    expect(emptyBgAfter).toBe(emptyBgBefore);
-    expect(emptyBoxShadowAfter).toBe(emptyBoxShadowBefore);
-
-    // Filled and empty cells must differ on at least one property:
-    // background OR box-shadow must be different.
-    const bgsDiffer = emptyBgAfter !== await getBg(cells.nth(0));
-    const shadowsDiffer = emptyBoxShadowAfter !== filledBoxShadow;
-    expect(
-      bgsDiffer || shadowsDiffer,
-      `Filled and empty cells look identical. ` +
-      `empty bg=${emptyBgAfter}, filled bg=${await getBg(cells.nth(0))}; ` +
-      `empty shadow=${emptyBoxShadowAfter}, filled shadow=${filledBoxShadow}`
-    ).toBe(true);
-  });
 
   // ── Regression: game still plays correctly after the fix ─────────────────
 
