@@ -181,96 +181,125 @@ function hasNonColourDistinction(active: PanelVisuals, inactive: PanelVisuals): 
 
 test.describe('J-25 criterion 1 — indicator updates on both turns', () => {
 
-  test('indicator shows child-player mark (SVG X lines) before first move [PRD-004-C17]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    await expect(indicator).toBeVisible();
+  test("the turn indicator updates when either player's turn begins [PRD-004-C17]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'indicator shows child-player mark (SVG X lines) before first move', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        await expect(indicator).toBeVisible();
 
-    // X mark is two crossing lines
-    const lineCount = await indicator.locator('svg line').count();
-    expect(lineCount).toBeGreaterThanOrEqual(2);
-    // No circle (O mark) in indicator
-    const circleCount = await indicator.locator('svg circle').count();
-    expect(circleCount).toBe(0);
+        // X mark is two crossing lines
+        const lineCount = await indicator.locator('svg line').count();
+        expect(lineCount).toBeGreaterThanOrEqual(2);
+        // No circle (O mark) in indicator
+        const circleCount = await indicator.locator('svg circle').count();
+        expect(circleCount).toBe(0);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/01-child-turn-initial.png` });
-  });
+        await page.screenshot({ path: `${SCREENSHOTS}/01-child-turn-initial.png` });
+      } },
+      { name: 'indicator updates to robot mark (SVG O circle) immediately after child taps a cell', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-  test('indicator updates to robot mark (SVG O circle) immediately after child taps a cell [PRD-004-C17]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
+        // Child taps cell 0
+        await cells.nth(0).click();
 
-    // Child taps cell 0
-    await cells.nth(0).click();
+        // Immediately after the tap — before the bot has moved — the indicator must
+        // show the robot's turn (O mark)
+        await page.screenshot({ path: `${SCREENSHOTS}/02-robot-turn-immediately-after-tap.png` });
 
-    // Immediately after the tap — before the bot has moved — the indicator must
-    // show the robot's turn (O mark)
-    await page.screenshot({ path: `${SCREENSHOTS}/02-robot-turn-immediately-after-tap.png` });
+        // Indicator must show O (circle) now — robot's turn
+        const circleCount = await indicator.locator('svg circle').count();
+        expect(circleCount).toBeGreaterThanOrEqual(1);
+        // No X lines from the mark indicator (the board's cell still has them, but indicator shows O)
+        const lineCountInIndicator = await indicator.locator('svg line').count();
+        expect(lineCountInIndicator).toBe(0);
+      } },
+      { name: 'indicator updates back to child mark (SVG X lines) after bot places O', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const result = page.locator('[data-testid="result-announcement"]');
 
-    // Indicator must show O (circle) now — robot's turn
-    const circleCount = await indicator.locator('svg circle').count();
-    expect(circleCount).toBeGreaterThanOrEqual(1);
-    // No X lines from the mark indicator (the board's cell still has them, but indicator shows O)
-    const lineCountInIndicator = await indicator.locator('svg line').count();
-    expect(lineCountInIndicator).toBe(0);
-  });
+        // Child taps cell 0, then wait for bot to place O at cell 1
+        await cells.nth(0).click();
+        await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
 
-  test('indicator updates back to child mark (SVG X lines) after bot places O [PRD-004-C17]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    const result = page.locator('[data-testid="result-announcement"]');
+        await page.screenshot({ path: `${SCREENSHOTS}/03-child-turn-after-bot-move.png` });
 
-    // Child taps cell 0, then wait for bot to place O at cell 1
-    await cells.nth(0).click();
-    await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
-
-    await page.screenshot({ path: `${SCREENSHOTS}/03-child-turn-after-bot-move.png` });
-
-    // If game is not over, indicator must have reverted to X (child's turn)
-    const gameOver = await result.isVisible();
-    if (!gameOver) {
-      const lineCount = await indicator.locator('svg line').count();
-      expect(lineCount).toBeGreaterThanOrEqual(2);
-      const circleCount = await indicator.locator('svg circle').count();
-      expect(circleCount).toBe(0);
-    }
-  });
-
-  test('indicator shows robot content while bot timer is pending (between child tap and bot placement) [PRD-004-C17]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    // We DON'T pin Math.random here — we just check the indicator immediately after the tap
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-
-    // Intercept the timer so bot never fires — we just check the indicator state
-    await page.evaluate(() => {
-      // override setTimeout to do nothing — bot's deferred move won't run
-      (window as any).__origSetTimeout = (window as any).setTimeout;
-      (window as any).setTimeout = (fn: unknown, delay: unknown, ...args: unknown[]) => {
-        // suppress the bot timer (delay ~200ms)
-        if (typeof delay === 'number' && delay >= 100 && delay <= 600) {
-          return 0; // return dummy id, don't schedule
+        // If game is not over, indicator must have reverted to X (child's turn)
+        const gameOver = await result.isVisible();
+        if (!gameOver) {
+          const lineCount = await indicator.locator('svg line').count();
+          expect(lineCount).toBeGreaterThanOrEqual(2);
+          const circleCount = await indicator.locator('svg circle').count();
+          expect(circleCount).toBe(0);
         }
-        return (window as any).__origSetTimeout(fn, delay, ...args);
-      };
-    });
+      } },
+      { name: 'indicator shows robot content while bot timer is pending (between child tap and bot placement)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        // We DON'T pin Math.random here — we just check the indicator immediately after the tap
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-    await cells.nth(0).click();
+        // Intercept the timer so bot never fires — we just check the indicator state
+        await page.evaluate(() => {
+          // override setTimeout to do nothing — bot's deferred move won't run
+          (window as any).__origSetTimeout = (window as any).setTimeout;
+          (window as any).setTimeout = (fn: unknown, delay: unknown, ...args: unknown[]) => {
+            // suppress the bot timer (delay ~200ms)
+            if (typeof delay === 'number' && delay >= 100 && delay <= 600) {
+              return 0; // return dummy id, don't schedule
+            }
+            return (window as any).__origSetTimeout(fn, delay, ...args);
+          };
+        });
 
-    // Bot timer is suppressed — indicator must show robot's turn
-    await page.screenshot({ path: `${SCREENSHOTS}/04-robot-turn-during-bot-delay.png` });
+        await cells.nth(0).click();
 
-    const circleCount = await indicator.locator('svg circle').count();
-    expect(circleCount).toBeGreaterThanOrEqual(1);
-    const lineCount = await indicator.locator('svg line').count();
-    expect(lineCount).toBe(0);
+        // Bot timer is suppressed — indicator must show robot's turn
+        await page.screenshot({ path: `${SCREENSHOTS}/04-robot-turn-during-bot-delay.png` });
+
+        const circleCount = await indicator.locator('svg circle').count();
+        expect(circleCount).toBeGreaterThanOrEqual(1);
+        const lineCount = await indicator.locator('svg line').count();
+        expect(lineCount).toBe(0);
+      } },
+      { name: 'after pressing new-game following a win, indicator reactivates showing child turn', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+
+        // Press new-game
+        await page.locator('[data-testid="new-game"]').click();
+        await page.waitForTimeout(200);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/25-reactivated-after-new-game.png` });
+
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        await expect(indicator).toBeVisible();
+
+        // Must now show child's turn (X mark — SVG lines)
+        const lineCount = await indicator.locator('svg line').count();
+        const circleCount = await indicator.locator('svg circle').count();
+        expect(lineCount).toBeGreaterThanOrEqual(2);
+        expect(circleCount).toBe(0);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
 });
@@ -290,124 +319,175 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
    *
    * We compare: active turn-indicator vs identity-panel (inactive reference).
    */
-  test('active turn-indicator has a visible border or contrasting background vs identity panel [PRD-004-C18]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+  test('the active turn indicator stands out by border, background or size, not colour alone [PRD-004-C18]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'active turn-indicator has a visible border or contrasting background vs identity panel', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    // Capture visuals of the active turn indicator
-    const indicatorVis = await getIndicatorVisuals(page);
+        // Capture visuals of the active turn indicator
+        const indicatorVis = await getIndicatorVisuals(page);
 
-    // Capture visuals of the identity panel (inactive reference)
-    const identityVis = await page.locator('[data-testid="identity-panel"]').evaluate((el) => {
-      const s = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      return {
-        borderTopWidth: s.borderTopWidth,
-        borderRightWidth: s.borderRightWidth,
-        borderBottomWidth: s.borderBottomWidth,
-        borderLeftWidth: s.borderLeftWidth,
-        borderStyle: s.borderStyle,
-        borderColor: s.borderColor,
-        backgroundColor: s.backgroundColor,
-        width: r.width,
-        height: r.height,
-        outlineStyle: s.outlineStyle,
-        outlineWidth: s.outlineWidth,
-        boxShadow: s.boxShadow,
-        transform: s.transform,
-      };
-    });
+        // Capture visuals of the identity panel (inactive reference)
+        const identityVis = await page.locator('[data-testid="identity-panel"]').evaluate((el) => {
+          const s = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return {
+            borderTopWidth: s.borderTopWidth,
+            borderRightWidth: s.borderRightWidth,
+            borderBottomWidth: s.borderBottomWidth,
+            borderLeftWidth: s.borderLeftWidth,
+            borderStyle: s.borderStyle,
+            borderColor: s.borderColor,
+            backgroundColor: s.backgroundColor,
+            width: r.width,
+            height: r.height,
+            outlineStyle: s.outlineStyle,
+            outlineWidth: s.outlineWidth,
+            boxShadow: s.boxShadow,
+            transform: s.transform,
+          };
+        });
 
-    await page.screenshot({ path: `${SCREENSHOTS}/05-active-vs-inactive.png` });
+        await page.screenshot({ path: `${SCREENSHOTS}/05-active-vs-inactive.png` });
 
-    // The active indicator must have at least one of:
-    // a) a visible border (border-style not none and border-width > 0)
-    // b) a background colour that differs from the page background
-    // c) a larger rendered size than the identity panel
-    const hasVisibleBorder = hasBorderDrawn(indicatorVis);
-    const hasDifferentBackground = indicatorVis.backgroundColor !== identityVis.backgroundColor;
-    const isLarger = indicatorVis.width > identityVis.width + 1 || indicatorVis.height > identityVis.height + 1;
+        // The active indicator must have at least one of:
+        // a) a visible border (border-style not none and border-width > 0)
+        // b) a background colour that differs from the page background
+        // c) a larger rendered size than the identity panel
+        const hasVisibleBorder = hasBorderDrawn(indicatorVis);
+        const hasDifferentBackground = indicatorVis.backgroundColor !== identityVis.backgroundColor;
+        const isLarger = indicatorVis.width > identityVis.width + 1 || indicatorVis.height > identityVis.height + 1;
 
-    expect(
-      hasVisibleBorder || hasDifferentBackground || isLarger,
-      'Active turn indicator must have a visible border, contrasting background, or larger size vs identity panel'
-    ).toBe(true);
-  });
+        expect(
+          hasVisibleBorder || hasDifferentBackground || isLarger,
+          'Active turn indicator must have a visible border, contrasting background, or larger size vs identity panel'
+        ).toBe(true);
+      } },
+      { name: 'active turn-indicator border width is greater than 0 (a drawn border is present)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-  test('active turn-indicator border width is greater than 0 (a drawn border is present) [PRD-004-C18]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        const v = await getIndicatorVisuals(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/06-indicator-border.png` });
 
-    const v = await getIndicatorVisuals(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/06-indicator-border.png` });
+        // The indicator must have a drawn border (border-width > 0 AND border-style not none)
+        const borderIsDrawn = hasBorderDrawn(v);
+        expect(borderIsDrawn, 'Turn indicator must have a drawn border (border-style not none and border-width > 0)').toBe(true);
+      } },
+      { name: 'active turn-indicator has a background colour that is not transparent', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    // The indicator must have a drawn border (border-width > 0 AND border-style not none)
-    const borderIsDrawn = hasBorderDrawn(v);
-    expect(borderIsDrawn, 'Turn indicator must have a drawn border (border-style not none and border-width > 0)').toBe(true);
-  });
+        const v = await getIndicatorVisuals(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/07-indicator-background.png` });
 
-  test('active turn-indicator has a background colour that is not transparent [PRD-004-C18]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        // Background must not be transparent — a coloured or white background
+        // provides the "contrasting background" criterion
+        const bgIsNotTransparent =
+          v.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+          v.backgroundColor !== 'transparent' &&
+          v.backgroundColor !== '';
+        expect(bgIsNotTransparent, 'Turn indicator background must not be transparent').toBe(true);
+      } },
+      { name: 'the x-turn indicator and the identity panel are visually different elements (not identical style)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const v = await getIndicatorVisuals(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/07-indicator-background.png` });
+        const indicatorVis = await getIndicatorVisuals(page);
+        const identityVis = await page.locator('[data-testid="identity-panel"]').evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            borderTopWidth: s.borderTopWidth,
+            borderStyle: s.borderStyle,
+            backgroundColor: s.backgroundColor,
+            boxShadow: s.boxShadow,
+            outlineStyle: s.outlineStyle,
+          };
+        });
 
-    // Background must not be transparent — a coloured or white background
-    // provides the "contrasting background" criterion
-    const bgIsNotTransparent =
-      v.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
-      v.backgroundColor !== 'transparent' &&
-      v.backgroundColor !== '';
-    expect(bgIsNotTransparent, 'Turn indicator background must not be transparent').toBe(true);
-  });
+        // The two panels must differ in at least one computed style
+        const differInSomething =
+          indicatorVis.borderTopWidth !== identityVis.borderTopWidth ||
+          indicatorVis.borderStyle !== identityVis.borderStyle ||
+          indicatorVis.backgroundColor !== identityVis.backgroundColor ||
+          indicatorVis.boxShadow !== identityVis.boxShadow ||
+          indicatorVis.outlineStyle !== identityVis.outlineStyle;
 
-  test('the x-turn indicator and the identity panel are visually different elements (not identical style) [PRD-004-C18]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        await page.screenshot({ path: `${SCREENSHOTS}/08-panel-style-diff.png` });
+        expect(differInSomething, 'Turn indicator must differ in computed style from identity panel').toBe(true);
+      } },
+      { name: 'child-turn indicator and robot-turn indicator both have a visible border or background (not just colour swap)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
 
-    const indicatorVis = await getIndicatorVisuals(page);
-    const identityVis = await page.locator('[data-testid="identity-panel"]').evaluate((el) => {
-      const s = getComputedStyle(el);
-      return {
-        borderTopWidth: s.borderTopWidth,
-        borderStyle: s.borderStyle,
-        backgroundColor: s.backgroundColor,
-        boxShadow: s.boxShadow,
-        outlineStyle: s.outlineStyle,
-      };
-    });
+        // Child turn (X)
+        const xVis = await getIndicatorVisuals(page);
+        expect(hasBorderDrawn(xVis), 'Child-turn indicator must have drawn border').toBe(true);
 
-    // The two panels must differ in at least one computed style
-    const differInSomething =
-      indicatorVis.borderTopWidth !== identityVis.borderTopWidth ||
-      indicatorVis.borderStyle !== identityVis.borderStyle ||
-      indicatorVis.backgroundColor !== identityVis.backgroundColor ||
-      indicatorVis.boxShadow !== identityVis.boxShadow ||
-      indicatorVis.outlineStyle !== identityVis.outlineStyle;
+        await page.screenshot({ path: `${SCREENSHOTS}/09-child-turn-border.png` });
 
-    await page.screenshot({ path: `${SCREENSHOTS}/08-panel-style-diff.png` });
-    expect(differInSomething, 'Turn indicator must differ in computed style from identity panel').toBe(true);
-  });
+        // Switch to robot turn
+        await cells.nth(0).click();
 
-  test('child-turn indicator and robot-turn indicator both have a visible border or background (not just colour swap) [PRD-004-C18]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
+        const oVis = await getIndicatorVisuals(page);
+        expect(hasBorderDrawn(oVis), 'Robot-turn indicator must have drawn border').toBe(true);
 
-    // Child turn (X)
-    const xVis = await getIndicatorVisuals(page);
-    expect(hasBorderDrawn(xVis), 'Child-turn indicator must have drawn border').toBe(true);
+        await page.screenshot({ path: `${SCREENSHOTS}/10-robot-turn-border.png` });
+      } },
+      { name: 'turn indicator has a structural/spatial non-colour difference from the identity panel', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    await page.screenshot({ path: `${SCREENSHOTS}/09-child-turn-border.png` });
+        const indicatorVis = await getIndicatorVisuals(page);
+        const identityVis: PanelVisuals = await page.locator('[data-testid="identity-panel"]').evaluate((el) => {
+          const s = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return {
+            borderTopWidth: s.borderTopWidth,
+            borderRightWidth: s.borderRightWidth,
+            borderBottomWidth: s.borderBottomWidth,
+            borderLeftWidth: s.borderLeftWidth,
+            borderStyle: s.borderStyle,
+            borderColor: s.borderColor,
+            backgroundColor: s.backgroundColor,
+            width: r.width,
+            height: r.height,
+            outlineStyle: s.outlineStyle,
+            outlineWidth: s.outlineWidth,
+            boxShadow: s.boxShadow,
+            transform: s.transform,
+          };
+        });
 
-    // Switch to robot turn
-    await cells.nth(0).click();
+        await page.screenshot({ path: `${SCREENSHOTS}/11-greyscale-structural.png` });
 
-    const oVis = await getIndicatorVisuals(page);
-    expect(hasBorderDrawn(oVis), 'Robot-turn indicator must have drawn border').toBe(true);
+        // Check content differs structurally between the indicator and the identity panel:
+        // The indicator shows a player-picture + mark and must have at minimum a drawn border
+        // or distinct size/shadow to differentiate it in greyscale.
+        const structuralDiff = hasNonColourDistinction(indicatorVis, identityVis);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/10-robot-turn-border.png` });
+        // If structural props are the same, they must at least have different content shapes
+        // (SVG X mark vs VS divider) — verify by checking that the indicator has SVG lines
+        const hasXLines = await page.locator('[data-testid="turn-indicator"] svg line').count();
+
+        // At minimum: the border is drawn AND the SVG content inside is distinct (X vs VS divider)
+        expect(
+          structuralDiff || (hasBorderDrawn(indicatorVis) && hasXLines >= 2),
+          'Turn indicator must have a structural/spatial non-colour difference from the identity panel'
+        ).toBe(true);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
 });
@@ -420,99 +500,68 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
 
 test.describe('J-25 criterion 3 — distinguishable in greyscale', () => {
 
-  test('turn indicator has a structural/spatial non-colour difference from the identity panel [PRD-004-C18]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+  test("the turn indicator's states differ in shape, so greyscale still tells them apart [PRD-004-C19]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'the child-turn and robot-turn indicator states differ in SVG content shape (greyscale-safe)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-    const indicatorVis = await getIndicatorVisuals(page);
-    const identityVis: PanelVisuals = await page.locator('[data-testid="identity-panel"]').evaluate((el) => {
-      const s = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      return {
-        borderTopWidth: s.borderTopWidth,
-        borderRightWidth: s.borderRightWidth,
-        borderBottomWidth: s.borderBottomWidth,
-        borderLeftWidth: s.borderLeftWidth,
-        borderStyle: s.borderStyle,
-        borderColor: s.borderColor,
-        backgroundColor: s.backgroundColor,
-        width: r.width,
-        height: r.height,
-        outlineStyle: s.outlineStyle,
-        outlineWidth: s.outlineWidth,
-        boxShadow: s.boxShadow,
-        transform: s.transform,
-      };
-    });
+        // Child turn — X mark (lines)
+        const xSvgHTML = await indicator.locator('svg').first().innerHTML();
+        const xLineCount = await indicator.locator('svg line').count();
+        const xCircleCount = await indicator.locator('svg circle').count();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/11-greyscale-structural.png` });
+        await page.screenshot({ path: `${SCREENSHOTS}/12-greyscale-x-mark.png` });
 
-    // Check content differs structurally between the indicator and the identity panel:
-    // The indicator shows a player-picture + mark and must have at minimum a drawn border
-    // or distinct size/shadow to differentiate it in greyscale.
-    const structuralDiff = hasNonColourDistinction(indicatorVis, identityVis);
+        // Robot turn — O mark (circle)
+        await cells.nth(0).click();
+        const oSvgHTML = await indicator.locator('svg').first().innerHTML();
+        const oCircleCount = await indicator.locator('svg circle').count();
+        const oLineCount = await indicator.locator('svg line').count();
 
-    // If structural props are the same, they must at least have different content shapes
-    // (SVG X mark vs VS divider) — verify by checking that the indicator has SVG lines
-    const hasXLines = await page.locator('[data-testid="turn-indicator"] svg line').count();
+        await page.screenshot({ path: `${SCREENSHOTS}/13-greyscale-o-mark.png` });
 
-    // At minimum: the border is drawn AND the SVG content inside is distinct (X vs VS divider)
-    expect(
-      structuralDiff || (hasBorderDrawn(indicatorVis) && hasXLines >= 2),
-      'Turn indicator must have a structural/spatial non-colour difference from the identity panel'
-    ).toBe(true);
-  });
+        // X turn: lines present, no circles
+        expect(xLineCount).toBeGreaterThanOrEqual(2);
+        expect(xCircleCount).toBe(0);
 
-  test('the child-turn and robot-turn indicator states differ in SVG content shape (greyscale-safe) [PRD-004-C19]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
+        // O turn: circle present, no lines
+        expect(oCircleCount).toBeGreaterThanOrEqual(1);
+        expect(oLineCount).toBe(0);
 
-    // Child turn — X mark (lines)
-    const xSvgHTML = await indicator.locator('svg').first().innerHTML();
-    const xLineCount = await indicator.locator('svg line').count();
-    const xCircleCount = await indicator.locator('svg circle').count();
+        // The two SVG shapes must be different — this is the greyscale-safe distinction
+        expect(xSvgHTML).not.toBe(oSvgHTML);
+      } },
+      { name: 'the player-picture emoji differs between child and robot turns (greyscale-safe shape)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-    await page.screenshot({ path: `${SCREENSHOTS}/12-greyscale-x-mark.png` });
+        const xText = await indicator.innerText();
+        await cells.nth(0).click();
+        const oText = await indicator.innerText();
 
-    // Robot turn — O mark (circle)
-    await cells.nth(0).click();
-    const oSvgHTML = await indicator.locator('svg').first().innerHTML();
-    const oCircleCount = await indicator.locator('svg circle').count();
-    const oLineCount = await indicator.locator('svg line').count();
+        await page.screenshot({ path: `${SCREENSHOTS}/14-greyscale-player-pictures.png` });
 
-    await page.screenshot({ path: `${SCREENSHOTS}/13-greyscale-o-mark.png` });
-
-    // X turn: lines present, no circles
-    expect(xLineCount).toBeGreaterThanOrEqual(2);
-    expect(xCircleCount).toBe(0);
-
-    // O turn: circle present, no lines
-    expect(oCircleCount).toBeGreaterThanOrEqual(1);
-    expect(oLineCount).toBe(0);
-
-    // The two SVG shapes must be different — this is the greyscale-safe distinction
-    expect(xSvgHTML).not.toBe(oSvgHTML);
-  });
-
-  test('the player-picture emoji differs between child and robot turns (greyscale-safe shape) [PRD-004-C19]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-
-    const xText = await indicator.innerText();
-    await cells.nth(0).click();
-    const oText = await indicator.innerText();
-
-    await page.screenshot({ path: `${SCREENSHOTS}/14-greyscale-player-pictures.png` });
-
-    // The two texts must differ (child emoji vs robot emoji)
-    expect(xText).not.toBe(oText);
-    // Both must contain some non-whitespace content
-    expect(xText.trim().length).toBeGreaterThan(0);
-    expect(oText.trim().length).toBeGreaterThan(0);
+        // The two texts must differ (child emoji vs robot emoji)
+        expect(xText).not.toBe(oText);
+        // Both must contain some non-whitespace content
+        expect(xText.trim().length).toBeGreaterThan(0);
+        expect(oText.trim().length).toBeGreaterThan(0);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
 });
@@ -524,143 +573,152 @@ test.describe('J-25 criterion 3 — distinguishable in greyscale', () => {
 
 test.describe('J-25 criterion 4 — indicator visible throughout all play phases', () => {
 
-  test('indicator is visible at game start (before any move) [PRD-004-C20]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
+  test('the turn indicator is visible in every phase of play [PRD-004-C20]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'indicator is visible at game start (before any move)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-    await expect(indicator).toBeVisible();
-    const box = await indicator.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
+        await expect(indicator).toBeVisible();
+        const box = await indicator.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/15-visible-at-start.png` });
-  });
+        await page.screenshot({ path: `${SCREENSHOTS}/15-visible-at-start.png` });
+      } },
+      { name: 'indicator is visible immediately after child taps a cell (before bot moves)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        // Suppress bot timer so we can observe the indicator during bot's "computing" phase
+        await page.goto('/');
+        await page.evaluate(() => {
+          (window as any).__origSetTimeout = (window as any).setTimeout;
+          (window as any).setTimeout = (fn: unknown, delay: unknown, ...args: unknown[]) => {
+            if (typeof delay === 'number' && delay >= 100 && delay <= 600) return 0;
+            return (window as any).__origSetTimeout(fn, delay, ...args);
+          };
+        });
 
-  test('indicator is visible immediately after child taps a cell (before bot moves) [PRD-004-C20]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    // Suppress bot timer so we can observe the indicator during bot's "computing" phase
-    await page.goto('/');
-    await page.evaluate(() => {
-      (window as any).__origSetTimeout = (window as any).setTimeout;
-      (window as any).setTimeout = (fn: unknown, delay: unknown, ...args: unknown[]) => {
-        if (typeof delay === 'number' && delay >= 100 && delay <= 600) return 0;
-        return (window as any).__origSetTimeout(fn, delay, ...args);
-      };
-    });
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
+        await cells.nth(0).click();
 
-    await cells.nth(0).click();
+        // Indicator must still be visible during bot delay
+        await expect(indicator).toBeVisible();
+        const box = await indicator.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
 
-    // Indicator must still be visible during bot delay
-    await expect(indicator).toBeVisible();
-    const box = await indicator.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
+        await page.screenshot({ path: `${SCREENSHOTS}/16-visible-during-bot-delay.png` });
+      } },
+      { name: 'indicator is visible during bot-turn phase (immediately after child tap, before O placed)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        // Use a delayed bot: extend the bot timer by patching setTimeout to slow it down
+        await page.goto('/');
+        // We intercept setTimeout to give us a window to check the indicator
+        await page.evaluate(() => {
+          (window as any).__origSetTimeout = (window as any).setTimeout;
+          let captured = false;
+          (window as any).setTimeout = (fn: unknown, delay: unknown, ...args: unknown[]) => {
+            if (!captured && typeof delay === 'number' && delay >= 100 && delay <= 600) {
+              captured = true;
+              // Schedule with a 1200ms delay so we can observe mid-bot-thinking state
+              return (window as any).__origSetTimeout(fn, 1200, ...args);
+            }
+            return (window as any).__origSetTimeout(fn, delay, ...args);
+          };
+        });
 
-    await page.screenshot({ path: `${SCREENSHOTS}/16-visible-during-bot-delay.png` });
-  });
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-  test('indicator is visible during bot-turn phase (immediately after child tap, before O placed) [PRD-004-C20]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    // Use a delayed bot: extend the bot timer by patching setTimeout to slow it down
-    await page.goto('/');
-    // We intercept setTimeout to give us a window to check the indicator
-    await page.evaluate(() => {
-      (window as any).__origSetTimeout = (window as any).setTimeout;
-      let captured = false;
-      (window as any).setTimeout = (fn: unknown, delay: unknown, ...args: unknown[]) => {
-        if (!captured && typeof delay === 'number' && delay >= 100 && delay <= 600) {
-          captured = true;
-          // Schedule with a 1200ms delay so we can observe mid-bot-thinking state
-          return (window as any).__origSetTimeout(fn, 1200, ...args);
+        await cells.nth(0).click();
+
+        // 300ms after tap — bot has not yet fired (delayed to 1200ms)
+        await page.waitForTimeout(300);
+
+        await expect(indicator).toBeVisible();
+        const box = await indicator.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
+
+        // Must still show robot's turn
+        const circleCount = await indicator.locator('svg circle').count();
+        expect(circleCount).toBeGreaterThanOrEqual(1);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/17-visible-mid-bot-thinking.png` });
+      } },
+      { name: 'indicator is visible after bot places O and game continues', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const result = page.locator('[data-testid="result-announcement"]');
+
+        await cells.nth(0).click();
+        await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
+
+        await page.screenshot({ path: `${SCREENSHOTS}/18-visible-after-bot-move.png` });
+
+        const gameOver = await result.isVisible();
+        if (!gameOver) {
+          await expect(indicator).toBeVisible();
+          const box = await indicator.boundingBox();
+          expect(box).not.toBeNull();
+          expect(box!.width).toBeGreaterThan(0);
+          expect(box!.height).toBeGreaterThan(0);
         }
-        return (window as any).__origSetTimeout(fn, delay, ...args);
-      };
-    });
+      } },
+      { name: 'indicator is visible after multiple rounds of play', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const result = page.locator('[data-testid="result-announcement"]');
 
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
+        // Play two full rounds and check indicator is visible each time
+        for (let round = 0; round < 2; round++) {
+          const emptyIdx = await page.evaluate(() => {
+            const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+            return cs.findIndex(c => c.getAttribute('data-mark') === '');
+          });
+          if (emptyIdx === -1) break;
 
-    await cells.nth(0).click();
+          await cells.nth(emptyIdx).click();
 
-    // 300ms after tap — bot has not yet fired (delayed to 1200ms)
-    await page.waitForTimeout(300);
+          // Check indicator is visible immediately after tap
+          const over = await result.isVisible();
+          if (!over) {
+            await expect(indicator).toBeVisible();
+          }
 
-    await expect(indicator).toBeVisible();
-    const box = await indicator.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
+          // Wait for bot
+          await page.waitForTimeout(400);
 
-    // Must still show robot's turn
-    const circleCount = await indicator.locator('svg circle').count();
-    expect(circleCount).toBeGreaterThanOrEqual(1);
+          const over2 = await result.isVisible();
+          if (!over2) {
+            await expect(indicator).toBeVisible();
+          }
+        }
 
-    await page.screenshot({ path: `${SCREENSHOTS}/17-visible-mid-bot-thinking.png` });
-  });
-
-  test('indicator is visible after bot places O and game continues [PRD-004-C20]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    const result = page.locator('[data-testid="result-announcement"]');
-
-    await cells.nth(0).click();
-    await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
-
-    await page.screenshot({ path: `${SCREENSHOTS}/18-visible-after-bot-move.png` });
-
-    const gameOver = await result.isVisible();
-    if (!gameOver) {
-      await expect(indicator).toBeVisible();
-      const box = await indicator.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.width).toBeGreaterThan(0);
-      expect(box!.height).toBeGreaterThan(0);
-    }
-  });
-
-  test('indicator is visible after multiple rounds of play [PRD-004-C20]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-    await page.goto('/');
-    const cells = page.locator('[data-testid="cell"]');
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    const result = page.locator('[data-testid="result-announcement"]');
-
-    // Play two full rounds and check indicator is visible each time
-    for (let round = 0; round < 2; round++) {
-      const emptyIdx = await page.evaluate(() => {
-        const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
-        return cs.findIndex(c => c.getAttribute('data-mark') === '');
+        await page.screenshot({ path: `${SCREENSHOTS}/19-visible-multiple-rounds.png` });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
       });
-      if (emptyIdx === -1) break;
-
-      await cells.nth(emptyIdx).click();
-
-      // Check indicator is visible immediately after tap
-      const over = await result.isVisible();
-      if (!over) {
-        await expect(indicator).toBeVisible();
-      }
-
-      // Wait for bot
-      await page.waitForTimeout(400);
-
-      const over2 = await result.isVisible();
-      if (!over2) {
-        await expect(indicator).toBeVisible();
-      }
     }
-
-    await page.screenshot({ path: `${SCREENSHOTS}/19-visible-multiple-rounds.png` });
   });
 
 });
@@ -672,149 +730,137 @@ test.describe('J-25 criterion 4 — indicator visible throughout all play phases
 
 test.describe('J-25 criterion 5 — indicator neutralised on result screen', () => {
 
-  test('turn indicator is hidden or emptied after player wins [PRD-004-C21]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
+  test('after the game ends no panel looks active [PRD-004-C21]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'turn indicator is hidden or emptied after player wins', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/20-neutralised-after-win.png` });
+        await page.screenshot({ path: `${SCREENSHOTS}/20-neutralised-after-win.png` });
 
-    const indicator = page.locator('[data-testid="turn-indicator"]');
+        const indicator = page.locator('[data-testid="turn-indicator"]');
 
-    // The indicator must be visually neutralised:
-    // either hidden (display:none / visibility:hidden / zero size) or
-    // emptied (no SVG mark or player picture visible)
-    const isHidden = !(await indicator.isVisible());
-    if (!isHidden) {
-      // If still in DOM and visible, it must have no active-turn SVG content
-      const svgCount = await indicator.locator('svg').count();
-      expect(svgCount, 'After game ends, indicator must have no SVG mark (neutralised)').toBe(0);
-      // And no non-whitespace text content (no player picture emoji)
-      const text = await indicator.innerText();
-      expect(text.trim(), 'After game ends, indicator text must be empty').toBe('');
+        // The indicator must be visually neutralised:
+        // either hidden (display:none / visibility:hidden / zero size) or
+        // emptied (no SVG mark or player picture visible)
+        const isHidden = !(await indicator.isVisible());
+        if (!isHidden) {
+          // If still in DOM and visible, it must have no active-turn SVG content
+          const svgCount = await indicator.locator('svg').count();
+          expect(svgCount, 'After game ends, indicator must have no SVG mark (neutralised)').toBe(0);
+          // And no non-whitespace text content (no player picture emoji)
+          const text = await indicator.innerText();
+          expect(text.trim(), 'After game ends, indicator text must be empty').toBe('');
+        }
+        // If hidden, the criterion is satisfied
+      } },
+      { name: 'turn indicator is hidden or emptied after bot wins', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachBotWin(page);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/21-neutralised-after-bot-win.png` });
+
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+
+        const isHidden = !(await indicator.isVisible());
+        if (!isHidden) {
+          const svgCount = await indicator.locator('svg').count();
+          expect(svgCount, 'After bot wins, indicator must have no SVG mark').toBe(0);
+          const text = await indicator.innerText();
+          expect(text.trim(), 'After bot wins, indicator text must be empty').toBe('');
+        }
+      } },
+      { name: 'turn indicator is hidden or emptied after a draw', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachDraw(page);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/22-neutralised-after-draw.png` });
+
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+
+        const isHidden = !(await indicator.isVisible());
+        if (!isHidden) {
+          const svgCount = await indicator.locator('svg').count();
+          expect(svgCount, 'After draw, indicator must have no SVG mark').toBe(0);
+          const text = await indicator.innerText();
+          expect(text.trim(), 'After draw, indicator text must be empty').toBe('');
+        }
+      } },
+      { name: 'after game ends (win), no panel actively shows whose turn it is', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/23-no-active-panel-on-result.png` });
+
+        // The turn indicator must NOT still be pointing at a player
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const isVisible = await indicator.isVisible();
+
+        if (isVisible) {
+          // If visible, it must NOT contain the X-mark SVG (lines) or O-mark SVG (circle)
+          // that would indicate an "active" turn
+          const lineCount = await indicator.locator('svg line').count();
+          const circleCount = await indicator.locator('svg circle').count();
+          expect(
+            lineCount + circleCount,
+            'After game ends, turn indicator must not show any mark SVG (X lines or O circle)'
+          ).toBe(0);
+        }
+      } },
+      { name: 'after game ends (bot win), indicator does not show robot as the active turn', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachBotWin(page);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/24-no-active-after-bot-win.png` });
+
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const isVisible = await indicator.isVisible();
+
+        if (isVisible) {
+          const lineCount = await indicator.locator('svg line').count();
+          const circleCount = await indicator.locator('svg circle').count();
+          expect(
+            lineCount + circleCount,
+            'After bot wins, turn indicator must not show any active-turn mark SVG'
+          ).toBe(0);
+        }
+      } },
+      { name: 'result announcement is visible at the same time indicator is neutralised', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/26-result-visible-indicator-neutralised.png` });
+
+        const result = page.locator('[data-testid="result-announcement"]');
+        await expect(result).toBeVisible();
+
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const indicatorIsVisible = await indicator.isVisible();
+
+        if (indicatorIsVisible) {
+          // If the indicator is still in the DOM while result is shown,
+          // it must be empty / contain no active-player mark
+          const svgCount = await indicator.locator('svg').count();
+          const text = await indicator.innerText();
+          const hasActiveMark = svgCount > 0 || text.trim().length > 0;
+          expect(
+            hasActiveMark,
+            'When result is shown, indicator must be empty (no active mark or player picture)'
+          ).toBe(false);
+        }
+        // Result must remain visible
+        await expect(result).toBeVisible();
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-    // If hidden, the criterion is satisfied
-  });
-
-  test('turn indicator is hidden or emptied after bot wins [PRD-004-C21]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/21-neutralised-after-bot-win.png` });
-
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-
-    const isHidden = !(await indicator.isVisible());
-    if (!isHidden) {
-      const svgCount = await indicator.locator('svg').count();
-      expect(svgCount, 'After bot wins, indicator must have no SVG mark').toBe(0);
-      const text = await indicator.innerText();
-      expect(text.trim(), 'After bot wins, indicator text must be empty').toBe('');
-    }
-  });
-
-  test('turn indicator is hidden or emptied after a draw [PRD-004-C21]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachDraw(page);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/22-neutralised-after-draw.png` });
-
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-
-    const isHidden = !(await indicator.isVisible());
-    if (!isHidden) {
-      const svgCount = await indicator.locator('svg').count();
-      expect(svgCount, 'After draw, indicator must have no SVG mark').toBe(0);
-      const text = await indicator.innerText();
-      expect(text.trim(), 'After draw, indicator text must be empty').toBe('');
-    }
-  });
-
-  test('after game ends (win), no panel actively shows whose turn it is [PRD-004-C21]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/23-no-active-panel-on-result.png` });
-
-    // The turn indicator must NOT still be pointing at a player
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    const isVisible = await indicator.isVisible();
-
-    if (isVisible) {
-      // If visible, it must NOT contain the X-mark SVG (lines) or O-mark SVG (circle)
-      // that would indicate an "active" turn
-      const lineCount = await indicator.locator('svg line').count();
-      const circleCount = await indicator.locator('svg circle').count();
-      expect(
-        lineCount + circleCount,
-        'After game ends, turn indicator must not show any mark SVG (X lines or O circle)'
-      ).toBe(0);
-    }
-  });
-
-  test('after game ends (bot win), indicator does not show robot as the active turn [PRD-004-C21]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/24-no-active-after-bot-win.png` });
-
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    const isVisible = await indicator.isVisible();
-
-    if (isVisible) {
-      const lineCount = await indicator.locator('svg line').count();
-      const circleCount = await indicator.locator('svg circle').count();
-      expect(
-        lineCount + circleCount,
-        'After bot wins, turn indicator must not show any active-turn mark SVG'
-      ).toBe(0);
-    }
-  });
-
-  test('after pressing new-game following a win, indicator reactivates showing child turn [PRD-004-C17]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-
-    // Press new-game
-    await page.locator('[data-testid="new-game"]').click();
-    await page.waitForTimeout(200);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/25-reactivated-after-new-game.png` });
-
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    await expect(indicator).toBeVisible();
-
-    // Must now show child's turn (X mark — SVG lines)
-    const lineCount = await indicator.locator('svg line').count();
-    const circleCount = await indicator.locator('svg circle').count();
-    expect(lineCount).toBeGreaterThanOrEqual(2);
-    expect(circleCount).toBe(0);
-  });
-
-  test('result announcement is visible at the same time indicator is neutralised [PRD-004-C21]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/26-result-visible-indicator-neutralised.png` });
-
-    const result = page.locator('[data-testid="result-announcement"]');
-    await expect(result).toBeVisible();
-
-    const indicator = page.locator('[data-testid="turn-indicator"]');
-    const indicatorIsVisible = await indicator.isVisible();
-
-    if (indicatorIsVisible) {
-      // If the indicator is still in the DOM while result is shown,
-      // it must be empty / contain no active-player mark
-      const svgCount = await indicator.locator('svg').count();
-      const text = await indicator.innerText();
-      const hasActiveMark = svgCount > 0 || text.trim().length > 0;
-      expect(
-        hasActiveMark,
-        'When result is shown, indicator must be empty (no active mark or player picture)'
-      ).toBe(false);
-    }
-    // Result must remain visible
-    await expect(result).toBeVisible();
   });
 
 });

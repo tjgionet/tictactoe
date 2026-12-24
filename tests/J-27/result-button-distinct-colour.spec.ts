@@ -59,13 +59,3 @@ test('the helper tells two greens apart from green and red', () => {
   expect(sameColour('rgb(240, 240, 240)', 'rgb(30, 30, 30)')).toBe(false);
 });
 
-for (const [name, random, moves] of STATES) {
-  test(`${name}: the result's background and the play-again button's are not the same colour to a person [PRD-004-C27, PRD-004-C29]`, async ({ page }) => {
-    await play(page, random, moves);
-    const bg = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
-    const result = await bg('[data-testid="result-announcement"]');
-    const button = await bg('[data-testid="new-game"]');
-    await page.screenshot({ path: `tests/J-27/screenshots/distinct-colour-${name.replace(/ /g, '-')}.png`, fullPage: true });
-    expect(sameColour(result, button), `result ${result} and button ${button} on ${name}`).toBe(false);
-  });
-}

@@ -130,237 +130,321 @@ test('invitation shows no visible text before the first move [PRD-004-C1]', asyn
 // Criterion 2 – A picture or motion cue is shown
 // ---------------------------------------------------------------------------
 
-test('invitation contains a graphic element (img, svg, or CSS background) or motion cue [PRD-004-C2]', async ({ page }) => {
-  await page.goto('/');
+test('the invitation shows a picture or motion cue instead of words [PRD-004-C2]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation contains a graphic element (img, svg, or CSS background) or motion cue', run: async (page) => {
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: 'tests/J-21/screenshots/02-invitation-graphic.png', fullPage: true });
+      await page.screenshot({ path: 'tests/J-21/screenshots/02-invitation-graphic.png', fullPage: true });
 
-  const hasGraphic = await invitationHasGraphic(page);
-  const hasMotion = await invitationHasMotionCue(page);
+      const hasGraphic = await invitationHasGraphic(page);
+      const hasMotion = await invitationHasMotionCue(page);
 
-  // At least one of: a graphic element or a CSS animation/transition
-  expect(hasGraphic || hasMotion).toBe(true);
-});
+      // At least one of: a graphic element or a CSS animation/transition
+      expect(hasGraphic || hasMotion).toBe(true);
+    } },
+    { name: 'invitation graphic is rendered with positive dimensions', run: async (page) => {
+      await page.goto('/');
 
-test('invitation graphic is rendered with positive dimensions [PRD-004-C2]', async ({ page }) => {
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      // Look for svg or img inside the invitation
+      const svgEl = invitation.locator('svg').first();
+      const imgEl = invitation.locator('img').first();
 
-  // Look for svg or img inside the invitation
-  const svgEl = invitation.locator('svg').first();
-  const imgEl = invitation.locator('img').first();
+      const svgCount = await svgEl.count();
+      const imgCount = await imgEl.count();
 
-  const svgCount = await svgEl.count();
-  const imgCount = await imgEl.count();
+      if (svgCount > 0) {
+        const box = await svgEl.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
+        await page.screenshot({ path: 'tests/J-21/screenshots/03-invitation-svg-size.png', fullPage: true });
+      } else if (imgCount > 0) {
+        const box = await imgEl.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
+        await page.screenshot({ path: 'tests/J-21/screenshots/03-invitation-img-size.png', fullPage: true });
+      } else {
+        // No svg/img means the motion/background cue must give the element itself
+        // a non-trivial area
+        const box = await invitation.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
+        await page.screenshot({ path: 'tests/J-21/screenshots/03-invitation-wrapper-size.png', fullPage: true });
+      }
+    } },
+    { name: 'invitation does not contain cell-mark content (X or O SVG marks)', run: async (page) => {
+      await page.goto('/');
 
-  if (svgCount > 0) {
-    const box = await svgEl.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
-    await page.screenshot({ path: 'tests/J-21/screenshots/03-invitation-svg-size.png', fullPage: true });
-  } else if (imgCount > 0) {
-    const box = await imgEl.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
-    await page.screenshot({ path: 'tests/J-21/screenshots/03-invitation-img-size.png', fullPage: true });
-  } else {
-    // No svg/img means the motion/background cue must give the element itself
-    // a non-trivial area
-    const box = await invitation.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
-    await page.screenshot({ path: 'tests/J-21/screenshots/03-invitation-wrapper-size.png', fullPage: true });
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
+
+      const html = await invitation.innerHTML();
+      // The cell marks are SVGs that contain line/circle elements with specific
+      // class 'cell-mark-svg'. The invitation must not reuse these mark SVGs.
+      expect(html).not.toContain('cell-mark-svg');
+    } },
+    { name: 'invitation bounding box is non-zero before first move and invisible after', run: async (page) => {
+      await page.goto('/');
+
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
+
+      const boxBefore = await invitation.boundingBox();
+      expect(boxBefore).not.toBeNull();
+      expect(boxBefore!.width).toBeGreaterThan(0);
+      expect(boxBefore!.height).toBeGreaterThan(0);
+
+      await page.screenshot({ path: 'tests/J-21/screenshots/10-invitation-box-before.png', fullPage: true });
+
+      await page.locator('[data-testid="cell"]').nth(0).click();
+
+      // After the move: either hidden (display:none) or bounding box is zero/null
+      const isVisible = await invitation.isVisible().catch(() => false);
+      if (!isVisible) {
+        // Fine – completely hidden
+      } else {
+        const boxAfter = await invitation.boundingBox();
+        // If still technically in the DOM as visible, dimensions must be zero
+        expect(!boxAfter || boxAfter.width === 0 || boxAfter.height === 0).toBe(true);
+      }
+
+      await page.screenshot({ path: 'tests/J-21/screenshots/11-invitation-box-after.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
-});
-
-// Visually compare an empty cell beside a cell that has been played – the
-// invitation should look clearly different from both (it has a graphic not marks)
-// This is a smoke-check that the page does not accidentally re-use cell markup.
-test('invitation does not contain cell-mark content (X or O SVG marks) [PRD-004-C2]', async ({ page }) => {
-  await page.goto('/');
-
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
-
-  const html = await invitation.innerHTML();
-  // The cell marks are SVGs that contain line/circle elements with specific
-  // class 'cell-mark-svg'. The invitation must not reuse these mark SVGs.
-  expect(html).not.toContain('cell-mark-svg');
 });
 
 // ---------------------------------------------------------------------------
 // Criterion 3 – Accessible name contains descriptive text
 // ---------------------------------------------------------------------------
 
-test('invitation has an accessible label readable by screen readers [PRD-004-C3]', async ({ page }) => {
-  await page.goto('/');
+test('the invitation keeps an accessible name a screen reader reads, not shown on screen [PRD-004-C3]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation has an accessible label readable by screen readers', run: async (page) => {
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: 'tests/J-21/screenshots/04-invitation-a11y.png', fullPage: true });
+      await page.screenshot({ path: 'tests/J-21/screenshots/04-invitation-a11y.png', fullPage: true });
 
-  // Check for any of: aria-label, aria-describedby (pointing to a text node),
-  // title attribute, or a visually-hidden child element with text.
-  const accessibleLabel = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
-    if (!el) return '';
+      // Check for any of: aria-label, aria-describedby (pointing to a text node),
+      // title attribute, or a visually-hidden child element with text.
+      const accessibleLabel = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
+        if (!el) return '';
 
-    // aria-label directly
-    const ariaLabel = el.getAttribute('aria-label');
-    if (ariaLabel && ariaLabel.trim().length > 0) return ariaLabel;
+        // aria-label directly
+        const ariaLabel = el.getAttribute('aria-label');
+        if (ariaLabel && ariaLabel.trim().length > 0) return ariaLabel;
 
-    // aria-labelledby
-    const labelledBy = el.getAttribute('aria-labelledby');
-    if (labelledBy) {
-      const target = document.getElementById(labelledBy);
-      if (target && (target.textContent ?? '').trim().length > 0)
-        return target.textContent!.trim();
-    }
+        // aria-labelledby
+        const labelledBy = el.getAttribute('aria-labelledby');
+        if (labelledBy) {
+          const target = document.getElementById(labelledBy);
+          if (target && (target.textContent ?? '').trim().length > 0)
+            return target.textContent!.trim();
+        }
 
-    // aria-describedby
-    const describedBy = el.getAttribute('aria-describedby');
-    if (describedBy) {
-      const target = document.getElementById(describedBy);
-      if (target && (target.textContent ?? '').trim().length > 0)
-        return target.textContent!.trim();
-    }
+        // aria-describedby
+        const describedBy = el.getAttribute('aria-describedby');
+        if (describedBy) {
+          const target = document.getElementById(describedBy);
+          if (target && (target.textContent ?? '').trim().length > 0)
+            return target.textContent!.trim();
+        }
 
-    // title attribute
-    const title = el.getAttribute('title');
-    if (title && title.trim().length > 0) return title;
+        // title attribute
+        const title = el.getAttribute('title');
+        if (title && title.trim().length > 0) return title;
 
-    // role="img" with aria-label on an inner element
-    const inner = el.querySelector('[role="img"][aria-label], [aria-label]');
-    if (inner) {
-      const innerLabel = inner.getAttribute('aria-label');
-      if (innerLabel && innerLabel.trim().length > 0) return innerLabel;
-    }
+        // role="img" with aria-label on an inner element
+        const inner = el.querySelector('[role="img"][aria-label], [aria-label]');
+        if (inner) {
+          const innerLabel = inner.getAttribute('aria-label');
+          if (innerLabel && innerLabel.trim().length > 0) return innerLabel;
+        }
 
-    // A visually-hidden child element (screen-reader only text)
-    const allChildren = Array.from(el.querySelectorAll('*')) as HTMLElement[];
-    for (const child of allChildren) {
-      const st = getComputedStyle(child);
-      const rect = child.getBoundingClientRect();
-      const isSROny =
-        (st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) ||
-        (st.clip && st.clip !== 'auto') ||
-        (st.clipPath && st.clipPath !== 'none' && st.clipPath !== 'clip-path: none');
-      if (isSROny && (child.textContent ?? '').trim().length > 0) {
-        return child.textContent!.trim();
-      }
-    }
+        // A visually-hidden child element (screen-reader only text)
+        const allChildren = Array.from(el.querySelectorAll('*')) as HTMLElement[];
+        for (const child of allChildren) {
+          const st = getComputedStyle(child);
+          const rect = child.getBoundingClientRect();
+          const isSROny =
+            (st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) ||
+            (st.clip && st.clip !== 'auto') ||
+            (st.clipPath && st.clipPath !== 'none' && st.clipPath !== 'clip-path: none');
+          if (isSROny && (child.textContent ?? '').trim().length > 0) {
+            return child.textContent!.trim();
+          }
+        }
 
-    return '';
-  });
+        return '';
+      });
 
-  // The accessible label must be non-empty and contain at least some alphabetic text
-  expect(accessibleLabel.trim().length).toBeGreaterThan(0);
-  expect(/[a-zA-Z]/.test(accessibleLabel)).toBe(true);
-});
+      // The accessible label must be non-empty and contain at least some alphabetic text
+      expect(accessibleLabel.trim().length).toBeGreaterThan(0);
+      expect(/[a-zA-Z]/.test(accessibleLabel)).toBe(true);
+    } },
+    { name: 'invitation accessible label text is not visually rendered', run: async (page) => {
+      await page.goto('/');
 
-// The accessible label is NOT visible to sighted users (the whole point of J-21
-// is that sighted users see only the graphic).
-test('invitation accessible label text is not visually rendered [PRD-004-C3]', async ({ page }) => {
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
-
-  // We already verified in Criterion 1 that visible text is empty.
-  // Here we confirm that the accessible description exists but is hidden.
-  const accessibleLabel = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
-    if (!el) return '';
-    return (
-      el.getAttribute('aria-label') ??
-      el.getAttribute('title') ??
-      ''
-    );
-  });
-
-  if (accessibleLabel.trim().length === 0) {
-    // The label might be in a hidden child – verify the hidden child exists
-    const hiddenChildCount = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="tap-invitation"]');
-      if (!el) return 0;
-      return Array.from(el.querySelectorAll('*')).filter(child => {
-        const st = getComputedStyle(child);
-        const rect = child.getBoundingClientRect();
+      // We already verified in Criterion 1 that visible text is empty.
+      // Here we confirm that the accessible description exists but is hidden.
+      const accessibleLabel = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
+        if (!el) return '';
         return (
-          ((st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) ||
-           st.visibility === 'hidden') &&
-          (child.textContent ?? '').trim().length > 0
+          el.getAttribute('aria-label') ??
+          el.getAttribute('title') ??
+          ''
         );
-      }).length;
+      });
+
+      if (accessibleLabel.trim().length === 0) {
+        // The label might be in a hidden child – verify the hidden child exists
+        const hiddenChildCount = await page.evaluate(() => {
+          const el = document.querySelector('[data-testid="tap-invitation"]');
+          if (!el) return 0;
+          return Array.from(el.querySelectorAll('*')).filter(child => {
+            const st = getComputedStyle(child);
+            const rect = child.getBoundingClientRect();
+            return (
+              ((st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) ||
+               st.visibility === 'hidden') &&
+              (child.textContent ?? '').trim().length > 0
+            );
+          }).length;
+        });
+        expect(hiddenChildCount).toBeGreaterThan(0);
+      }
+      // If the label is an aria-label or title attribute, it's inherently not rendered.
+      // This test is satisfied.
+      await page.screenshot({ path: 'tests/J-21/screenshots/05-invitation-hidden-label.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
     });
-    expect(hiddenChildCount).toBeGreaterThan(0);
   }
-  // If the label is an aria-label or title attribute, it's inherently not rendered.
-  // This test is satisfied.
-  await page.screenshot({ path: 'tests/J-21/screenshots/05-invitation-hidden-label.png', fullPage: true });
 });
 
 // ---------------------------------------------------------------------------
 // Criterion 4 – Invitation disappears after the first move
 // ---------------------------------------------------------------------------
 
-test('invitation is hidden after the first move is made [PRD-004-C4]', async ({ page }) => {
-  await page.goto('/');
+test('the invitation disappears once the first move is made and stays hidden [PRD-004-C4]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation is hidden after the first move is made', run: async (page) => {
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: 'tests/J-21/screenshots/06-before-first-move.png', fullPage: true });
+      await page.screenshot({ path: 'tests/J-21/screenshots/06-before-first-move.png', fullPage: true });
 
-  // Click the first empty cell
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
+      // Click the first empty cell
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
 
-  // Invitation must now not be visible
-  const isVisible = await invitation.isVisible().catch(() => false);
-  expect(isVisible).toBe(false);
+      // Invitation must now not be visible
+      const isVisible = await invitation.isVisible().catch(() => false);
+      expect(isVisible).toBe(false);
 
-  await page.screenshot({ path: 'tests/J-21/screenshots/07-after-first-move.png', fullPage: true });
-});
+      await page.screenshot({ path: 'tests/J-21/screenshots/07-after-first-move.png', fullPage: true });
+    } },
+    { name: 'invitation stays hidden during continued play (not just after one move)', run: async (page) => {
+      await page.goto('/');
 
-test('invitation stays hidden during continued play (not just after one move) [PRD-004-C4]', async ({ page }) => {
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
+      // Click first cell to trigger first move
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
 
-  // Click first cell to trigger first move
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
+      // Wait for bot to respond
+      await page.waitForTimeout(400);
 
-  // Wait for bot to respond
-  await page.waitForTimeout(400);
+      expect(await invitation.isVisible().catch(() => false)).toBe(false);
 
-  expect(await invitation.isVisible().catch(() => false)).toBe(false);
+      // Find an empty cell for the second player move
+      const count = await cells.count();
+      for (let i = 0; i < count; i++) {
+        const mark = await cells.nth(i).getAttribute('data-mark');
+        if (mark === '') {
+          await cells.nth(i).click();
+          break;
+        }
+      }
 
-  // Find an empty cell for the second player move
-  const count = await cells.count();
-  for (let i = 0; i < count; i++) {
-    const mark = await cells.nth(i).getAttribute('data-mark');
-    if (mark === '') {
-      await cells.nth(i).click();
-      break;
-    }
+      await page.waitForTimeout(400);
+
+      expect(await invitation.isVisible().catch(() => false)).toBe(false);
+
+      await page.screenshot({ path: 'tests/J-21/screenshots/08-invitation-stays-hidden.png', fullPage: true });
+    } },
+    { name: 'invitation bounding box is non-zero before first move and invisible after', run: async (page) => {
+      await page.goto('/');
+
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
+
+      const boxBefore = await invitation.boundingBox();
+      expect(boxBefore).not.toBeNull();
+      expect(boxBefore!.width).toBeGreaterThan(0);
+      expect(boxBefore!.height).toBeGreaterThan(0);
+
+      await page.screenshot({ path: 'tests/J-21/screenshots/10-invitation-box-before.png', fullPage: true });
+
+      await page.locator('[data-testid="cell"]').nth(0).click();
+
+      // After the move: either hidden (display:none) or bounding box is zero/null
+      const isVisible = await invitation.isVisible().catch(() => false);
+      if (!isVisible) {
+        // Fine – completely hidden
+      } else {
+        const boxAfter = await invitation.boundingBox();
+        // If still technically in the DOM as visible, dimensions must be zero
+        expect(!boxAfter || boxAfter.width === 0 || boxAfter.height === 0).toBe(true);
+      }
+
+      await page.screenshot({ path: 'tests/J-21/screenshots/11-invitation-box-after.png', fullPage: true });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
-
-  await page.waitForTimeout(400);
-
-  expect(await invitation.isVisible().catch(() => false)).toBe(false);
-
-  await page.screenshot({ path: 'tests/J-21/screenshots/08-invitation-stays-hidden.png', fullPage: true });
 });
 
 test('invitation reappears after the new-game button is clicked', async ({ page }) => {
@@ -394,30 +478,3 @@ test('invitation reappears after the new-game button is clicked', async ({ page 
 // Visual diff: invitation state before move vs after move
 // ---------------------------------------------------------------------------
 
-test('invitation bounding box is non-zero before first move and invisible after [PRD-004-C2, PRD-004-C4]', async ({ page }) => {
-  await page.goto('/');
-
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
-
-  const boxBefore = await invitation.boundingBox();
-  expect(boxBefore).not.toBeNull();
-  expect(boxBefore!.width).toBeGreaterThan(0);
-  expect(boxBefore!.height).toBeGreaterThan(0);
-
-  await page.screenshot({ path: 'tests/J-21/screenshots/10-invitation-box-before.png', fullPage: true });
-
-  await page.locator('[data-testid="cell"]').nth(0).click();
-
-  // After the move: either hidden (display:none) or bounding box is zero/null
-  const isVisible = await invitation.isVisible().catch(() => false);
-  if (!isVisible) {
-    // Fine – completely hidden
-  } else {
-    const boxAfter = await invitation.boundingBox();
-    // If still technically in the DOM as visible, dimensions must be zero
-    expect(!boxAfter || boxAfter.width === 0 || boxAfter.height === 0).toBe(true);
-  }
-
-  await page.screenshot({ path: 'tests/J-21/screenshots/11-invitation-box-after.png', fullPage: true });
-});
