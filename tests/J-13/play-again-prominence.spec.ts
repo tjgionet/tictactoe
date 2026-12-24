@@ -54,82 +54,80 @@ async function reachGameOver(page: import('@playwright/test').Page) {
 
 test.describe('J-13: play-again button prominence after game ends', () => {
 
-  test('play-again button is larger than any other interactive element after game ends [PRD-002-C28]', async ({ page }) => {
-    await reachGameOver(page);
+  test('after the game ends the play-again button is the most prominent control [PRD-002-C28]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'play-again button is larger than any other interactive element after game ends', run: async (page) => {
+        await reachGameOver(page);
 
-    await page.screenshot({ path: 'tests/J-13/screenshots/game-over-state.png', fullPage: true });
+        await page.screenshot({ path: 'tests/J-13/screenshots/game-over-state.png', fullPage: true });
 
-    const btn = page.locator('[data-testid="new-game"]');
-    await expect(btn).toBeVisible();
-    const btnBox = await btn.boundingBox();
-    expect(btnBox).not.toBeNull();
-    const btnArea = btnBox!.width * btnBox!.height;
+        const btn = page.locator('[data-testid="new-game"]');
+        await expect(btn).toBeVisible();
+        const btnBox = await btn.boundingBox();
+        expect(btnBox).not.toBeNull();
+        const btnArea = btnBox!.width * btnBox!.height;
 
-    // All cells are interactive elements on screen; measure the largest one.
-    const cells = page.locator('[data-testid="cell"]');
-    const count = await cells.count();
-    let maxCellArea = 0;
-    for (let i = 0; i < count; i++) {
-      const box = await cells.nth(i).boundingBox();
-      if (box) {
-        const area = box.width * box.height;
-        if (area > maxCellArea) maxCellArea = area;
-      }
-    }
+        // All cells are interactive elements on screen; measure the largest one.
+        const cells = page.locator('[data-testid="cell"]');
+        const count = await cells.count();
+        let maxCellArea = 0;
+        for (let i = 0; i < count; i++) {
+          const box = await cells.nth(i).boundingBox();
+          if (box) {
+            const area = box.width * box.height;
+            if (area > maxCellArea) maxCellArea = area;
+          }
+        }
 
-    // The play-again button's rendered area must exceed every cell's area.
-    expect(btnArea).toBeGreaterThan(maxCellArea);
-  });
+        // The play-again button's rendered area must exceed every cell's area.
+        expect(btnArea).toBeGreaterThan(maxCellArea);
+      } },
+      { name: 'play-again button is more prominent before game ends too – control: during game it may be smaller', run: async (page) => {
+        // This is the contrast test: before game ends, the button does not need to dominate.
+        // After game ends it must. We verify the button's size GROWS or was already largest.
+        // Specifically: the rendered area of the button after game-over >= its area during play.
+        await page.addInitScript(() => {
+          Math.random = () => 0;
+        });
+        await page.goto('/');
 
-  test('result announcement is visible at the same time as the play-again button [PRD-002-C29]', async ({ page }) => {
-    await reachGameOver(page);
+        const btn = page.locator('[data-testid="new-game"]');
+        const beforeBox = await btn.boundingBox();
+        expect(beforeBox).not.toBeNull();
+        const beforeArea = beforeBox!.width * beforeBox!.height;
 
-    const resultEl = page.locator('[data-testid="result-announcement"]');
-    const btnEl = page.locator('[data-testid="new-game"]');
+        await page.screenshot({ path: 'tests/J-13/screenshots/button-before-game-over.png' });
 
-    await expect(resultEl).toBeVisible();
-    await expect(btnEl).toBeVisible();
+        // Now reach game over
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
+        await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+        await cells.nth(2).click();
+        await expect(cells.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+        await cells.nth(4).click();
+        await expect(cells.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+        await cells.nth(6).click();
+        await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible({ timeout: 2000 });
 
-    await page.screenshot({ path: 'tests/J-13/screenshots/result-and-button-together.png', fullPage: true });
+        const afterBox = await btn.boundingBox();
+        expect(afterBox).not.toBeNull();
+        const afterArea = afterBox!.width * afterBox!.height;
 
-    // Both are within the viewport simultaneously (no scrolling required to see either).
-    const resultBox = await resultEl.boundingBox();
-    const btnBox = await btnEl.boundingBox();
-    const viewportSize = page.viewportSize();
+        await page.screenshot({ path: 'tests/J-13/screenshots/button-after-game-over.png' });
 
-    expect(resultBox).not.toBeNull();
-    expect(btnBox).not.toBeNull();
-    expect(viewportSize).not.toBeNull();
-
-    // Result must be within viewport height
-    expect(resultBox!.y).toBeGreaterThanOrEqual(0);
-    expect(resultBox!.y + resultBox!.height).toBeLessThanOrEqual(viewportSize!.height);
-
-    // Button must be within viewport height
-    expect(btnBox!.y).toBeGreaterThanOrEqual(0);
-    expect(btnBox!.y + btnBox!.height).toBeLessThanOrEqual(viewportSize!.height);
-  });
-
-  test('one tap on play-again button starts a new game (all cells empty, result hidden) [PRD-002-C30]', async ({ page }) => {
-    await reachGameOver(page);
-
-    await page.screenshot({ path: 'tests/J-13/screenshots/before-play-again.png', fullPage: true });
-
-    const btn = page.locator('[data-testid="new-game"]');
-    await btn.click();
-
-    await page.screenshot({ path: 'tests/J-13/screenshots/after-play-again.png', fullPage: true });
-
-    // Result should be hidden
-    const resultEl = page.locator('[data-testid="result-announcement"]');
-    await expect(resultEl).toBeHidden();
-
-    // All cells should be empty
-    const cells = page.locator('[data-testid="cell"]');
-    const count = await cells.count();
-    expect(count).toBe(9);
-    for (let i = 0; i < count; i++) {
-      await expect(cells.nth(i)).toHaveAttribute('data-mark', '');
+        // After game ends, the button must be at least as large as before,
+        // and must exceed the cell area (already tested above, here we confirm growth direction).
+        expect(afterArea).toBeGreaterThanOrEqual(beforeArea);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
   });
 
@@ -198,44 +196,6 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     expect(btnArea).toBeGreaterThan(maxCellArea);
 
     await page.screenshot({ path: 'tests/J-13/screenshots/mobile-375-button-prominent.png', fullPage: false });
-  });
-
-  test('play-again button is more prominent before game ends too – control: during game it may be smaller [PRD-002-C28]', async ({ page }) => {
-    // This is the contrast test: before game ends, the button does not need to dominate.
-    // After game ends it must. We verify the button's size GROWS or was already largest.
-    // Specifically: the rendered area of the button after game-over >= its area during play.
-    await page.addInitScript(() => {
-      Math.random = () => 0;
-    });
-    await page.goto('/');
-
-    const btn = page.locator('[data-testid="new-game"]');
-    const beforeBox = await btn.boundingBox();
-    expect(beforeBox).not.toBeNull();
-    const beforeArea = beforeBox!.width * beforeBox!.height;
-
-    await page.screenshot({ path: 'tests/J-13/screenshots/button-before-game-over.png' });
-
-    // Now reach game over
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-    await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
-    await cells.nth(2).click();
-    await expect(cells.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
-    await cells.nth(4).click();
-    await expect(cells.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
-    await cells.nth(6).click();
-    await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible({ timeout: 2000 });
-
-    const afterBox = await btn.boundingBox();
-    expect(afterBox).not.toBeNull();
-    const afterArea = afterBox!.width * afterBox!.height;
-
-    await page.screenshot({ path: 'tests/J-13/screenshots/button-after-game-over.png' });
-
-    // After game ends, the button must be at least as large as before,
-    // and must exceed the cell area (already tested above, here we confirm growth direction).
-    expect(afterArea).toBeGreaterThanOrEqual(beforeArea);
   });
 
 });

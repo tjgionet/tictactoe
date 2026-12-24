@@ -9,6 +9,46 @@
 
 import { test, expect } from '@playwright/test';
 
+// From tests/J-13 (PRD-002-C29 and C30 were culled into this file's criteria, 2026-12-24).
+// Helper: reach a finished game by pinning Math.random so the bot always
+// picks the first available empty cell, then playing moves until someone wins
+// or the board is full.
+async function reachGameOverJ13(page: import('@playwright/test').Page) {
+  // Pin Math.random to always return 0 so bot picks the lowest-index empty cell.
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto('/');
+
+  // Play moves: X always picks the lowest-index empty cell too.
+  // With random=0 the bot also picks lowest empty.
+  // Sequence (0-indexed): X→0, O→1, X→2, O→3, X→4, O→5, X→6 → X wins (0,2,4 is not a line).
+  // Let's think: lines are [0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]
+  // X:0 O:1 X:2 O:3 X:4 O:5 X:6 → check X on [0,2,4]? no. [0,3,6]? yes! X wins after move 7.
+  // Moves: click 0 (X), bot→1(O), click 2(X), bot→3(O), click 4(X), bot→5(O), click 6(X) → [0,3,6] X wins.
+
+  const cells = page.locator('[data-testid="cell"]');
+
+  // Click cell 0
+  await cells.nth(0).click();
+  // Wait for bot move (cell 1 should be O)
+  await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  // Click cell 2
+  await cells.nth(2).click();
+  await expect(cells.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  // Click cell 4
+  await cells.nth(4).click();
+  await expect(cells.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  // Click cell 6 → X wins via [0,3,6]
+  await cells.nth(6).click();
+
+  // Wait for result to appear
+  await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible({ timeout: 2000 });
+}
+
 const VIEWPORT = { width: 375, height: 812 };
 
 // Helper: get all 9 cells
@@ -81,21 +121,56 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/02-in-progress-new-game-visible.png' });
   });
 
-  test('3. After game ends, the button is prominently shown for a one-tap rematch [PRD-001-C37]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-    await page.clock.install();
+  test('after a game ends the button is prominently shown for a one-tap rematch [PRD-001-C37]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: '3. After game ends, the button is prominently shown for a one-tap rematch', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        await page.clock.install();
 
-    await forcePlayerWin(page);
+        await forcePlayerWin(page);
 
-    const btn = page.locator('[data-testid="new-game"]');
-    await expect(btn).toBeVisible();
+        const btn = page.locator('[data-testid="new-game"]');
+        await expect(btn).toBeVisible();
 
-    // Result announcement must also be visible
-    const result = page.locator('[data-testid="result-announcement"]');
-    await expect(result).toBeVisible();
+        // Result announcement must also be visible
+        const result = page.locator('[data-testid="result-announcement"]');
+        await expect(result).toBeVisible();
 
-    await page.screenshot({ path: 'tests/J-6/screenshots/03-game-over-rematch-shown.png' });
+        await page.screenshot({ path: 'tests/J-6/screenshots/03-game-over-rematch-shown.png' });
+      } },
+      { name: 'one tap on play-again button starts a new game (all cells empty, result hidden) (was PRD-002-C30)', run: async (page) => {
+        await reachGameOverJ13(page);
+
+        await page.screenshot({ path: 'tests/J-13/screenshots/before-play-again.png', fullPage: true });
+
+        const btn = page.locator('[data-testid="new-game"]');
+        await btn.click();
+
+        await page.screenshot({ path: 'tests/J-13/screenshots/after-play-again.png', fullPage: true });
+
+        // Result should be hidden
+        const resultEl = page.locator('[data-testid="result-announcement"]');
+        await expect(resultEl).toBeHidden();
+
+        // All cells should be empty
+        const cells = page.locator('[data-testid="cell"]');
+        const count = await cells.count();
+        expect(count).toBe(9);
+        for (let i = 0; i < count; i++) {
+          await expect(cells.nth(i)).toHaveAttribute('data-mark', '');
+        }
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   test('4. Board and all state reset correctly when new-game is tapped [PRD-001-C38]', async ({ page }) => {

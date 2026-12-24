@@ -134,42 +134,90 @@ test.describe('J-2 – 3×3 game board', () => {
   });
 
   test('X and O marks are rendered in visually distinct styles [PRD-001-C6]', async ({ page }) => {
-    const cells = page.locator('[data-testid="cell"]');
-    await expect(cells).toHaveCount(9);
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'X and O marks are rendered in visually distinct styles', run: async (page) => {
+        const cells = page.locator('[data-testid="cell"]');
+        await expect(cells).toHaveCount(9);
 
-    // We need at least one X and one O on the board.
-    // Click first cell → X placed; bot should respond with O.
-    await cells.nth(0).click();
+        // We need at least one X and one O on the board.
+        // Click first cell → X placed; bot should respond with O.
+        await cells.nth(0).click();
 
-    // Wait until at least one O appears
-    await expect(page.locator('[data-testid="cell"][data-mark="O"]')).toHaveCount(
-      { minimum: 1 } as any
-    ).catch(() => {/* bot may not have played yet, that is fine for style check */});
+        // Wait until at least one O appears
+        await expect(page.locator('[data-testid="cell"][data-mark="O"]')).toHaveCount(
+          { minimum: 1 } as any
+        ).catch(() => {/* bot may not have played yet, that is fine for style check */});
 
-    await page.screenshot({ path: 'tests/J-2/screenshots/06-x-and-o.png', fullPage: true });
+        await page.screenshot({ path: 'tests/J-2/screenshots/06-x-and-o.png', fullPage: true });
 
-    // Verify that any X cell and any O cell have different computed color OR background
-    const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
-    const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
+        // Verify that any X cell and any O cell have different computed color OR background
+        const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
+        const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
 
-    const xCount = await page.locator('[data-testid="cell"][data-mark="X"]').count();
-    const oCount = await page.locator('[data-testid="cell"][data-mark="O"]').count();
+        const xCount = await page.locator('[data-testid="cell"][data-mark="X"]').count();
+        const oCount = await page.locator('[data-testid="cell"][data-mark="O"]').count();
 
-    if (xCount > 0 && oCount > 0) {
-      const xColor = await xCell.evaluate(el => getComputedStyle(el).color);
-      const oColor = await oCell.evaluate(el => getComputedStyle(el).color);
-      const xBg = await xCell.evaluate(el => getComputedStyle(el).backgroundColor);
-      const oBg = await oCell.evaluate(el => getComputedStyle(el).backgroundColor);
+        if (xCount > 0 && oCount > 0) {
+          const xColor = await xCell.evaluate(el => getComputedStyle(el).color);
+          const oColor = await oCell.evaluate(el => getComputedStyle(el).color);
+          const xBg = await xCell.evaluate(el => getComputedStyle(el).backgroundColor);
+          const oBg = await oCell.evaluate(el => getComputedStyle(el).backgroundColor);
 
-      // At least one of colour or background must differ between X and O
-      const colorsDiffer = xColor !== oColor || xBg !== oBg;
-      expect(colorsDiffer).toBe(true);
-    } else {
-      // If bot hasn't responded yet, check that the X cell at least has a mark text
-      if (xCount > 0) {
-        const xText = await xCell.textContent();
-        expect(xText?.trim()).toBe('X');
-      }
+          // At least one of colour or background must differ between X and O
+          const colorsDiffer = xColor !== oColor || xBg !== oBg;
+          expect(colorsDiffer).toBe(true);
+        } else {
+          // If bot hasn't responded yet, check that the X cell at least has a mark text
+          if (xCount > 0) {
+            const xText = await xCell.textContent();
+            expect(xText?.trim()).toBe('X');
+          }
+        }
+      } },
+      { name: 'X and O marks differ in greyscale luminance OR shape cue, so colour-blind users can tell them apart (was PRD-002-C21)', run: async (page) => {
+        // The setup this case had in tests/J-11: wait for the board.
+        await page.locator('[data-testid="board"]').waitFor();
+
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
+        await page.waitForFunction(() => {
+          return document.querySelector('[data-testid="cell"][data-mark="O"]') !== null;
+        }, { timeout: 2000 });
+
+        const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
+        const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
+
+        // Collect inner HTML – if SVG, the path data will differ; if text, the glyph differs
+        const xInner = await xCell.innerHTML();
+        const oInner = await oCell.innerHTML();
+
+        // The rendered content must differ (shape cue)
+        expect(xInner.trim()).not.toBe(oInner.trim());
+
+        // Additionally, the marks must have distinct text glyphs OR distinct SVG shapes
+        const xText = (await xCell.textContent())?.trim().toUpperCase();
+        const oText = (await oCell.textContent())?.trim().toUpperCase();
+
+        if (xText && oText && xText.length > 0 && oText.length > 0) {
+          // If text glyphs are used they must differ
+          expect(xText).not.toBe(oText);
+        }
+
+        await page.screenshot({ path: 'tests/J-11/screenshots/colour-blind-shape-cue.png' });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
   });
 
