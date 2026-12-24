@@ -377,3 +377,4 @@
 {"op":"edge","edge":{"src":"tests/J-33/layout-no-title.spec.ts","dst":"J-33","kind":"proves"}}
 {"op":"edge","edge":{"src":"55081b8e-468f-46dd-bc17-cc37705b3ee7","dst":"J-34","kind":"challenges"}}
 {"op":"edge","edge":{"src":"tests/J-34/bot-delay-fixed.spec.ts","dst":"J-34","kind":"proves"}}
+{"op":"edge","edge":{"src":"606e585d-4ebf-4058-886c-222815d43f81","dst":"55081b8e-468f-46dd-bc17-cc37705b3ee7","kind":"supersedes"}}
