@@ -113,21 +113,37 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   // ── Criterion: A win is detected for any row, column, or diagonal ──
   // We test the row case explicitly; logic unit test covers all lines.
 
-  test('player win via top row shows win announcement [PRD-001-C25]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const announcement = page.locator('[data-testid="result-announcement"]');
-    await expect(announcement).toBeVisible();
-    await page.screenshot({ path: 'tests/J-5/screenshots/player-win.png', fullPage: true });
-  });
-
-  // ── Criterion: The child winning displays a clear win message ──
-  test('win message is child-friendly for player win [PRD-001-C25]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const announcement = page.locator('[data-testid="result-announcement"]');
-    const text = (await announcement.textContent()) ?? '';
-    // Should contain win-related word (case-insensitive)
-    expect(text.toLowerCase()).toMatch(/win|won|great|hooray|yay|awesome/);
-    await page.screenshot({ path: 'tests/J-5/screenshots/win-message-text.png', fullPage: true });
+  test("the child's win shows a clear win message [PRD-001-C25]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'player win via top row shows win announcement', run: async (page) => {
+        await forcePlayerWin(page);
+        const announcement = page.locator('[data-testid="result-announcement"]');
+        await expect(announcement).toBeVisible();
+        await page.screenshot({ path: 'tests/J-5/screenshots/player-win.png', fullPage: true });
+      } },
+      { name: 'win message is child-friendly for player win', run: async (page) => {
+        await forcePlayerWin(page);
+        const announcement = page.locator('[data-testid="result-announcement"]');
+        const text = (await announcement.textContent()) ?? '';
+        // Should contain win-related word (case-insensitive)
+        expect(text.toLowerCase()).toMatch(/win|won|great|hooray|yay|awesome/);
+        await page.screenshot({ path: 'tests/J-5/screenshots/win-message-text.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        // Wait for board to be ready
+        await page.waitForSelector('[data-testid="cell"]');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   // ── Criterion: The bot winning displays a clear loss message ──
@@ -179,152 +195,201 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Each result state has a visually distinct treatment ──
-  test('win, loss, and draw announcements have different data-result values [PRD-001-C30]', async ({ page }) => {
-    // Win state
-    await forcePlayerWin(page);
-    const winResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
-    expect(winResult).toBe('win');
-    await page.screenshot({ path: 'tests/J-5/screenshots/distinct-win.png', fullPage: true });
+  test('win, loss and draw each look different [PRD-001-C30]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'win, loss, and draw announcements have different data-result values', run: async (page) => {
+        // Win state
+        await forcePlayerWin(page);
+        const winResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
+        expect(winResult).toBe('win');
+        await page.screenshot({ path: 'tests/J-5/screenshots/distinct-win.png', fullPage: true });
 
-    await page.reload();
-    await page.waitForSelector('[data-testid="cell"]');
+        await page.reload();
+        await page.waitForSelector('[data-testid="cell"]');
 
-    // Loss state
-    await forceBotWin(page);
-    const lossResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
-    expect(lossResult).toBe('loss');
-    await page.screenshot({ path: 'tests/J-5/screenshots/distinct-loss.png', fullPage: true });
+        // Loss state
+        await forceBotWin(page);
+        const lossResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
+        expect(lossResult).toBe('loss');
+        await page.screenshot({ path: 'tests/J-5/screenshots/distinct-loss.png', fullPage: true });
 
-    await page.reload();
-    await page.waitForSelector('[data-testid="cell"]');
+        await page.reload();
+        await page.waitForSelector('[data-testid="cell"]');
 
-    // Draw state
-    await forceDraw(page);
-    const drawResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
-    expect(drawResult).toBe('draw');
-    await page.screenshot({ path: 'tests/J-5/screenshots/distinct-draw.png', fullPage: true });
-  });
+        // Draw state
+        await forceDraw(page);
+        const drawResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
+        expect(drawResult).toBe('draw');
+        await page.screenshot({ path: 'tests/J-5/screenshots/distinct-draw.png', fullPage: true });
+      } },
+      { name: 'win announcement has different background or color from loss announcement', run: async (page) => {
+        await forcePlayerWin(page);
+        const winBg = await page.locator('[data-testid="result-announcement"]').evaluate(
+          (el) => getComputedStyle(el).backgroundColor
+        );
+        await page.screenshot({ path: 'tests/J-5/screenshots/win-color.png', fullPage: true });
 
-  test('win announcement has different background or color from loss announcement [PRD-001-C30]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const winBg = await page.locator('[data-testid="result-announcement"]').evaluate(
-      (el) => getComputedStyle(el).backgroundColor
-    );
-    await page.screenshot({ path: 'tests/J-5/screenshots/win-color.png', fullPage: true });
+        await page.reload();
+        await page.waitForSelector('[data-testid="cell"]');
+        await forceBotWin(page);
+        const lossBg = await page.locator('[data-testid="result-announcement"]').evaluate(
+          (el) => getComputedStyle(el).backgroundColor
+        );
+        await page.screenshot({ path: 'tests/J-5/screenshots/loss-color.png', fullPage: true });
 
-    await page.reload();
-    await page.waitForSelector('[data-testid="cell"]');
-    await forceBotWin(page);
-    const lossBg = await page.locator('[data-testid="result-announcement"]').evaluate(
-      (el) => getComputedStyle(el).backgroundColor
-    );
-    await page.screenshot({ path: 'tests/J-5/screenshots/loss-color.png', fullPage: true });
-
-    // The two states must look different (different bg color OR different text color)
-    // We just assert they differ in at least background color OR the data-result differs (already tested)
-    // The key assertion: they can't both be the same appearance
-    expect(winBg).not.toBe(lossBg);
+        // The two states must look different (different bg color OR different text color)
+        // We just assert they differ in at least background color OR the data-result differs (already tested)
+        // The key assertion: they can't both be the same appearance
+        expect(winBg).not.toBe(lossBg);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        // Wait for board to be ready
+        await page.waitForSelector('[data-testid="cell"]');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   // ── Criterion: Board becomes non-interactive after result ──
-  test('board cells are non-interactive after player win [PRD-001-C31]', async ({ page }) => {
-    await forcePlayerWin(page);
-    // Record board state
-    const cells = page.locator('[data-testid="cell"]');
-    const marksBefore: string[] = [];
-    for (let i = 0; i < 9; i++) {
-      marksBefore.push(await cells.nth(i).getAttribute('data-mark') ?? '');
+  test('the board ignores taps after any result [PRD-001-C31]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'board cells are non-interactive after player win', run: async (page) => {
+        await forcePlayerWin(page);
+        // Record board state
+        const cells = page.locator('[data-testid="cell"]');
+        const marksBefore: string[] = [];
+        for (let i = 0; i < 9; i++) {
+          marksBefore.push(await cells.nth(i).getAttribute('data-mark') ?? '');
+        }
+        // Try clicking empty cells — they should not change
+        for (let i = 0; i < 9; i++) {
+          if (marksBefore[i] === '') {
+            await cells.nth(i).click();
+            await page.waitForTimeout(300);
+          }
+        }
+        for (let i = 0; i < 9; i++) {
+          const markAfter = await cells.nth(i).getAttribute('data-mark');
+          expect(markAfter).toBe(marksBefore[i]);
+        }
+        await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive.png', fullPage: true });
+      } },
+      { name: 'board cells are non-interactive after bot win', run: async (page) => {
+        await forceBotWin(page);
+        const cells = page.locator('[data-testid="cell"]');
+        const marksBefore: string[] = [];
+        for (let i = 0; i < 9; i++) {
+          marksBefore.push(await cells.nth(i).getAttribute('data-mark') ?? '');
+        }
+        for (let i = 0; i < 9; i++) {
+          if (marksBefore[i] === '') {
+            await cells.nth(i).click();
+            await page.waitForTimeout(300);
+          }
+        }
+        for (let i = 0; i < 9; i++) {
+          const markAfter = await cells.nth(i).getAttribute('data-mark');
+          expect(markAfter).toBe(marksBefore[i]);
+        }
+        await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-loss.png', fullPage: true });
+      } },
+      { name: 'board cells are non-interactive after draw', run: async (page) => {
+        await forceDraw(page);
+        const cells = page.locator('[data-testid="cell"]');
+        // All cells should be filled in a draw; clicking any should not error or change state
+        for (let i = 0; i < 9; i++) {
+          await cells.nth(i).click();
+          await page.waitForTimeout(100);
+        }
+        // Result announcement should still be visible
+        await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible();
+        await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-draw.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        // Wait for board to be ready
+        await page.waitForSelector('[data-testid="cell"]');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-    // Try clicking empty cells — they should not change
-    for (let i = 0; i < 9; i++) {
-      if (marksBefore[i] === '') {
-        await cells.nth(i).click();
-        await page.waitForTimeout(300);
-      }
-    }
-    for (let i = 0; i < 9; i++) {
-      const markAfter = await cells.nth(i).getAttribute('data-mark');
-      expect(markAfter).toBe(marksBefore[i]);
-    }
-    await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive.png', fullPage: true });
-  });
-
-  test('board cells are non-interactive after bot win [PRD-001-C31]', async ({ page }) => {
-    await forceBotWin(page);
-    const cells = page.locator('[data-testid="cell"]');
-    const marksBefore: string[] = [];
-    for (let i = 0; i < 9; i++) {
-      marksBefore.push(await cells.nth(i).getAttribute('data-mark') ?? '');
-    }
-    for (let i = 0; i < 9; i++) {
-      if (marksBefore[i] === '') {
-        await cells.nth(i).click();
-        await page.waitForTimeout(300);
-      }
-    }
-    for (let i = 0; i < 9; i++) {
-      const markAfter = await cells.nth(i).getAttribute('data-mark');
-      expect(markAfter).toBe(marksBefore[i]);
-    }
-    await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-loss.png', fullPage: true });
-  });
-
-  test('board cells are non-interactive after draw [PRD-001-C31]', async ({ page }) => {
-    await forceDraw(page);
-    const cells = page.locator('[data-testid="cell"]');
-    // All cells should be filled in a draw; clicking any should not error or change state
-    for (let i = 0; i < 9; i++) {
-      await cells.nth(i).click();
-      await page.waitForTimeout(100);
-    }
-    // Result announcement should still be visible
-    await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible();
-    await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-draw.png', fullPage: true });
   });
 
   // ── Criterion: Winning cells are visually highlighted ──
-  test('winning cells have data-winning="true" attribute [PRD-001-C32]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const cells = page.locator('[data-testid="cell"]');
-    // Top row (0,1,2) should be highlighted
-    expect(await cells.nth(0).getAttribute('data-winning')).toBe('true');
-    expect(await cells.nth(1).getAttribute('data-winning')).toBe('true');
-    expect(await cells.nth(2).getAttribute('data-winning')).toBe('true');
-    // Non-winning cells should NOT be highlighted
-    expect(await cells.nth(3).getAttribute('data-winning')).not.toBe('true');
-    await page.screenshot({ path: 'tests/J-5/screenshots/winning-cells-highlighted.png', fullPage: true });
-  });
-
-  test('exactly three cells are highlighted as winning [PRD-001-C32]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const winningCells = page.locator('[data-testid="cell"][data-winning="true"]');
-    await expect(winningCells).toHaveCount(3);
-    await page.screenshot({ path: 'tests/J-5/screenshots/exactly-three-winning.png', fullPage: true });
-  });
-
-  test('winning cells look visually distinct from non-winning cells [PRD-001-C32]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const cells = page.locator('[data-testid="cell"]');
-    // Winning cell (index 0) should have a different style than a non-winning non-empty cell
-    // We check border or outline or background
-    const winningStyle = await cells.nth(0).evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { border: s.border, outline: s.outline, background: s.backgroundColor, boxShadow: s.boxShadow };
-    });
-    // Find a non-winning cell with a mark (should exist since bot played)
-    // Index 8 was used by bot (O) and is not a winning cell
-    const nonWinningStyle = await cells.nth(8).evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { border: s.border, outline: s.outline, background: s.backgroundColor, boxShadow: s.boxShadow };
-    });
-    // At least one visual property must differ
-    const differs =
-      winningStyle.border !== nonWinningStyle.border ||
-      winningStyle.outline !== nonWinningStyle.outline ||
-      winningStyle.background !== nonWinningStyle.background ||
-      winningStyle.boxShadow !== nonWinningStyle.boxShadow;
-    expect(differs).toBe(true);
-    await page.screenshot({ path: 'tests/J-5/screenshots/winning-distinct-style.png', fullPage: true });
+  test('the three winning cells are highlighted, distinct from the others [PRD-001-C32]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'winning cells have data-winning="true" attribute', run: async (page) => {
+        await forcePlayerWin(page);
+        const cells = page.locator('[data-testid="cell"]');
+        // Top row (0,1,2) should be highlighted
+        expect(await cells.nth(0).getAttribute('data-winning')).toBe('true');
+        expect(await cells.nth(1).getAttribute('data-winning')).toBe('true');
+        expect(await cells.nth(2).getAttribute('data-winning')).toBe('true');
+        // Non-winning cells should NOT be highlighted
+        expect(await cells.nth(3).getAttribute('data-winning')).not.toBe('true');
+        await page.screenshot({ path: 'tests/J-5/screenshots/winning-cells-highlighted.png', fullPage: true });
+      } },
+      { name: 'exactly three cells are highlighted as winning', run: async (page) => {
+        await forcePlayerWin(page);
+        const winningCells = page.locator('[data-testid="cell"][data-winning="true"]');
+        await expect(winningCells).toHaveCount(3);
+        await page.screenshot({ path: 'tests/J-5/screenshots/exactly-three-winning.png', fullPage: true });
+      } },
+      { name: 'winning cells look visually distinct from non-winning cells', run: async (page) => {
+        await forcePlayerWin(page);
+        const cells = page.locator('[data-testid="cell"]');
+        // Winning cell (index 0) should have a different style than a non-winning non-empty cell
+        // We check border or outline or background
+        const winningStyle = await cells.nth(0).evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { border: s.border, outline: s.outline, background: s.backgroundColor, boxShadow: s.boxShadow };
+        });
+        // Find a non-winning cell with a mark (should exist since bot played)
+        // Index 8 was used by bot (O) and is not a winning cell
+        const nonWinningStyle = await cells.nth(8).evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { border: s.border, outline: s.outline, background: s.backgroundColor, boxShadow: s.boxShadow };
+        });
+        // At least one visual property must differ
+        const differs =
+          winningStyle.border !== nonWinningStyle.border ||
+          winningStyle.outline !== nonWinningStyle.outline ||
+          winningStyle.background !== nonWinningStyle.background ||
+          winningStyle.boxShadow !== nonWinningStyle.boxShadow;
+        expect(differs).toBe(true);
+        await page.screenshot({ path: 'tests/J-5/screenshots/winning-distinct-style.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        // Wait for board to be ready
+        await page.waitForSelector('[data-testid="cell"]');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   // ── Criterion: Non-colour visual property distinguishes winning cells ──
@@ -366,29 +431,46 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Result announcement remains visible until rematch/new-game tapped ──
-  test('result announcement persists and does not auto-dismiss [PRD-001-C33]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const announcement = page.locator('[data-testid="result-announcement"]');
-    await expect(announcement).toBeVisible();
-    // Wait 3 seconds and check it's still visible
-    await page.waitForTimeout(3000);
-    await expect(announcement).toBeVisible();
-    await page.screenshot({ path: 'tests/J-5/screenshots/announcement-persists.png', fullPage: true });
-  });
-
-  test('result announcement disappears after tapping rematch/new-game [PRD-001-C33]', async ({ page }) => {
-    await forcePlayerWin(page);
-    const announcement = page.locator('[data-testid="result-announcement"]');
-    await expect(announcement).toBeVisible();
-    // Find the new-game/rematch button
-    const newGameBtn = page.locator('[data-testid="new-game"],[data-testid="rematch"]').first();
-    await expect(newGameBtn).toBeVisible();
-    await page.screenshot({ path: 'tests/J-5/screenshots/before-rematch.png', fullPage: true });
-    await newGameBtn.click();
-    await page.waitForTimeout(300);
-    // After clicking new-game, announcement should not show (game reset)
-    await expect(announcement).not.toBeVisible();
-    await page.screenshot({ path: 'tests/J-5/screenshots/after-rematch.png', fullPage: true });
+  test('the result stays shown until a new game starts [PRD-001-C33]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'result announcement persists and does not auto-dismiss', run: async (page) => {
+        await forcePlayerWin(page);
+        const announcement = page.locator('[data-testid="result-announcement"]');
+        await expect(announcement).toBeVisible();
+        // Wait 3 seconds and check it's still visible
+        await page.waitForTimeout(3000);
+        await expect(announcement).toBeVisible();
+        await page.screenshot({ path: 'tests/J-5/screenshots/announcement-persists.png', fullPage: true });
+      } },
+      { name: 'result announcement disappears after tapping rematch/new-game', run: async (page) => {
+        await forcePlayerWin(page);
+        const announcement = page.locator('[data-testid="result-announcement"]');
+        await expect(announcement).toBeVisible();
+        // Find the new-game/rematch button
+        const newGameBtn = page.locator('[data-testid="new-game"],[data-testid="rematch"]').first();
+        await expect(newGameBtn).toBeVisible();
+        await page.screenshot({ path: 'tests/J-5/screenshots/before-rematch.png', fullPage: true });
+        await newGameBtn.click();
+        await page.waitForTimeout(300);
+        // After clicking new-game, announcement should not show (game reset)
+        await expect(announcement).not.toBeVisible();
+        await page.screenshot({ path: 'tests/J-5/screenshots/after-rematch.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.goto('/');
+        // Wait for board to be ready
+        await page.waitForSelector('[data-testid="cell"]');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   // ── Criterion: Announcement area is prominent ──

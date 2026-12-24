@@ -46,40 +46,101 @@ test.describe('J-3 Player move', () => {
   // ── Criterion: On a freshly started game the board awaits the child's tap first,
   //              and no mark is placed on any cell until the child taps an empty cell,
   //              confirming the child always has the opening move.
-  test('fresh game — all 9 cells start empty, no marks before first tap [PRD-001-C14]', async ({ page }) => {
-    await page.goto('/');
-    const cells = getCells(page);
-    await expect(cells).toHaveCount(9);
+  test('the child always has the opening move [PRD-001-C14]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'fresh game — all 9 cells start empty, no marks before first tap', run: async (page) => {
+        await page.goto('/');
+        const cells = getCells(page);
+        await expect(cells).toHaveCount(9);
 
-    for (let i = 0; i < 9; i++) {
-      const mark = await getMark(page, i);
-      expect(mark, `cell ${i} should start empty`).toBe('');
-      const text = (await cells.nth(i).textContent()) ?? '';
-      expect(text.trim(), `cell ${i} should have no visible text`).toBe('');
+        for (let i = 0; i < 9; i++) {
+          const mark = await getMark(page, i);
+          expect(mark, `cell ${i} should start empty`).toBe('');
+          const text = (await cells.nth(i).textContent()) ?? '';
+          expect(text.trim(), `cell ${i} should have no visible text`).toBe('');
+        }
+
+        await page.screenshot({ path: 'tests/J-3/screenshots/fresh-game-empty-board.png', fullPage: true });
+      } },
+      { name: 'child has opening move — first mark on board is X placed by child', run: async (page) => {
+        await page.goto('/');
+
+        const xCount = await countMarked(page, 'X');
+        const oCount = await countMarked(page, 'O');
+        expect(xCount).toBe(0);
+        expect(oCount).toBe(0);
+
+        await page.screenshot({ path: 'tests/J-3/screenshots/opening-no-marks.png', fullPage: true });
+
+        // Child taps first
+        const cells = getCells(page);
+        await cells.nth(0).tap();
+
+        const xAfter = await countMarked(page, 'X');
+        expect(xAfter).toBeGreaterThanOrEqual(1);
+        expect(await getMark(page, 0)).toBe('X');
+
+        await page.screenshot({ path: 'tests/J-3/screenshots/opening-X-first.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-
-    await page.screenshot({ path: 'tests/J-3/screenshots/fresh-game-empty-board.png', fullPage: true });
   });
 
   // ── Criterion: Tapping an empty cell marks it with the child's symbol (X)
-  test('tapping an empty cell marks it with X [PRD-001-C10]', async ({ page }) => {
-    await page.goto('/');
-    const cells = getCells(page);
+  test("tapping an empty cell marks it with the child's X [PRD-001-C10]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'tapping an empty cell marks it with X', run: async (page) => {
+        await page.goto('/');
+        const cells = getCells(page);
 
-    // Before tap
-    const markBefore = await getMark(page, 0);
-    expect(markBefore).toBe('');
+        // Before tap
+        const markBefore = await getMark(page, 0);
+        expect(markBefore).toBe('');
 
-    await cells.nth(0).tap();
+        await cells.nth(0).tap();
 
-    // After tap — cell 0 should now be X
-    const markAfter = await getMark(page, 0);
-    expect(markAfter).toBe('X');
+        // After tap — cell 0 should now be X
+        const markAfter = await getMark(page, 0);
+        expect(markAfter).toBe('X');
 
-    const text = (await cells.nth(0).textContent()) ?? '';
-    expect(text.trim()).toBe('X');
+        const text = (await cells.nth(0).textContent()) ?? '';
+        expect(text.trim()).toBe('X');
 
-    await page.screenshot({ path: 'tests/J-3/screenshots/after-first-tap-X-placed.png', fullPage: true });
+        await page.screenshot({ path: 'tests/J-3/screenshots/after-first-tap-X-placed.png', fullPage: true });
+      } },
+      { name: 'child always places X (not O) on each tap', run: async (page) => {
+        await page.goto('/');
+        const cells = getCells(page);
+
+        const xBefore = await countMarked(page, 'X');
+        expect(xBefore).toBe(0);
+
+        await cells.nth(2).tap();
+
+        const xAfter = await countMarked(page, 'X');
+        expect(xAfter).toBe(1);
+        expect(await getMark(page, 2)).toBe('X');
+
+        await page.screenshot({ path: 'tests/J-3/screenshots/child-places-X.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   // ── Criterion: The board state updates immediately after a tap
@@ -188,47 +249,6 @@ test.describe('J-3 Player move', () => {
     }
 
     await page.screenshot({ path: 'tests/J-3/screenshots/post-gameover-taps-no-effect.png', fullPage: true });
-  });
-
-  // ── Additional verification: after tapping an empty cell, X count increases by 1
-  //    (child always places X, never O, confirming symbol assignment)
-  test('child always places X (not O) on each tap [PRD-001-C10]', async ({ page }) => {
-    await page.goto('/');
-    const cells = getCells(page);
-
-    const xBefore = await countMarked(page, 'X');
-    expect(xBefore).toBe(0);
-
-    await cells.nth(2).tap();
-
-    const xAfter = await countMarked(page, 'X');
-    expect(xAfter).toBe(1);
-    expect(await getMark(page, 2)).toBe('X');
-
-    await page.screenshot({ path: 'tests/J-3/screenshots/child-places-X.png', fullPage: true });
-  });
-
-  // ── Confirm child has the opening move: immediately after page load no X or O exists,
-  //    and only after the child's first tap does an X appear.
-  test('child has opening move — first mark on board is X placed by child [PRD-001-C14]', async ({ page }) => {
-    await page.goto('/');
-
-    const xCount = await countMarked(page, 'X');
-    const oCount = await countMarked(page, 'O');
-    expect(xCount).toBe(0);
-    expect(oCount).toBe(0);
-
-    await page.screenshot({ path: 'tests/J-3/screenshots/opening-no-marks.png', fullPage: true });
-
-    // Child taps first
-    const cells = getCells(page);
-    await cells.nth(0).tap();
-
-    const xAfter = await countMarked(page, 'X');
-    expect(xAfter).toBeGreaterThanOrEqual(1);
-    expect(await getMark(page, 0)).toBe('X');
-
-    await page.screenshot({ path: 'tests/J-3/screenshots/opening-X-first.png', fullPage: true });
   });
 
 });

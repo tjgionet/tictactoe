@@ -109,46 +109,99 @@ test.describe('J-4 Bot move', () => {
     await page.screenshot({ path: 'tests/J-4/screenshots/04-no-overlap.png' });
   });
 
-  test('board is disabled immediately after player tap and re-enabled after bot move [PRD-001-C17, PRD-001-C18]', async ({ page }) => {
-    await page.goto('/');
+  test("the board ignores taps from the child's move until the bot's mark is placed [PRD-001-C17]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'board is disabled immediately after player tap and re-enabled after bot move', run: async (page) => {
+        await page.goto('/');
 
-    // Intercept timing: after clicking, check that additional clicks are ignored during bot delay
-    const cell0 = cells(page).nth(0);
-    const cell1 = cells(page).nth(1);
+        // Intercept timing: after clicking, check that additional clicks are ignored during bot delay
+        const cell0 = cells(page).nth(0);
+        const cell1 = cells(page).nth(1);
 
-    await cell0.click();
-    // Immediately after clicking cell0, try to click cell1 — it should be ignored
-    // (board disabled) so O count stays 0 until bot acts naturally
-    // We just attempt click; if board is not disabled, cell1 would get X mark
-    await cell1.click({ force: false }).catch(() => {});
+        await cell0.click();
+        // Immediately after clicking cell0, try to click cell1 — it should be ignored
+        // (board disabled) so O count stays 0 until bot acts naturally
+        // We just attempt click; if board is not disabled, cell1 would get X mark
+        await cell1.click({ force: false }).catch(() => {});
 
-    // After immediate re-click attempt, cell1 should NOT have X (board was disabled)
-    // X count should still be exactly 1
-    const xCount = await countMark(page, 'X');
-    expect(xCount).toBe(1);
+        // After immediate re-click attempt, cell1 should NOT have X (board was disabled)
+        // X count should still be exactly 1
+        const xCount = await countMark(page, 'X');
+        expect(xCount).toBe(1);
 
-    // Wait for bot to finish
-    await page.waitForFunction(
-      () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length === 1,
-      { timeout: 3000 }
-    );
+        // Wait for bot to finish
+        await page.waitForFunction(
+          () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length === 1,
+          { timeout: 3000 }
+        );
 
-    await page.screenshot({ path: 'tests/J-4/screenshots/05-board-disabled-then-reenabled.png' });
+        await page.screenshot({ path: 'tests/J-4/screenshots/05-board-disabled-then-reenabled.png' });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
+  });
 
-    // Board should now be enabled — player can tap again
-    // Find an empty cell
-    const emptyIdx = await page.evaluate(() => {
-      const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
-      return cs.findIndex(c => c.getAttribute('data-mark') === '');
-    });
-    if (emptyIdx !== -1) {
-      await cells(page).nth(emptyIdx).click();
-      await page.waitForFunction(
-        (idx) => document.querySelectorAll('[data-testid="cell"]')[idx].getAttribute('data-mark') === 'X',
-        emptyIdx,
-        { timeout: 300 }
-      );
-      await page.screenshot({ path: 'tests/J-4/screenshots/06-player-can-tap-after-bot.png' });
+  test("the bot's mark is placed before the child can tap again [PRD-001-C18]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'board is disabled immediately after player tap and re-enabled after bot move', run: async (page) => {
+        await page.goto('/');
+
+        // Intercept timing: after clicking, check that additional clicks are ignored during bot delay
+        const cell0 = cells(page).nth(0);
+        const cell1 = cells(page).nth(1);
+
+        await cell0.click();
+        // Immediately after clicking cell0, try to click cell1 — it should be ignored
+        // (board disabled) so O count stays 0 until bot acts naturally
+        // We just attempt click; if board is not disabled, cell1 would get X mark
+        await cell1.click({ force: false }).catch(() => {});
+
+        // After immediate re-click attempt, cell1 should NOT have X (board was disabled)
+        // X count should still be exactly 1
+        const xCount = await countMark(page, 'X');
+        expect(xCount).toBe(1);
+
+        // Wait for bot to finish
+        await page.waitForFunction(
+          () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length === 1,
+          { timeout: 3000 }
+        );
+
+        await page.screenshot({ path: 'tests/J-4/screenshots/05-board-disabled-then-reenabled.png' });
+
+        // Board should now be enabled — player can tap again
+        // Find an empty cell
+        const emptyIdx = await page.evaluate(() => {
+          const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+          return cs.findIndex(c => c.getAttribute('data-mark') === '');
+        });
+        if (emptyIdx !== -1) {
+          await cells(page).nth(emptyIdx).click();
+          await page.waitForFunction(
+            (idx) => document.querySelectorAll('[data-testid="cell"]')[idx].getAttribute('data-mark') === 'X',
+            emptyIdx,
+            { timeout: 300 }
+          );
+          await page.screenshot({ path: 'tests/J-4/screenshots/06-player-can-tap-after-bot.png' });
+        }
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
   });
 
