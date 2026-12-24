@@ -112,7 +112,7 @@ async function findVisibleBrandingText(page: Page): Promise<string[]> {
 // ── Test: replacement for "game name is visible before first move" ────────
 // Original locked test asserted [data-testid="game-title"] is visible and
 // contains 'tic tac toe'. J-32 requires the opposite.
-test('game name is NOT visible before first move (replaces J-7 locked test)', async ({ page }) => {
+test('game name is NOT visible before first move (replaces J-7 locked test) [J-32#1, J-32#3]', async ({ page }) => {
   await loadGame(page);
 
   await page.screenshot({
@@ -137,7 +137,7 @@ test('game name is NOT visible before first move (replaces J-7 locked test)', as
 // ── Test: replacement for "game title is visible at all times" ────────────
 // Original asserted [data-testid="game-title"] visible during/after play.
 // J-32 requires no visible game title at any game state.
-test('no visible game title during play (replaces J-7 locked test)', async ({ page }) => {
+test('no visible game title during play (replaces J-7 locked test) [J-32#2, J-32#3]', async ({ page }) => {
   await loadGame(page);
 
   // — during play (after first move) —
@@ -197,14 +197,14 @@ test('no visible game title during play (replaces J-7 locked test)', async ({ pa
 // ── Criterion: no branding at every game state ────────────────────────────
 test.describe('No branding text visible at every game state', () => {
 
-  test('no branding text before first move', async ({ page }) => {
+  test('no branding text before first move [J-32#3]', async ({ page }) => {
     await loadGame(page);
     const hits = await findVisibleBrandingText(page);
     expect(hits, `Branding visible before first move: ${JSON.stringify(hits)}`).toHaveLength(0);
     await page.screenshot({ path: 'tests/J-32/screenshots/04-no-branding-initial.png', fullPage: true });
   });
 
-  test('no branding text after first move (during play)', async ({ page }) => {
+  test('no branding text after first move (during play) [J-32#3]', async ({ page }) => {
     await loadGame(page);
     const cell = await firstEmptyCell(page);
     await cell.click();
@@ -214,7 +214,7 @@ test.describe('No branding text visible at every game state', () => {
     await page.screenshot({ path: 'tests/J-32/screenshots/05-no-branding-mid-game.png', fullPage: true });
   });
 
-  test('no branding text after game ends', async ({ page }) => {
+  test('no branding text after game ends [J-32#3]', async ({ page }) => {
     await loadGame(page);
 
     // Play until game over
@@ -239,7 +239,7 @@ test.describe('No branding text visible at every game state', () => {
     await page.screenshot({ path: 'tests/J-32/screenshots/06-no-branding-game-over.png', fullPage: true });
   });
 
-  test('no branding text after play-again', async ({ page }) => {
+  test('no branding text after play-again [J-32#3]', async ({ page }) => {
     await loadGame(page);
 
     // Play until game over
@@ -300,12 +300,12 @@ test.describe('[data-testid="game-title"] hidden at every game state', () => {
     expect(hidden).toBe(true);
   }
 
-  test('game-title hidden before first move', async ({ page }) => {
+  test('game-title hidden before first move [J-32#4]', async ({ page }) => {
     await loadGame(page);
     await assertTitleHidden(page, 'tests/J-32/screenshots/08-title-hidden-initial.png');
   });
 
-  test('game-title hidden during play', async ({ page }) => {
+  test('game-title hidden during play [J-32#4]', async ({ page }) => {
     await loadGame(page);
     const cell = await firstEmptyCell(page);
     await cell.click();
@@ -313,7 +313,7 @@ test.describe('[data-testid="game-title"] hidden at every game state', () => {
     await assertTitleHidden(page, 'tests/J-32/screenshots/09-title-hidden-during-play.png');
   });
 
-  test('game-title hidden after game ends', async ({ page }) => {
+  test('game-title hidden after game ends [J-32#4]', async ({ page }) => {
     await loadGame(page);
     const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {
@@ -333,7 +333,7 @@ test.describe('[data-testid="game-title"] hidden at every game state', () => {
     await assertTitleHidden(page, 'tests/J-32/screenshots/10-title-hidden-game-over.png');
   });
 
-  test('game-title hidden after play-again', async ({ page }) => {
+  test('game-title hidden after play-again [J-32#4]', async ({ page }) => {
     await loadGame(page);
     const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {

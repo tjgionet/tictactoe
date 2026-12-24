@@ -82,7 +82,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
 
   // ── Criterion 1: tapped cell does not retain a pressed/greyed appearance ──
 
-  test('after tapping an empty cell its background-color is unchanged (no pressed residue)', async ({ page }) => {
+  test('after tapping an empty cell its background-color is unchanged (no pressed residue) [J-17#1]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -113,7 +113,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     expect(emptyBgAfter).toBe(bgBefore);
   });
 
-  test('after tapping a cell, all remaining empty cells have identical background-color', async ({ page }) => {
+  test('after tapping a cell, all remaining empty cells have identical background-color [J-17#2]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -145,7 +145,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
 
   // ── Criterion 2: all empty cells have the same appearance during play ──────
 
-  test('all empty cells share the same background-color on a fresh board', async ({ page }) => {
+  test('all empty cells share the same background-color on a fresh board [J-17#2]', async ({ page }) => {
     const cells = page.locator(CELL);
     const count = await cells.count();
     expect(count).toBe(9);
@@ -164,7 +164,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     }
   });
 
-  test('empty cells have the same background-color in the middle of a game', async ({ page }) => {
+  test('empty cells have the same background-color in the middle of a game [J-17#2]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -201,7 +201,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
 
   // ── Criterion 3: CSS suppresses native tap highlight ──────────────────────
 
-  test('-webkit-tap-highlight-color is transparent on cells or globally', async ({ page }) => {
+  test('-webkit-tap-highlight-color is transparent on cells or globally [J-17#3]', async ({ page }) => {
     // A transparent tap-highlight-color prevents the blue/grey flash on
     // mobile Safari and Chrome when a cell is tapped.
     const result = await page.evaluate((): { cell: string; body: string; html: string } => {
@@ -256,7 +256,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     ).toBe(true);
   });
 
-  test('the CSS stylesheet contains -webkit-tap-highlight-color: transparent (source check)', async ({ page }) => {
+  test('the CSS stylesheet contains -webkit-tap-highlight-color: transparent (source check) [J-17#3]', async ({ page }) => {
     // Read the computed style sheet to confirm the property is authored, not just
     // an accidental browser default.
     const hasRule = await page.evaluate((): boolean => {
@@ -285,7 +285,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     ).toBe(true);
   });
 
-  test('empty cell background-color before and after tap is the same (no :active tint residue)', async ({ page }) => {
+  test('empty cell background-color before and after tap is the same (no :active tint residue) [J-17#1]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -331,7 +331,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
 
   // ── Criterion 4: Filled cells are visually distinct from empty cells ───────
 
-  test('filled cells do NOT have the cell--tappable class', async ({ page }) => {
+  test('filled cells do NOT have the cell--tappable class [J-17#4]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -354,7 +354,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     }
   });
 
-  test('filled cells have no box-shadow (tappable affordance) while empty cells do', async ({ page }) => {
+  test('filled cells have no box-shadow (tappable affordance) while empty cells do [J-17#4]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -389,7 +389,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     expect(emptyBoxShadowAfter).toBe(emptyBoxShadowBefore);
   });
 
-  test('filled cells look visually distinct from empty cells (background or shadow differs)', async ({ page }) => {
+  test('filled cells look visually distinct from empty cells (background or shadow differs) [J-17#4]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);
@@ -460,7 +460,7 @@ test.describe('J-17 – No residual tap/pressed appearance on touch devices', ()
     expect(text?.trim().length).toBeGreaterThan(0);
   });
 
-  test('after game ends a new game restores uniform empty-cell appearance', async ({ page }) => {
+  test('after game ends a new game restores uniform empty-cell appearance [J-17#2]', async ({ page }) => {
     await pinRandom(page, 0);
 
     const cells = page.locator(CELL);

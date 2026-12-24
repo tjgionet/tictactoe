@@ -63,7 +63,7 @@ async function hasTappableStyle(page: import('@playwright/test').Page, cellLocat
 
 test.describe('J-10: Tappable cell styles', () => {
 
-  test('Criterion 1 – empty cells have a visible raised/outlined style during play', async ({ page }) => {
+  test('Criterion 1 – empty cells have a visible raised/outlined style during play [J-10#1]', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector(CELL);
 
@@ -85,7 +85,7 @@ test.describe('J-10: Tappable cell styles', () => {
     expect(tappableCount).toBe(9);
   });
 
-  test('Criterion 2 – after game ends all cells lose the tappable style', async ({ page }) => {
+  test('Criterion 2 – after game ends all cells lose the tappable style [J-10#2]', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector(CELL);
 
@@ -150,7 +150,7 @@ test.describe('J-10: Tappable cell styles', () => {
     expect(tappableAfterGameOver).toBe(0);
   });
 
-  test('Criterion 3 – already-filled cells do not show tappable style during play', async ({ page }) => {
+  test('Criterion 3 – already-filled cells do not show tappable style during play [J-10#3]', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector(CELL);
 
@@ -179,7 +179,7 @@ test.describe('J-10: Tappable cell styles', () => {
     }
   });
 
-  test('Criterion 4 – after rematch (new game) empty cells regain the tappable style', async ({ page }) => {
+  test('Criterion 4 – after rematch (new game) empty cells regain the tappable style [J-10#4]', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector(CELL);
 
@@ -238,7 +238,7 @@ test.describe('J-10: Tappable cell styles', () => {
     expect(tappableCount).toBe(9);
   });
 
-  test('Criterion 1+3 combined – tappable style is visually distinct from filled cells', async ({ page }) => {
+  test('Criterion 1+3 combined – tappable style is visually distinct from filled cells [J-10#1, J-10#3]', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector(CELL);
 
@@ -283,7 +283,7 @@ test.describe('J-10: Tappable cell styles', () => {
     expect(hasAnyAffordance).toBeTruthy();
   });
 
-  test('Criterion 2 – game-over cells lack the tappable CSS class', async ({ page }) => {
+  test('Criterion 2 – game-over cells lack the tappable CSS class [J-10#2]', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector(CELL);
 
