@@ -50,106 +50,173 @@ function plainWords(text: string): string[] {
 // Criterion 1 – Picture of the current player appears in the indicator
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('turn indicator shows child picture (emoji) alongside X mark before first move [PRD-003-C1]', async ({ page }) => {
-  await page.goto('/');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  await expect(indicator).toBeVisible();
+test("the turn indicator shows the current player's picture beside their mark [PRD-003-C1]", async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'turn indicator shows child picture (emoji) alongside X mark before first move', run: async (page) => {
+      await page.goto('/');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      await expect(indicator).toBeVisible();
 
-  // Must contain the child-player emoji (🧒 or similar)
-  const indicatorText = await indicator.innerText();
-  const indicatorHTML = await indicator.innerHTML();
-  await page.screenshot({ path: path.join(SCREENSHOTS, '01-child-picture-x-turn.png') });
+      // Must contain the child-player emoji (🧒 or similar)
+      const indicatorText = await indicator.innerText();
+      const indicatorHTML = await indicator.innerHTML();
+      await page.screenshot({ path: path.join(SCREENSHOTS, '01-child-picture-x-turn.png') });
 
-  // A picture must be present: either an emoji in visible text or an <img>/<svg> that
-  // represents the player's identity, not just the mark itself.
-  // The child is represented by a pictographic character (emoji) OR an <img>.
-  const emojiOrImg =
-    hasEmoji(indicatorText) ||
-    /<img/i.test(indicatorHTML);
-  expect(emojiOrImg).toBe(true);
+      // A picture must be present: either an emoji in visible text or an <img>/<svg> that
+      // represents the player's identity, not just the mark itself.
+      // The child is represented by a pictographic character (emoji) OR an <img>.
+      const emojiOrImg =
+        hasEmoji(indicatorText) ||
+        /<img/i.test(indicatorHTML);
+      expect(emojiOrImg).toBe(true);
 
-  // The X mark SVG must also be present (two crossing lines)
-  const svgLineCount = await indicator.locator('svg line').count();
-  expect(svgLineCount).toBeGreaterThanOrEqual(2);
-});
+      // The X mark SVG must also be present (two crossing lines)
+      const svgLineCount = await indicator.locator('svg line').count();
+      expect(svgLineCount).toBeGreaterThanOrEqual(2);
+    } },
+    { name: 'turn indicator shows robot picture (emoji) alongside O mark after player X move', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
 
-test('turn indicator shows robot picture (emoji) alongside O mark after player X move [PRD-003-C1]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
+      // Player X makes a move; now it is the bot's turn (O)
+      await cells.nth(0).click();
 
-  // Player X makes a move; now it is the bot's turn (O)
-  await cells.nth(0).click();
+      // Check indicator immediately (before bot fires)
+      const indicatorText = await indicator.innerText();
+      const indicatorHTML = await indicator.innerHTML();
+      await page.screenshot({ path: path.join(SCREENSHOTS, '02-robot-picture-o-turn.png') });
 
-  // Check indicator immediately (before bot fires)
-  const indicatorText = await indicator.innerText();
-  const indicatorHTML = await indicator.innerHTML();
-  await page.screenshot({ path: path.join(SCREENSHOTS, '02-robot-picture-o-turn.png') });
+      // A picture must be present for the robot player
+      const emojiOrImg =
+        hasEmoji(indicatorText) ||
+        /<img/i.test(indicatorHTML);
+      expect(emojiOrImg).toBe(true);
 
-  // A picture must be present for the robot player
-  const emojiOrImg =
-    hasEmoji(indicatorText) ||
-    /<img/i.test(indicatorHTML);
-  expect(emojiOrImg).toBe(true);
+      // The O mark SVG (circle) must be present
+      const svgCircleCount = await indicator.locator('svg circle').count();
+      expect(svgCircleCount).toBeGreaterThanOrEqual(1);
+    } },
+    { name: 'indicator picture and mark are both rendered with positive size (not hidden)', run: async (page) => {
+      await page.goto('/');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      await expect(indicator).toBeVisible();
 
-  // The O mark SVG (circle) must be present
-  const svgCircleCount = await indicator.locator('svg circle').count();
-  expect(svgCircleCount).toBeGreaterThanOrEqual(1);
+      // The indicator bounding box must have positive dimensions
+      const box = await indicator.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
+
+      // The SVG mark must have positive rendered dimensions
+      const svgEl = indicator.locator('svg').first();
+      const svgBox = await svgEl.boundingBox();
+      expect(svgBox).not.toBeNull();
+      expect(svgBox!.width).toBeGreaterThan(0);
+      expect(svgBox!.height).toBeGreaterThan(0);
+
+      await page.screenshot({ path: path.join(SCREENSHOTS, '15-positive-size-both.png') });
+    } },
+    { name: 'the player-picture emoji has positive rendered size within the indicator (not zero-size hidden)', run: async (page) => {
+      await page.goto('/');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      await expect(indicator).toBeVisible();
+
+      // Find the element carrying the player picture inside the indicator.
+      // It may be a <span> with an emoji, or an <img>.
+      // We measure the bounding box of the indicator itself minus the SVG
+      // by checking that the total indicator height >= some threshold.
+      // More concretely: the indicator must be at least as tall as the SVG it contains.
+      const svgBox = await indicator.locator('svg').first().boundingBox();
+      const indicatorBox = await indicator.boundingBox();
+
+      expect(svgBox).not.toBeNull();
+      expect(indicatorBox).not.toBeNull();
+
+      // The indicator must be taller/wider than just the SVG alone
+      // (because it also has the player-picture element).
+      // We allow it to equal or exceed the SVG height.
+      expect(indicatorBox!.height).toBeGreaterThanOrEqual(svgBox!.height);
+      expect(indicatorBox!.width).toBeGreaterThan(svgBox!.width);
+
+      await page.screenshot({ path: path.join(SCREENSHOTS, '16-picture-visible-size.png') });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Criterion 2 – No word such as 'Turn:' appears in the indicator
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('turn indicator contains no words before the first move (X turn) [PRD-003-C2]', async ({ page }) => {
-  await page.goto('/');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  await expect(indicator).toBeVisible();
+test('the turn indicator holds no words at any point of play [PRD-003-C2]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'turn indicator contains no words before the first move (X turn)', run: async (page) => {
+      await page.goto('/');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      await expect(indicator).toBeVisible();
 
-  const indicatorText = await indicator.innerText();
-  await page.screenshot({ path: path.join(SCREENSHOTS, '03-no-word-x-turn.png') });
+      const indicatorText = await indicator.innerText();
+      await page.screenshot({ path: path.join(SCREENSHOTS, '03-no-word-x-turn.png') });
 
-  const words = plainWords(indicatorText);
-  // No multi-letter word should appear – e.g. 'turn', 'player', 'your', etc.
-  expect(words).toHaveLength(0);
-});
+      const words = plainWords(indicatorText);
+      // No multi-letter word should appear – e.g. 'turn', 'player', 'your', etc.
+      expect(words).toHaveLength(0);
+    } },
+    { name: 'turn indicator contains no words after player X move (O turn)', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
 
-test('turn indicator contains no words after player X move (O turn) [PRD-003-C2]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
+      await cells.nth(0).click();
 
-  await cells.nth(0).click();
+      const indicatorText = await indicator.innerText();
+      await page.screenshot({ path: path.join(SCREENSHOTS, '04-no-word-o-turn.png') });
 
-  const indicatorText = await indicator.innerText();
-  await page.screenshot({ path: path.join(SCREENSHOTS, '04-no-word-o-turn.png') });
+      const words = plainWords(indicatorText);
+      expect(words).toHaveLength(0);
+    } },
+    { name: 'turn indicator contains no words after bot has moved (X turn again)', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
 
-  const words = plainWords(indicatorText);
-  expect(words).toHaveLength(0);
-});
+      // Player X makes a move
+      await cells.nth(0).click();
+      // Wait for bot (O) to respond
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 700 }
+      );
 
-test('turn indicator contains no words after bot has moved (X turn again) [PRD-003-C2]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
+      // Check result – game might be over already
+      const result = page.locator('[data-testid="result-announcement"]');
+      const gameOver = await result.isVisible();
+      if (!gameOver) {
+        const indicatorText = await indicator.innerText();
+        await page.screenshot({ path: path.join(SCREENSHOTS, '05-no-word-x-turn-again.png') });
 
-  // Player X makes a move
-  await cells.nth(0).click();
-  // Wait for bot (O) to respond
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 700 }
-  );
-
-  // Check result – game might be over already
-  const result = page.locator('[data-testid="result-announcement"]');
-  const gameOver = await result.isVisible();
-  if (!gameOver) {
-    const indicatorText = await indicator.innerText();
-    await page.screenshot({ path: path.join(SCREENSHOTS, '05-no-word-x-turn-again.png') });
-
-    const words = plainWords(indicatorText);
-    expect(words).toHaveLength(0);
+        const words = plainWords(indicatorText);
+        expect(words).toHaveLength(0);
+      }
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
 });
 
@@ -157,249 +224,271 @@ test('turn indicator contains no words after bot has moved (X turn again) [PRD-0
 // Criterion 3 – The mark appears exactly once (not as SVG + adjacent letter)
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (X turn) [PRD-003-C3]', async ({ page }) => {
-  await page.goto('/');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  await expect(indicator).toBeVisible();
+test('the turn indicator shows the mark once, never as both a shape and a letter [PRD-003-C3]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (X turn)', run: async (page) => {
+      await page.goto('/');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      await expect(indicator).toBeVisible();
 
-  // Collect every text node's visible text in the indicator
-  // A hidden span (clip / zero-size) is acceptable as a screen-reader aid but must not
-  // produce a second visible rendering of the mark character.
-  const visibleLetterXCount = await indicator.evaluate((el: Element) => {
-    // Walk all text nodes; count those that contain the letter X (upper)
-    // and whose closest positioned ancestor has non-zero rendered size.
-    let count = 0;
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let node: Node | null = walker.nextNode();
-    while (node) {
-      const text = node.textContent ?? '';
-      if (/X/i.test(text)) {
-        // Check if the parent element is visually hidden
-        const parent = node.parentElement;
-        if (parent) {
-          const style = window.getComputedStyle(parent);
-          const isHidden =
-            style.visibility === 'hidden' ||
-            style.display === 'none' ||
-            (parseFloat(style.width) <= 1 && parseFloat(style.height) <= 1) ||
-            style.position === 'absolute' && parseFloat(style.width) <= 1;
-          if (!isHidden) count++;
+      // Collect every text node's visible text in the indicator
+      // A hidden span (clip / zero-size) is acceptable as a screen-reader aid but must not
+      // produce a second visible rendering of the mark character.
+      const visibleLetterXCount = await indicator.evaluate((el: Element) => {
+        // Walk all text nodes; count those that contain the letter X (upper)
+        // and whose closest positioned ancestor has non-zero rendered size.
+        let count = 0;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node: Node | null = walker.nextNode();
+        while (node) {
+          const text = node.textContent ?? '';
+          if (/X/i.test(text)) {
+            // Check if the parent element is visually hidden
+            const parent = node.parentElement;
+            if (parent) {
+              const style = window.getComputedStyle(parent);
+              const isHidden =
+                style.visibility === 'hidden' ||
+                style.display === 'none' ||
+                (parseFloat(style.width) <= 1 && parseFloat(style.height) <= 1) ||
+                style.position === 'absolute' && parseFloat(style.width) <= 1;
+              if (!isHidden) count++;
+            }
+          }
+          node = walker.nextNode();
         }
-      }
-      node = walker.nextNode();
-    }
-    return count;
-  });
+        return count;
+      });
 
-  await page.screenshot({ path: path.join(SCREENSHOTS, '06-mark-not-duplicated-x.png') });
+      await page.screenshot({ path: path.join(SCREENSHOTS, '06-mark-not-duplicated-x.png') });
 
-  // The visible letter 'X' must NOT appear beside the SVG (the SVG already shows it)
-  expect(visibleLetterXCount).toBe(0);
-});
+      // The visible letter 'X' must NOT appear beside the SVG (the SVG already shows it)
+      expect(visibleLetterXCount).toBe(0);
+    } },
+    { name: 'the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (O turn)', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
 
-test('the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (O turn) [PRD-003-C3]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
+      // Switch to O turn
+      await cells.nth(0).click();
 
-  // Switch to O turn
-  await cells.nth(0).click();
-
-  const visibleLetterOCount = await indicator.evaluate((el: Element) => {
-    let count = 0;
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let node: Node | null = walker.nextNode();
-    while (node) {
-      const text = node.textContent ?? '';
-      if (/O/i.test(text)) {
-        const parent = node.parentElement;
-        if (parent) {
-          const style = window.getComputedStyle(parent);
-          const isHidden =
-            style.visibility === 'hidden' ||
-            style.display === 'none' ||
-            (parseFloat(style.width) <= 1 && parseFloat(style.height) <= 1) ||
-            style.position === 'absolute' && parseFloat(style.width) <= 1;
-          if (!isHidden) count++;
+      const visibleLetterOCount = await indicator.evaluate((el: Element) => {
+        let count = 0;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node: Node | null = walker.nextNode();
+        while (node) {
+          const text = node.textContent ?? '';
+          if (/O/i.test(text)) {
+            const parent = node.parentElement;
+            if (parent) {
+              const style = window.getComputedStyle(parent);
+              const isHidden =
+                style.visibility === 'hidden' ||
+                style.display === 'none' ||
+                (parseFloat(style.width) <= 1 && parseFloat(style.height) <= 1) ||
+                style.position === 'absolute' && parseFloat(style.width) <= 1;
+              if (!isHidden) count++;
+            }
+          }
+          node = walker.nextNode();
         }
-      }
-      node = walker.nextNode();
-    }
-    return count;
-  });
+        return count;
+      });
 
-  await page.screenshot({ path: path.join(SCREENSHOTS, '07-mark-not-duplicated-o.png') });
+      await page.screenshot({ path: path.join(SCREENSHOTS, '07-mark-not-duplicated-o.png') });
 
-  expect(visibleLetterOCount).toBe(0);
+      expect(visibleLetterOCount).toBe(0);
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Criterion 4 – Indicator updates correctly when turn changes
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('indicator shows child picture + X SVG before first move, then robot picture + O SVG after player move [PRD-003-C4]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
+test('the turn indicator follows each change of turn, hides at game end and resets on play-again [PRD-003-C4]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'indicator shows child picture + X SVG before first move, then robot picture + O SVG after player move', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
 
-  // ── Before first move: X turn ──
-  const beforeHTML = await indicator.innerHTML();
-  const beforeText = await indicator.innerText();
+      // ── Before first move: X turn ──
+      const beforeHTML = await indicator.innerHTML();
+      const beforeText = await indicator.innerText();
 
-  // X mark: SVG with two lines, no circle
-  const xLines = await indicator.locator('svg line').count();
-  const xCircles = await indicator.locator('svg circle').count();
-  expect(xLines).toBeGreaterThanOrEqual(2);
-  expect(xCircles).toBe(0);
-  // Child picture present
-  expect(hasEmoji(beforeText) || /<img/i.test(beforeHTML)).toBe(true);
+      // X mark: SVG with two lines, no circle
+      const xLines = await indicator.locator('svg line').count();
+      const xCircles = await indicator.locator('svg circle').count();
+      expect(xLines).toBeGreaterThanOrEqual(2);
+      expect(xCircles).toBe(0);
+      // Child picture present
+      expect(hasEmoji(beforeText) || /<img/i.test(beforeHTML)).toBe(true);
 
-  await page.screenshot({ path: path.join(SCREENSHOTS, '08-before-move-x-indicator.png') });
+      await page.screenshot({ path: path.join(SCREENSHOTS, '08-before-move-x-indicator.png') });
 
-  // ── After player X move: O turn ──
-  await cells.nth(0).click();
+      // ── After player X move: O turn ──
+      await cells.nth(0).click();
 
-  const afterHTML = await indicator.innerHTML();
-  const afterText = await indicator.innerText();
+      const afterHTML = await indicator.innerHTML();
+      const afterText = await indicator.innerText();
 
-  // O mark: SVG with circle, no lines from mark (there might be lines from the X cell elsewhere)
-  // We check the indicator specifically
-  const oCircles = await indicator.locator('svg circle').count();
-  const oLines = await indicator.locator('svg line').count();
-  expect(oCircles).toBeGreaterThanOrEqual(1);
-  expect(oLines).toBe(0); // no line elements for O
-  // Robot picture present
-  expect(hasEmoji(afterText) || /<img/i.test(afterHTML)).toBe(true);
+      // O mark: SVG with circle, no lines from mark (there might be lines from the X cell elsewhere)
+      // We check the indicator specifically
+      const oCircles = await indicator.locator('svg circle').count();
+      const oLines = await indicator.locator('svg line').count();
+      expect(oCircles).toBeGreaterThanOrEqual(1);
+      expect(oLines).toBe(0); // no line elements for O
+      // Robot picture present
+      expect(hasEmoji(afterText) || /<img/i.test(afterHTML)).toBe(true);
 
-  await page.screenshot({ path: path.join(SCREENSHOTS, '09-after-player-move-o-indicator.png') });
-});
+      await page.screenshot({ path: path.join(SCREENSHOTS, '09-after-player-move-o-indicator.png') });
+    } },
+    { name: 'indicator reverts to child picture + X SVG after bot completes its move', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      const result = page.locator('[data-testid="result-announcement"]');
 
-test('indicator reverts to child picture + X SVG after bot completes its move [PRD-003-C4]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  const result = page.locator('[data-testid="result-announcement"]');
+      // Player X moves
+      await cells.nth(0).click();
+      // Wait for bot O move
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 700 }
+      );
 
-  // Player X moves
-  await cells.nth(0).click();
-  // Wait for bot O move
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 700 }
-  );
+      const gameOver = await result.isVisible();
+      if (!gameOver) {
+        // Now it should be X's turn again
+        const xLines = await indicator.locator('svg line').count();
+        const xCircles = await indicator.locator('svg circle').count();
+        const indicatorText = await indicator.innerText();
+        const indicatorHTML = await indicator.innerHTML();
 
-  const gameOver = await result.isVisible();
-  if (!gameOver) {
-    // Now it should be X's turn again
-    const xLines = await indicator.locator('svg line').count();
-    const xCircles = await indicator.locator('svg circle').count();
-    const indicatorText = await indicator.innerText();
-    const indicatorHTML = await indicator.innerHTML();
+        expect(xLines).toBeGreaterThanOrEqual(2);
+        expect(xCircles).toBe(0);
+        // Child picture back
+        expect(hasEmoji(indicatorText) || /<img/i.test(indicatorHTML)).toBe(true);
+      }
 
-    expect(xLines).toBeGreaterThanOrEqual(2);
-    expect(xCircles).toBe(0);
-    // Child picture back
-    expect(hasEmoji(indicatorText) || /<img/i.test(indicatorHTML)).toBe(true);
-  }
+      await page.screenshot({ path: path.join(SCREENSHOTS, '10-after-bot-move-x-indicator.png') });
+    } },
+    { name: 'indicator is hidden when game is over (no picture or mark shown)', run: async (page) => {
+      // Pin Math.random so bot always picks index 0 of remaining empty cells.
+      await page.addInitScript(() => {
+        Math.random = () => 0;
+      });
+      await page.goto('/');
 
-  await page.screenshot({ path: path.join(SCREENSHOTS, '10-after-bot-move-x-indicator.png') });
-});
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      const result = page.locator('[data-testid="result-announcement"]');
 
-test('indicator is hidden when game is over (no picture or mark shown) [PRD-003-C4]', async ({ page }) => {
-  // Pin Math.random so bot always picks index 0 of remaining empty cells.
-  await page.addInitScript(() => {
-    Math.random = () => 0;
-  });
-  await page.goto('/');
+      // With Math.random=0 bot always picks the first empty cell.
+      // X plays 0 → bot plays first empty after that (1).
+      // X plays 2 → bot plays 3.
+      // X plays 4 → bot plays 5.
+      // X: 0,2,4 diagonal → X wins.
+      await cells.nth(0).click();
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 700 }
+      );
+      await cells.nth(2).click();
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 2,
+        { timeout: 700 }
+      );
+      // Find next empty cell for X
+      const emptyIdx = await page.evaluate(() => {
+        const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+        return cs.findIndex((c) => c.getAttribute('data-mark') === '');
+      });
+      if (emptyIdx !== -1) {
+        await cells.nth(emptyIdx).click();
+      }
 
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  const result = page.locator('[data-testid="result-announcement"]');
+      // Drive until game ends
+      for (let i = 0; i < 9; i++) {
+        const over = await result.isVisible();
+        if (over) break;
+        const emptyI = await page.evaluate(() => {
+          const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+          return cs.findIndex((c) => c.getAttribute('data-mark') === '');
+        });
+        if (emptyI === -1) break;
+        await cells.nth(emptyI).click();
+        await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
+      }
 
-  // With Math.random=0 bot always picks the first empty cell.
-  // X plays 0 → bot plays first empty after that (1).
-  // X plays 2 → bot plays 3.
-  // X plays 4 → bot plays 5.
-  // X: 0,2,4 diagonal → X wins.
-  await cells.nth(0).click();
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 700 }
-  );
-  await cells.nth(2).click();
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 2,
-    { timeout: 700 }
-  );
-  // Find next empty cell for X
-  const emptyIdx = await page.evaluate(() => {
-    const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
-    return cs.findIndex((c) => c.getAttribute('data-mark') === '');
-  });
-  if (emptyIdx !== -1) {
-    await cells.nth(emptyIdx).click();
-  }
+      await expect(result).toBeVisible({ timeout: 3000 });
+      await page.screenshot({ path: path.join(SCREENSHOTS, '11-game-over-indicator-hidden.png') });
 
-  // Drive until game ends
-  for (let i = 0; i < 9; i++) {
-    const over = await result.isVisible();
-    if (over) break;
-    const emptyI = await page.evaluate(() => {
-      const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
-      return cs.findIndex((c) => c.getAttribute('data-mark') === '');
+      // The indicator must be hidden or empty — no SVG, no emoji picture for the current player
+      const indicatorVisible = await indicator.isVisible();
+      if (indicatorVisible) {
+        // If still visible, it must contain no SVG (no mark icon, no player picture SVG)
+        const svgCount = await indicator.locator('svg').count();
+        expect(svgCount).toBe(0);
+        // And no visible emoji text representing a player
+        const indicatorText = await indicator.innerText();
+        // Any emoji present must not be a player-picture emoji (child or robot)
+        // We simply assert the text is empty or whitespace
+        expect(indicatorText.trim()).toBe('');
+      }
+      // If not visible, the criterion is satisfied
+    } },
+    { name: 'indicator resets to child picture + X SVG after play-again', run: async (page) => {
+      await page.goto('/');
+      const cells = page.locator('[data-testid="cell"]');
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      const newGameBtn = page.locator('[data-testid="new-game"]');
+
+      // Make a move to change indicator
+      await cells.nth(0).click();
+      // Wait for bot
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 700 }
+      );
+
+      // Press play again
+      await newGameBtn.click();
+
+      // Indicator must now show child + X
+      await expect(indicator).toBeVisible();
+      const xLines = await indicator.locator('svg line').count();
+      const xCircles = await indicator.locator('svg circle').count();
+      const indicatorText = await indicator.innerText();
+      const indicatorHTML = await indicator.innerHTML();
+
+      expect(xLines).toBeGreaterThanOrEqual(2);
+      expect(xCircles).toBe(0);
+      expect(hasEmoji(indicatorText) || /<img/i.test(indicatorHTML)).toBe(true);
+
+      await page.screenshot({ path: path.join(SCREENSHOTS, '12-after-play-again-x-indicator.png') });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
     });
-    if (emptyI === -1) break;
-    await cells.nth(emptyI).click();
-    await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
   }
-
-  await expect(result).toBeVisible({ timeout: 3000 });
-  await page.screenshot({ path: path.join(SCREENSHOTS, '11-game-over-indicator-hidden.png') });
-
-  // The indicator must be hidden or empty — no SVG, no emoji picture for the current player
-  const indicatorVisible = await indicator.isVisible();
-  if (indicatorVisible) {
-    // If still visible, it must contain no SVG (no mark icon, no player picture SVG)
-    const svgCount = await indicator.locator('svg').count();
-    expect(svgCount).toBe(0);
-    // And no visible emoji text representing a player
-    const indicatorText = await indicator.innerText();
-    // Any emoji present must not be a player-picture emoji (child or robot)
-    // We simply assert the text is empty or whitespace
-    expect(indicatorText.trim()).toBe('');
-  }
-  // If not visible, the criterion is satisfied
-});
-
-test('indicator resets to child picture + X SVG after play-again [PRD-003-C4]', async ({ page }) => {
-  await page.goto('/');
-  const cells = page.locator('[data-testid="cell"]');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  const newGameBtn = page.locator('[data-testid="new-game"]');
-
-  // Make a move to change indicator
-  await cells.nth(0).click();
-  // Wait for bot
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 700 }
-  );
-
-  // Press play again
-  await newGameBtn.click();
-
-  // Indicator must now show child + X
-  await expect(indicator).toBeVisible();
-  const xLines = await indicator.locator('svg line').count();
-  const xCircles = await indicator.locator('svg circle').count();
-  const indicatorText = await indicator.innerText();
-  const indicatorHTML = await indicator.innerHTML();
-
-  expect(xLines).toBeGreaterThanOrEqual(2);
-  expect(xCircles).toBe(0);
-  expect(hasEmoji(indicatorText) || /<img/i.test(indicatorHTML)).toBe(true);
-
-  await page.screenshot({ path: path.join(SCREENSHOTS, '12-after-play-again-x-indicator.png') });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -451,48 +540,3 @@ test('child-player indicator and bot-player indicator differ in shape (greyscale
   expect(xIndicatorText).not.toBe(oIndicatorText);
 });
 
-test('indicator picture and mark are both rendered with positive size (not hidden) [PRD-003-C1]', async ({ page }) => {
-  await page.goto('/');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  await expect(indicator).toBeVisible();
-
-  // The indicator bounding box must have positive dimensions
-  const box = await indicator.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
-
-  // The SVG mark must have positive rendered dimensions
-  const svgEl = indicator.locator('svg').first();
-  const svgBox = await svgEl.boundingBox();
-  expect(svgBox).not.toBeNull();
-  expect(svgBox!.width).toBeGreaterThan(0);
-  expect(svgBox!.height).toBeGreaterThan(0);
-
-  await page.screenshot({ path: path.join(SCREENSHOTS, '15-positive-size-both.png') });
-});
-
-test('the player-picture emoji has positive rendered size within the indicator (not zero-size hidden) [PRD-003-C1]', async ({ page }) => {
-  await page.goto('/');
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  await expect(indicator).toBeVisible();
-
-  // Find the element carrying the player picture inside the indicator.
-  // It may be a <span> with an emoji, or an <img>.
-  // We measure the bounding box of the indicator itself minus the SVG
-  // by checking that the total indicator height >= some threshold.
-  // More concretely: the indicator must be at least as tall as the SVG it contains.
-  const svgBox = await indicator.locator('svg').first().boundingBox();
-  const indicatorBox = await indicator.boundingBox();
-
-  expect(svgBox).not.toBeNull();
-  expect(indicatorBox).not.toBeNull();
-
-  // The indicator must be taller/wider than just the SVG alone
-  // (because it also has the player-picture element).
-  // We allow it to equal or exceed the SVG height.
-  expect(indicatorBox!.height).toBeGreaterThanOrEqual(svgBox!.height);
-  expect(indicatorBox!.width).toBeGreaterThan(svgBox!.width);
-
-  await page.screenshot({ path: path.join(SCREENSHOTS, '16-picture-visible-size.png') });
-});
