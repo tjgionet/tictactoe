@@ -34,7 +34,7 @@ async function firstEmptyIndex(page: import('@playwright/test').Page): Promise<n
 
 // ── Criterion 1: delay ≥ 0.8 s and ≤ 1.2 s ──────────────────────────────
 
-test('bot mark appears no sooner than 0.8 s after child tap', async ({ page }) => {
+test('bot mark appears no sooner than 0.8 s after child tap [PRD-005-C1]', async ({ page }) => {
   await page.goto('/');
   await page.screenshot({ path: 'tests/J-28/screenshots/01-initial.png' });
 
@@ -58,7 +58,7 @@ test('bot mark appears no sooner than 0.8 s after child tap', async ({ page }) =
   expect(elapsed).toBeGreaterThanOrEqual(800);
 });
 
-test('bot mark appears no later than 1.2 s after child tap', async ({ page }) => {
+test('bot mark appears no later than 1.2 s after child tap [PRD-005-C1]', async ({ page }) => {
   await page.goto('/');
 
   const idx = await firstEmptyIndex(page);
@@ -86,7 +86,7 @@ test('bot mark appears no later than 1.2 s after child tap', async ({ page }) =>
 
 // ── Criterion 3: bot still picks a random empty cell ─────────────────────
 
-test('bot places O in an empty cell on every move (not on an occupied cell)', async ({ page }) => {
+test('bot places O in an empty cell on every move (not on an occupied cell) [PRD-005-C3]', async ({ page }) => {
   // Pin Math.random so bot always picks the first empty cell (deterministic)
   await page.addInitScript(() => {
     (window as any).Math.random = () => 0;
@@ -141,7 +141,7 @@ test('bot places O in an empty cell on every move (not on an occupied cell)', as
   await page.screenshot({ path: 'tests/J-28/screenshots/06-bot-picks-empty.png' });
 });
 
-test('bot mark is placed in an empty cell: picks from empty cells at time of execution', async ({ page }) => {
+test('bot mark is placed in an empty cell: picks from empty cells at time of execution [PRD-005-C3]', async ({ page }) => {
   // This test specifically ensures the random-empty-cell logic was not broken
   // by the timing change: the bot must pick from cells that were empty at bot-fire time.
   await page.addInitScript(() => {
@@ -174,7 +174,7 @@ test('bot mark is placed in an empty cell: picks from empty cells at time of exe
 
 // ── Additional: board disabled between tap and bot move ───────────────────
 
-test('board is disabled (child cannot place second X) during the bot delay', async ({ page }) => {
+test('board is disabled (child cannot place second X) during the bot delay [PRD-005-C4]', async ({ page }) => {
   await page.goto('/');
 
   const idx0 = await firstEmptyIndex(page);

@@ -23,19 +23,19 @@ describe('J-1 – Project scaffold', () => {
   describe('index.html', () => {
     const htmlPath = repoPath('index.html');
 
-    it('exists at the repo root', () => {
+    it('exists at the repo root [PRD-001-C2]', () => {
       assert.ok(
         fs.existsSync(htmlPath),
         `Expected index.html to exist at ${htmlPath}`
       );
     });
 
-    it('is a non-empty file', () => {
+    it('is a non-empty file [PRD-001-C2]', () => {
       const stat = fs.statSync(htmlPath);
       assert.ok(stat.size > 0, 'index.html must not be empty');
     });
 
-    it('contains a valid HTML doctype declaration', () => {
+    it('contains a valid HTML doctype declaration [PRD-001-C2]', () => {
       const content = fs.readFileSync(htmlPath, 'utf8');
       assert.match(
         content,
@@ -44,12 +44,12 @@ describe('J-1 – Project scaffold', () => {
       );
     });
 
-    it('contains an <html> element', () => {
+    it('contains an <html> element [PRD-001-C2]', () => {
       const content = fs.readFileSync(htmlPath, 'utf8');
       assert.match(content, /<html[\s>]/i, 'index.html must contain an <html> element');
     });
 
-    it('references a JS/TS entry-point script', () => {
+    it('references a JS/TS entry-point script [PRD-001-C2]', () => {
       const content = fs.readFileSync(htmlPath, 'utf8');
       // Expects a <script> tag that points to a src path containing "main"
       assert.match(
@@ -59,7 +59,7 @@ describe('J-1 – Project scaffold', () => {
       );
     });
 
-    it('references a CSS file', () => {
+    it('references a CSS file [PRD-001-C2]', () => {
       const content = fs.readFileSync(htmlPath, 'utf8');
       // Expects a <link rel="stylesheet"> pointing to a .css file
       assert.match(
@@ -71,7 +71,7 @@ describe('J-1 – Project scaffold', () => {
   });
 
   describe('src/ entry point (main.ts or main.js)', () => {
-    it('exists under src/', () => {
+    it('exists under src/ [PRD-001-C2]', () => {
       const candidates = [
         repoPath('src', 'main.ts'),
         repoPath('src', 'main.js'),
@@ -83,7 +83,7 @@ describe('J-1 – Project scaffold', () => {
       );
     });
 
-    it('is a non-empty file', () => {
+    it('is a non-empty file [PRD-001-C2]', () => {
       const candidates = [
         repoPath('src', 'main.ts'),
         repoPath('src', 'main.js'),
@@ -96,7 +96,7 @@ describe('J-1 – Project scaffold', () => {
   });
 
   describe('src/ CSS file', () => {
-    it('exists under src/', () => {
+    it('exists under src/ [PRD-001-C2]', () => {
       const candidates = [
         repoPath('src', 'style.css'),
         repoPath('src', 'main.css'),
@@ -109,7 +109,7 @@ describe('J-1 – Project scaffold', () => {
       );
     });
 
-    it('is a non-empty file', () => {
+    it('is a non-empty file [PRD-001-C2]', () => {
       const candidates = [
         repoPath('src', 'style.css'),
         repoPath('src', 'main.css'),
@@ -123,7 +123,7 @@ describe('J-1 – Project scaffold', () => {
   });
 
   describe('single-command local run', () => {
-    it('package.json defines a "dev" or "start" script for local development', () => {
+    it('package.json defines a "dev" or "start" script for local development [PRD-001-C1]', () => {
       const pkgPath = repoPath('package.json');
       assert.ok(fs.existsSync(pkgPath), 'package.json must exist');
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as Record<string, unknown>;
@@ -135,7 +135,7 @@ describe('J-1 – Project scaffold', () => {
       );
     });
 
-    it('the dev/start script is a non-empty string', () => {
+    it('the dev/start script is a non-empty string [PRD-001-C1]', () => {
       const pkgPath = repoPath('package.json');
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as Record<string, unknown>;
       const scripts = (pkg.scripts ?? {}) as Record<string, string>;
