@@ -75,7 +75,7 @@ async function visibleTokensInPanel(
 
 // ── Criterion 1: 'vs' does not appear in the identity panel ──────────────────
 
-test('identity panel does not contain the word "vs" [J-16#1]', async ({ page }) => {
+test('identity panel does not contain the word "vs" [PRD-003-C10]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -90,7 +90,7 @@ test('identity panel does not contain the word "vs" [J-16#1]', async ({ page }) 
   expect(panelText.toLowerCase()).not.toMatch(/\bvs\b/);
 });
 
-test('identity panel does not contain the word "vs" in any visible text node [J-16#1]', async ({ page }) => {
+test('identity panel does not contain the word "vs" in any visible text node [PRD-003-C10]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -104,7 +104,7 @@ test('identity panel does not contain the word "vs" in any visible text node [J-
   }
 });
 
-test('identity panel element with class "identity-vs" or similar does not contain visible "vs" text [J-16#1]', async ({ page }) => {
+test('identity panel element with class "identity-vs" or similar does not contain visible "vs" text [PRD-003-C10]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -128,7 +128,7 @@ test('identity panel element with class "identity-vs" or similar does not contai
 
 // ── Criterion 2: '=' or 'equals' does not appear in the identity panel ────────
 
-test('identity panel does not contain the "=" symbol in visible text [J-16#2]', async ({ page }) => {
+test('identity panel does not contain the "=" symbol in visible text [PRD-003-C11]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -144,7 +144,7 @@ test('identity panel does not contain the "=" symbol in visible text [J-16#2]', 
   }
 });
 
-test('identity panel does not contain the word "equals" in visible text [J-16#2]', async ({ page }) => {
+test('identity panel does not contain the word "equals" in visible text [PRD-003-C11]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -157,7 +157,7 @@ test('identity panel does not contain the word "equals" in visible text [J-16#2]
   expect(panelText.toLowerCase()).not.toMatch(/\bequals\b/);
 });
 
-test('identity label elements do not contain "=" in their visible text [J-16#2]', async ({ page }) => {
+test('identity label elements do not contain "=" in their visible text [PRD-003-C11]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -180,7 +180,7 @@ test('identity label elements do not contain "=" in their visible text [J-16#2]'
 
 // ── Criterion 3: Each player's picture is connected to their mark via image/graphic ─
 
-test('X player card contains both a picture element and an SVG mark (graphic connection, not text) [J-16#3]', async ({ page }) => {
+test('X player card contains both a picture element and an SVG mark (graphic connection, not text) [PRD-003-C12]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -214,7 +214,7 @@ test('X player card contains both a picture element and an SVG mark (graphic con
   expect(svgBox!.height).toBeGreaterThan(0);
 });
 
-test('O player card contains both a picture element and an SVG mark (graphic connection, not text) [J-16#3]', async ({ page }) => {
+test('O player card contains both a picture element and an SVG mark (graphic connection, not text) [PRD-003-C12]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -246,7 +246,7 @@ test('O player card contains both a picture element and an SVG mark (graphic con
   expect(svgBox!.height).toBeGreaterThan(0);
 });
 
-test('the connection between picture and mark in each card uses no text symbol (arrow, =, dash, colon, etc.) [J-16#3]', async ({ page }) => {
+test('the connection between picture and mark in each card uses no text symbol (arrow, =, dash, colon, etc.) [PRD-003-C12]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -275,7 +275,7 @@ test('the connection between picture and mark in each card uses no text symbol (
 
 // ── Criterion 4: No other word/letter/text symbol requiring reading appears ───
 
-test('the identity panel contains no readable words (only pictographs/marks/emojis) [J-16#4]', async ({ page }) => {
+test('the identity panel contains no readable words (only pictographs/marks/emojis) [PRD-003-C13]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -296,7 +296,7 @@ test('the identity panel contains no readable words (only pictographs/marks/emoj
   expect(readableWords).toHaveLength(0);
 });
 
-test('the identity panel contains no text that requires reading even after playing [J-16#4]', async ({ page }) => {
+test('the identity panel contains no text that requires reading even after playing [PRD-003-C13]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -316,7 +316,7 @@ test('the identity panel contains no text that requires reading even after playi
   expect(readableWords).toHaveLength(0);
 });
 
-test('the identity panel contains no text that requires reading after the game ends [J-16#4]', async ({ page }) => {
+test('the identity panel contains no text that requires reading after the game ends [PRD-003-C13]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -341,7 +341,7 @@ test('the identity panel contains no text that requires reading after the game e
   expect(readableWords).toHaveLength(0);
 });
 
-test('the identity panel contains no text that requires reading after play-again [J-16#4]', async ({ page }) => {
+test('the identity panel contains no text that requires reading after play-again [PRD-003-C13]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -368,7 +368,7 @@ test('the identity panel contains no text that requires reading after play-again
 
 // ── Combined: panel has graphic connectors and no text connectors ─────────────
 
-test('panel has at least two SVG graphic elements (one for each player mark) visible [J-16#3]', async ({ page }) => {
+test('panel has at least two SVG graphic elements (one for each player mark) visible [PRD-003-C12]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -394,7 +394,7 @@ test('panel has at least two SVG graphic elements (one for each player mark) vis
   expect(svg2Box!.height).toBeGreaterThan(0);
 });
 
-test('the two player mark SVGs in the panel are distinguishably different shapes (X vs O) [J-16#3]', async ({ page }) => {
+test('the two player mark SVGs in the panel are distinguishably different shapes (X vs O) [PRD-003-C12]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -422,7 +422,7 @@ test('the two player mark SVGs in the panel are distinguishably different shapes
   expect(oLineCount).toBe(0);
 });
 
-test('each player card: picture (emoji) and mark (SVG) are both rendered at positive size [J-16#3]', async ({ page }) => {
+test('each player card: picture (emoji) and mark (SVG) are both rendered at positive size [PRD-003-C12]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -458,7 +458,7 @@ test('each player card: picture (emoji) and mark (SVG) are both rendered at posi
 
 // ── Verify the panel still meets J-15 requirements (always visible) ───────────
 
-test('identity panel remains visible and text-free throughout the whole game lifecycle [J-16#4]', async ({ page }) => {
+test('identity panel remains visible and text-free throughout the whole game lifecycle [PRD-003-C13]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 

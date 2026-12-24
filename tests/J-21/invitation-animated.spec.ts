@@ -106,7 +106,7 @@ async function visibleTextInInvitation(page: import('@playwright/test').Page): P
 // Criterion 1 – No visible text before the first move
 // ---------------------------------------------------------------------------
 
-test('invitation shows no visible text before the first move [J-21#1]', async ({ page }) => {
+test('invitation shows no visible text before the first move [PRD-004-C1]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -130,7 +130,7 @@ test('invitation shows no visible text before the first move [J-21#1]', async ({
 // Criterion 2 – A picture or motion cue is shown
 // ---------------------------------------------------------------------------
 
-test('invitation contains a graphic element (img, svg, or CSS background) or motion cue [J-21#2]', async ({ page }) => {
+test('invitation contains a graphic element (img, svg, or CSS background) or motion cue [PRD-004-C2]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -145,7 +145,7 @@ test('invitation contains a graphic element (img, svg, or CSS background) or mot
   expect(hasGraphic || hasMotion).toBe(true);
 });
 
-test('invitation graphic is rendered with positive dimensions [J-21#2]', async ({ page }) => {
+test('invitation graphic is rendered with positive dimensions [PRD-004-C2]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -184,7 +184,7 @@ test('invitation graphic is rendered with positive dimensions [J-21#2]', async (
 // Visually compare an empty cell beside a cell that has been played – the
 // invitation should look clearly different from both (it has a graphic not marks)
 // This is a smoke-check that the page does not accidentally re-use cell markup.
-test('invitation does not contain cell-mark content (X or O SVG marks) [J-21#2]', async ({ page }) => {
+test('invitation does not contain cell-mark content (X or O SVG marks) [PRD-004-C2]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -200,7 +200,7 @@ test('invitation does not contain cell-mark content (X or O SVG marks) [J-21#2]'
 // Criterion 3 – Accessible name contains descriptive text
 // ---------------------------------------------------------------------------
 
-test('invitation has an accessible label readable by screen readers [J-21#3]', async ({ page }) => {
+test('invitation has an accessible label readable by screen readers [PRD-004-C3]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -269,7 +269,7 @@ test('invitation has an accessible label readable by screen readers [J-21#3]', a
 
 // The accessible label is NOT visible to sighted users (the whole point of J-21
 // is that sighted users see only the graphic).
-test('invitation accessible label text is not visually rendered [J-21#3]', async ({ page }) => {
+test('invitation accessible label text is not visually rendered [PRD-004-C3]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -313,7 +313,7 @@ test('invitation accessible label text is not visually rendered [J-21#3]', async
 // Criterion 4 – Invitation disappears after the first move
 // ---------------------------------------------------------------------------
 
-test('invitation is hidden after the first move is made [J-21#4]', async ({ page }) => {
+test('invitation is hidden after the first move is made [PRD-004-C4]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -332,7 +332,7 @@ test('invitation is hidden after the first move is made [J-21#4]', async ({ page
   await page.screenshot({ path: 'tests/J-21/screenshots/07-after-first-move.png', fullPage: true });
 });
 
-test('invitation stays hidden during continued play (not just after one move) [J-21#4]', async ({ page }) => {
+test('invitation stays hidden during continued play (not just after one move) [PRD-004-C4]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -394,7 +394,7 @@ test('invitation reappears after the new-game button is clicked', async ({ page 
 // Visual diff: invitation state before move vs after move
 // ---------------------------------------------------------------------------
 
-test('invitation bounding box is non-zero before first move and invisible after [J-21#2, J-21#4]', async ({ page }) => {
+test('invitation bounding box is non-zero before first move and invisible after [PRD-004-C2, PRD-004-C4]', async ({ page }) => {
   await page.goto('/');
 
   const invitation = page.locator('[data-testid="tap-invitation"]');

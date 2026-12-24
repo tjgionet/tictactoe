@@ -17,12 +17,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkWinner, getResultType } from '../../src/gameLogic.ts';
 
-test('checkWinner returns null for empty board [J-5#1]', () => {
+test('checkWinner returns null for empty board [PRD-001-C24]', () => {
   const board = Array(9).fill('');
   assert.equal(checkWinner(board), null);
 });
 
-test('checkWinner detects top row win for X [J-5#1]', () => {
+test('checkWinner detects top row win for X [PRD-001-C24]', () => {
   const board = ['X','X','X','','','','','',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -30,7 +30,7 @@ test('checkWinner detects top row win for X [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [0,1,2]);
 });
 
-test('checkWinner detects middle row win for O [J-5#1]', () => {
+test('checkWinner detects middle row win for O [PRD-001-C24]', () => {
   const board = ['','','','O','O','O','','',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -38,7 +38,7 @@ test('checkWinner detects middle row win for O [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [3,4,5]);
 });
 
-test('checkWinner detects bottom row win for X [J-5#1]', () => {
+test('checkWinner detects bottom row win for X [PRD-001-C24]', () => {
   const board = ['','','','','','','X','X','X'];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -46,7 +46,7 @@ test('checkWinner detects bottom row win for X [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [6,7,8]);
 });
 
-test('checkWinner detects left column win for X [J-5#1]', () => {
+test('checkWinner detects left column win for X [PRD-001-C24]', () => {
   const board = ['X','','','X','','','X','',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -54,7 +54,7 @@ test('checkWinner detects left column win for X [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [0,3,6]);
 });
 
-test('checkWinner detects middle column win for O [J-5#1]', () => {
+test('checkWinner detects middle column win for O [PRD-001-C24]', () => {
   const board = ['','O','','','O','','','O',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -62,7 +62,7 @@ test('checkWinner detects middle column win for O [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [1,4,7]);
 });
 
-test('checkWinner detects right column win for X [J-5#1]', () => {
+test('checkWinner detects right column win for X [PRD-001-C24]', () => {
   const board = ['','','X','','','X','','','X'];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -70,7 +70,7 @@ test('checkWinner detects right column win for X [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [2,5,8]);
 });
 
-test('checkWinner detects main diagonal win for O [J-5#1]', () => {
+test('checkWinner detects main diagonal win for O [PRD-001-C24]', () => {
   const board = ['O','','','','O','','','','O'];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -78,7 +78,7 @@ test('checkWinner detects main diagonal win for O [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [0,4,8]);
 });
 
-test('checkWinner detects anti-diagonal win for X [J-5#1]', () => {
+test('checkWinner detects anti-diagonal win for X [PRD-001-C24]', () => {
   const board = ['','','X','','X','','X','',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -86,51 +86,51 @@ test('checkWinner detects anti-diagonal win for X [J-5#1]', () => {
   assert.deepEqual(result!.line.sort((a,b)=>a-b), [2,4,6]);
 });
 
-test('checkWinner returns null for partial board with no winner [J-5#1]', () => {
+test('checkWinner returns null for partial board with no winner [PRD-001-C24]', () => {
   const board = ['X','O','X','X','O','O','O','X','X'];
   // This is a draw board
   assert.equal(checkWinner(board), null);
 });
 
-test('checkWinner returns null when only two in a row [J-5#1]', () => {
+test('checkWinner returns null when only two in a row [PRD-001-C24]', () => {
   const board = ['X','X','','','','','','',''];
   assert.equal(checkWinner(board), null);
 });
 
-test('getResultType returns null for empty board [J-5#1]', () => {
+test('getResultType returns null for empty board [PRD-001-C24]', () => {
   const board = Array(9).fill('');
   assert.equal(getResultType(board), null);
 });
 
-test('getResultType returns "win" when X wins [J-5#1]', () => {
+test('getResultType returns "win" when X wins [PRD-001-C24]', () => {
   const board = ['X','X','X','O','O','','','',''];
   assert.equal(getResultType(board), 'win');
 });
 
-test('getResultType returns "loss" when O wins [J-5#1]', () => {
+test('getResultType returns "loss" when O wins [PRD-001-C24]', () => {
   const board = ['O','O','O','X','X','','','',''];
   assert.equal(getResultType(board), 'loss');
 });
 
-test('getResultType returns "draw" for full board with no winner [J-5#1]', () => {
+test('getResultType returns "draw" for full board with no winner [PRD-001-C24]', () => {
   // Known draw board: X:4,1,6,5,8  O:0,2,3,7
   const board = ['O','X','O','O','X','X','X','O','X'];
   assert.equal(getResultType(board), 'draw');
 });
 
-test('getResultType returns null for incomplete board with no winner [J-5#1]', () => {
+test('getResultType returns null for incomplete board with no winner [PRD-001-C24]', () => {
   const board = ['X','O','','','','','','',''];
   assert.equal(getResultType(board), null);
 });
 
-test('checkWinner returns line with exactly 3 indices [J-5#1]', () => {
+test('checkWinner returns line with exactly 3 indices [PRD-001-C24]', () => {
   const board = ['X','X','X','','','','','',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
   assert.equal(result!.line.length, 3);
 });
 
-test('checkWinner line indices are valid board positions (0-8) [J-5#1]', () => {
+test('checkWinner line indices are valid board positions (0-8) [PRD-001-C24]', () => {
   const board = ['','','X','','X','','X','',''];
   const result = checkWinner(board);
   assert.ok(result !== null);
@@ -139,7 +139,7 @@ test('checkWinner line indices are valid board positions (0-8) [J-5#1]', () => {
   }
 });
 
-test('checkWinner winning line cells all contain the same mark [J-5#1]', () => {
+test('checkWinner winning line cells all contain the same mark [PRD-001-C24]', () => {
   const board = ['O','','','','O','','','','O'];
   const result = checkWinner(board);
   assert.ok(result !== null);

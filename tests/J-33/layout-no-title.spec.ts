@@ -138,7 +138,7 @@ async function playToGameOver(page: Page): Promise<void> {
 
 test.describe('J-33 — 375×667 layout fits without scrolling (title removed)', () => {
 
-  test('criterion 1: before first move — board, identity panel, turn indicator all visible; title absent [J-33#1]', async ({ page }) => {
+  test('criterion 1: before first move — board, identity panel, turn indicator all visible; title absent [PRD-008-C5]', async ({ page }) => {
     await loadPage(page);
 
     // Title must be absent or hidden
@@ -173,7 +173,7 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
 
   // ── Criterion 2: During play ──────────────────────────────────────────
 
-  test('criterion 2: during play — board, identity panel, turn indicator all visible; title absent [J-33#2]', async ({ page }) => {
+  test('criterion 2: during play — board, identity panel, turn indicator all visible; title absent [PRD-008-C6]', async ({ page }) => {
     await loadPage(page);
 
     // Make first player move, wait for bot
@@ -212,7 +212,7 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
 
   // ── Criterion 3: After game ends ──────────────────────────────────────
 
-  test('criterion 3: after game ends — board, identity panel, play-again button all visible; title not occupying space [J-33#3]', async ({ page }) => {
+  test('criterion 3: after game ends — board, identity panel, play-again button all visible; title not occupying space [PRD-008-C7]', async ({ page }) => {
     await loadPage(page);
 
     await playToGameOver(page);
@@ -248,7 +248,7 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
 
   // ── Criterion 3 (extra): title element takes no vertical space ────────
 
-  test('criterion 3 (extra): title element occupies no vertical space that could crowd the board [J-33#3]', async ({ page }) => {
+  test('criterion 3 (extra): title element occupies no vertical space that could crowd the board [PRD-008-C7]', async ({ page }) => {
     await loadPage(page);
 
     // Measure vertical space taken by the title if it exists
@@ -275,7 +275,7 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
 
   // ── Criterion 4: No horizontal overflow at any state ──────────────────
 
-  test('criterion 4: no horizontal overflow (scrollWidth ≤ 375) at every game state [J-33#4]', async ({ page }) => {
+  test('criterion 4: no horizontal overflow (scrollWidth ≤ 375) at every game state [PRD-008-C8]', async ({ page }) => {
     await loadPage(page);
 
     // State 1: before first move
@@ -344,7 +344,7 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
 
   // ── Combined: compare layout with vs without title space ─────────────
 
-  test('criterion 3 (comparison): board bottom edge is lower (uses more space) when title is absent than if title were shown [J-33#3]', async ({ page }) => {
+  test('criterion 3 (comparison): board bottom edge is lower (uses more space) when title is absent than if title were shown [PRD-008-C7]', async ({ page }) => {
     await loadPage(page);
 
     // Measure where the board sits with title hidden/absent

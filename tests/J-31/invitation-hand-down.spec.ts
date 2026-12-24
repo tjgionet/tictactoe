@@ -208,7 +208,7 @@ async function invitationHasAnimation(page: import('@playwright/test').Page): Pr
 // Criterion 1 — hand points DOWNWARD before the first move
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation hand points downward before the first move [J-31#1]', async ({ page }) => {
+test('invitation hand points downward before the first move [PRD-007-C1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -230,7 +230,7 @@ test('invitation hand points downward before the first move [J-31#1]', async ({ 
   ).toBe(true);
 });
 
-test('invitation does NOT show a pointing-up hand without a corrective rotation [J-31#1]', async ({ page }) => {
+test('invitation does NOT show a pointing-up hand without a corrective rotation [PRD-007-C1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -257,7 +257,7 @@ test('invitation does NOT show a pointing-up hand without a corrective rotation 
   // If no pointing-up emoji is used (e.g. 👇 directly), no rotation check needed.
 });
 
-test('hand graphic is visually below the invitation container top (pointing toward cells) [J-31#1]', async ({ page }) => {
+test('hand graphic is visually below the invitation container top (pointing toward cells) [PRD-007-C1]', async ({ page }) => {
   // As a spatial check: the hand element should be positioned towards the bottom
   // half of its SVG/container (or the SVG viewBox should not be flipped-Y).
   // We verify this by checking the bounding box of the hand element vs its container.
@@ -288,7 +288,7 @@ test('hand graphic is visually below the invitation container top (pointing towa
 // Criterion 2 — graphic is still animated
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation graphic is still animated (CSS animation still present) [J-31#2]', async ({ page }) => {
+test('invitation graphic is still animated (CSS animation still present) [PRD-007-C2]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -301,7 +301,7 @@ test('invitation graphic is still animated (CSS animation still present) [J-31#2
   expect(isAnimated, 'invitation must still have an active CSS animation after J-31 rotation change').toBe(true);
 });
 
-test('the animated hand element has a non-zero animation duration [J-31#2]', async ({ page }) => {
+test('the animated hand element has a non-zero animation duration [PRD-007-C2]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -332,7 +332,7 @@ test('the animated hand element has a non-zero animation duration [J-31#2]', asy
 // Criterion 3 — no visible words before the first move
 // ════════════════════════════════════════════════════════════════════════════
 
-test('no visible words appear in the invitation before the first move [J-31#3]', async ({ page }) => {
+test('no visible words appear in the invitation before the first move [PRD-007-C3]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -355,7 +355,7 @@ test('no visible words appear in the invitation before the first move [J-31#3]',
   ).toBe(0);
 });
 
-test('invitation svg/img does not render visible English words via SVG text nodes [J-31#3]', async ({ page }) => {
+test('invitation svg/img does not render visible English words via SVG text nodes [PRD-007-C3]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -409,7 +409,7 @@ test('invitation svg/img does not render visible English words via SVG text node
 // Criterion 4 — invitation hidden after first move
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation is hidden immediately after the first move [J-31#4]', async ({ page }) => {
+test('invitation is hidden immediately after the first move [PRD-007-C4]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -428,7 +428,7 @@ test('invitation is hidden immediately after the first move [J-31#4]', async ({ 
   await page.screenshot({ path: `${SCREENSHOTS}/09-after-first-move-hidden.png` });
 });
 
-test('invitation stays hidden after subsequent moves (not just after one move) [J-31#4]', async ({ page }) => {
+test('invitation stays hidden after subsequent moves (not just after one move) [PRD-007-C4]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -469,7 +469,7 @@ test('invitation stays hidden after subsequent moves (not just after one move) [
 // Criterion 5 — after play-again, downward-pointing invitation reappears
 // ════════════════════════════════════════════════════════════════════════════
 
-test('after play-again, the invitation reappears with hand pointing downward [J-31#5]', async ({ page }) => {
+test('after play-again, the invitation reappears with hand pointing downward [PRD-007-C5]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -503,7 +503,7 @@ test('after play-again, the invitation reappears with hand pointing downward [J-
   ).toBe(true);
 });
 
-test('after play-again, the reappeared invitation still has no visible words [J-31#5, J-31#3]', async ({ page }) => {
+test('after play-again, the reappeared invitation still has no visible words [PRD-007-C5, PRD-007-C3]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -531,7 +531,7 @@ test('after play-again, the reappeared invitation still has no visible words [J-
   await page.screenshot({ path: `${SCREENSHOTS}/13-no-words-after-play-again.png` });
 });
 
-test('after play-again, the invitation is still animated [J-31#5, J-31#2]', async ({ page }) => {
+test('after play-again, the invitation is still animated [PRD-007-C5, PRD-007-C2]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -553,7 +553,7 @@ test('after play-again, the invitation is still animated [J-31#5, J-31#2]', asyn
 // Criterion 6 — accessible name contains descriptive text
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation has an accessible name with descriptive alphabetic text [J-31#6]', async ({ page }) => {
+test('invitation has an accessible name with descriptive alphabetic text [PRD-007-C6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -627,7 +627,7 @@ test('invitation has an accessible name with descriptive alphabetic text [J-31#6
   ).toBe(true);
 });
 
-test('the accessible label is not the same after J-31: it describes downward / tap action [J-31#6]', async ({ page }) => {
+test('the accessible label is not the same after J-31: it describes downward / tap action [PRD-007-C6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -676,7 +676,7 @@ test('the accessible label is not the same after J-31: it describes downward / t
 // Visual comparison: before-move vs after-move invitation state
 // ════════════════════════════════════════════════════════════════════════════
 
-test('visual diff: invitation is visible before move and hidden after [J-31#4]', async ({ page }) => {
+test('visual diff: invitation is visible before move and hidden after [PRD-007-C4]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 

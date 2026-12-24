@@ -181,7 +181,7 @@ function hasNonColourDistinction(active: PanelVisuals, inactive: PanelVisuals): 
 
 test.describe('J-25 criterion 1 — indicator updates on both turns', () => {
 
-  test('indicator shows child-player mark (SVG X lines) before first move [J-25#1]', async ({ page }) => {
+  test('indicator shows child-player mark (SVG X lines) before first move [PRD-004-C17]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -197,7 +197,7 @@ test.describe('J-25 criterion 1 — indicator updates on both turns', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/01-child-turn-initial.png` });
   });
 
-  test('indicator updates to robot mark (SVG O circle) immediately after child taps a cell [J-25#1]', async ({ page }) => {
+  test('indicator updates to robot mark (SVG O circle) immediately after child taps a cell [PRD-004-C17]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     const cells = page.locator('[data-testid="cell"]');
@@ -218,7 +218,7 @@ test.describe('J-25 criterion 1 — indicator updates on both turns', () => {
     expect(lineCountInIndicator).toBe(0);
   });
 
-  test('indicator updates back to child mark (SVG X lines) after bot places O [J-25#1]', async ({ page }) => {
+  test('indicator updates back to child mark (SVG X lines) after bot places O [PRD-004-C17]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -242,7 +242,7 @@ test.describe('J-25 criterion 1 — indicator updates on both turns', () => {
     }
   });
 
-  test('indicator shows robot content while bot timer is pending (between child tap and bot placement) [J-25#1]', async ({ page }) => {
+  test('indicator shows robot content while bot timer is pending (between child tap and bot placement) [PRD-004-C17]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // We DON'T pin Math.random here — we just check the indicator immediately after the tap
     await page.goto('/');
@@ -290,7 +290,7 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
    *
    * We compare: active turn-indicator vs identity-panel (inactive reference).
    */
-  test('active turn-indicator has a visible border or contrasting background vs identity panel [J-25#2]', async ({ page }) => {
+  test('active turn-indicator has a visible border or contrasting background vs identity panel [PRD-004-C18]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -334,7 +334,7 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
     ).toBe(true);
   });
 
-  test('active turn-indicator border width is greater than 0 (a drawn border is present) [J-25#2]', async ({ page }) => {
+  test('active turn-indicator border width is greater than 0 (a drawn border is present) [PRD-004-C18]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -346,7 +346,7 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
     expect(borderIsDrawn, 'Turn indicator must have a drawn border (border-style not none and border-width > 0)').toBe(true);
   });
 
-  test('active turn-indicator has a background colour that is not transparent [J-25#2]', async ({ page }) => {
+  test('active turn-indicator has a background colour that is not transparent [PRD-004-C18]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -362,7 +362,7 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
     expect(bgIsNotTransparent, 'Turn indicator background must not be transparent').toBe(true);
   });
 
-  test('the x-turn indicator and the identity panel are visually different elements (not identical style) [J-25#2]', async ({ page }) => {
+  test('the x-turn indicator and the identity panel are visually different elements (not identical style) [PRD-004-C18]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -390,7 +390,7 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
     expect(differInSomething, 'Turn indicator must differ in computed style from identity panel').toBe(true);
   });
 
-  test('child-turn indicator and robot-turn indicator both have a visible border or background (not just colour swap) [J-25#2]', async ({ page }) => {
+  test('child-turn indicator and robot-turn indicator both have a visible border or background (not just colour swap) [PRD-004-C18]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     const cells = page.locator('[data-testid="cell"]');
@@ -420,7 +420,7 @@ test.describe('J-25 criterion 2 — active panel distinguished non-colour', () =
 
 test.describe('J-25 criterion 3 — distinguishable in greyscale', () => {
 
-  test('turn indicator has a structural/spatial non-colour difference from the identity panel [J-25#2]', async ({ page }) => {
+  test('turn indicator has a structural/spatial non-colour difference from the identity panel [PRD-004-C18]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -463,7 +463,7 @@ test.describe('J-25 criterion 3 — distinguishable in greyscale', () => {
     ).toBe(true);
   });
 
-  test('the child-turn and robot-turn indicator states differ in SVG content shape (greyscale-safe) [J-25#3]', async ({ page }) => {
+  test('the child-turn and robot-turn indicator states differ in SVG content shape (greyscale-safe) [PRD-004-C19]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     const cells = page.locator('[data-testid="cell"]');
@@ -496,7 +496,7 @@ test.describe('J-25 criterion 3 — distinguishable in greyscale', () => {
     expect(xSvgHTML).not.toBe(oSvgHTML);
   });
 
-  test('the player-picture emoji differs between child and robot turns (greyscale-safe shape) [J-25#3]', async ({ page }) => {
+  test('the player-picture emoji differs between child and robot turns (greyscale-safe shape) [PRD-004-C19]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     const cells = page.locator('[data-testid="cell"]');
@@ -524,7 +524,7 @@ test.describe('J-25 criterion 3 — distinguishable in greyscale', () => {
 
 test.describe('J-25 criterion 4 — indicator visible throughout all play phases', () => {
 
-  test('indicator is visible at game start (before any move) [J-25#4]', async ({ page }) => {
+  test('indicator is visible at game start (before any move) [PRD-004-C20]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -538,7 +538,7 @@ test.describe('J-25 criterion 4 — indicator visible throughout all play phases
     await page.screenshot({ path: `${SCREENSHOTS}/15-visible-at-start.png` });
   });
 
-  test('indicator is visible immediately after child taps a cell (before bot moves) [J-25#4]', async ({ page }) => {
+  test('indicator is visible immediately after child taps a cell (before bot moves) [PRD-004-C20]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // Suppress bot timer so we can observe the indicator during bot's "computing" phase
     await page.goto('/');
@@ -565,7 +565,7 @@ test.describe('J-25 criterion 4 — indicator visible throughout all play phases
     await page.screenshot({ path: `${SCREENSHOTS}/16-visible-during-bot-delay.png` });
   });
 
-  test('indicator is visible during bot-turn phase (immediately after child tap, before O placed) [J-25#4]', async ({ page }) => {
+  test('indicator is visible during bot-turn phase (immediately after child tap, before O placed) [PRD-004-C20]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // Use a delayed bot: extend the bot timer by patching setTimeout to slow it down
     await page.goto('/');
@@ -604,7 +604,7 @@ test.describe('J-25 criterion 4 — indicator visible throughout all play phases
     await page.screenshot({ path: `${SCREENSHOTS}/17-visible-mid-bot-thinking.png` });
   });
 
-  test('indicator is visible after bot places O and game continues [J-25#4]', async ({ page }) => {
+  test('indicator is visible after bot places O and game continues [PRD-004-C20]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -627,7 +627,7 @@ test.describe('J-25 criterion 4 — indicator visible throughout all play phases
     }
   });
 
-  test('indicator is visible after multiple rounds of play [J-25#4]', async ({ page }) => {
+  test('indicator is visible after multiple rounds of play [PRD-004-C20]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -672,7 +672,7 @@ test.describe('J-25 criterion 4 — indicator visible throughout all play phases
 
 test.describe('J-25 criterion 5 — indicator neutralised on result screen', () => {
 
-  test('turn indicator is hidden or emptied after player wins [J-25#5]', async ({ page }) => {
+  test('turn indicator is hidden or emptied after player wins [PRD-004-C21]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -695,7 +695,7 @@ test.describe('J-25 criterion 5 — indicator neutralised on result screen', () 
     // If hidden, the criterion is satisfied
   });
 
-  test('turn indicator is hidden or emptied after bot wins [J-25#5]', async ({ page }) => {
+  test('turn indicator is hidden or emptied after bot wins [PRD-004-C21]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
 
@@ -712,7 +712,7 @@ test.describe('J-25 criterion 5 — indicator neutralised on result screen', () 
     }
   });
 
-  test('turn indicator is hidden or emptied after a draw [J-25#5]', async ({ page }) => {
+  test('turn indicator is hidden or emptied after a draw [PRD-004-C21]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
 
@@ -729,7 +729,7 @@ test.describe('J-25 criterion 5 — indicator neutralised on result screen', () 
     }
   });
 
-  test('after game ends (win), no panel actively shows whose turn it is [J-25#5]', async ({ page }) => {
+  test('after game ends (win), no panel actively shows whose turn it is [PRD-004-C21]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -751,7 +751,7 @@ test.describe('J-25 criterion 5 — indicator neutralised on result screen', () 
     }
   });
 
-  test('after game ends (bot win), indicator does not show robot as the active turn [J-25#5]', async ({ page }) => {
+  test('after game ends (bot win), indicator does not show robot as the active turn [PRD-004-C21]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
 
@@ -770,7 +770,7 @@ test.describe('J-25 criterion 5 — indicator neutralised on result screen', () 
     }
   });
 
-  test('after pressing new-game following a win, indicator reactivates showing child turn [J-25#1]', async ({ page }) => {
+  test('after pressing new-game following a win, indicator reactivates showing child turn [PRD-004-C17]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -790,7 +790,7 @@ test.describe('J-25 criterion 5 — indicator neutralised on result screen', () 
     expect(circleCount).toBe(0);
   });
 
-  test('result announcement is visible at the same time indicator is neutralised [J-25#5]', async ({ page }) => {
+  test('result announcement is visible at the same time indicator is neutralised [PRD-004-C21]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 

@@ -48,7 +48,7 @@ function wordsAreChildFriendly(text: string): boolean {
 // Criterion 1 – 'Bot' does not appear alone (needs picture OR replacement word)
 // ---------------------------------------------------------------------------
 
-test('Bot label is accompanied by a picture or replaced with a child-friendly word [J-12#1]', async ({ page }) => {
+test('Bot label is accompanied by a picture or replaced with a child-friendly word [PRD-002-C24]', async ({ page }) => {
   await page.goto('/');
   await page.screenshot({ path: 'tests/J-12/screenshots/01-initial-page.png', fullPage: true });
 
@@ -85,7 +85,7 @@ test('Bot label is accompanied by a picture or replaced with a child-friendly wo
 });
 
 // Verify identity panel specifically does not label the opponent as bare 'Bot'
-test('Identity panel opponent label is not bare "Bot" text without a picture [J-12#1]', async ({ page }) => {
+test('Identity panel opponent label is not bare "Bot" text without a picture [PRD-002-C24]', async ({ page }) => {
   await page.goto('/');
   await page.screenshot({ path: 'tests/J-12/screenshots/02-identity-panel.png', fullPage: true });
 
@@ -122,7 +122,7 @@ test('Identity panel opponent label is not bare "Bot" text without a picture [J-
 // Criterion 2 – 'New Game' replaced or accompanied by a picture
 // ---------------------------------------------------------------------------
 
-test('New-game button is accompanied by a picture or uses a simpler label [J-12#2]', async ({ page }) => {
+test('New-game button is accompanied by a picture or uses a simpler label [PRD-002-C25]', async ({ page }) => {
   await page.goto('/');
   await page.screenshot({ path: 'tests/J-12/screenshots/03-new-game-button.png', fullPage: true });
 
@@ -145,7 +145,7 @@ test('New-game button is accompanied by a picture or uses a simpler label [J-12#
 });
 
 // New-game button picture is visibly rendered (not hidden / zero-size)
-test('New-game button picture/icon is rendered with visible size [J-12#2]', async ({ page }) => {
+test('New-game button picture/icon is rendered with visible size [PRD-002-C25]', async ({ page }) => {
   await page.goto('/');
 
   const btn = page.locator('[data-testid="new-game"]');
@@ -178,7 +178,7 @@ test('New-game button picture/icon is rendered with visible size [J-12#2]', asyn
 // Criterion 3 – Every interactive message/button uses familiar words or has a picture
 // ---------------------------------------------------------------------------
 
-test('Tap-invitation message uses only familiar words or is accompanied by a picture [J-12#3]', async ({ page }) => {
+test('Tap-invitation message uses only familiar words or is accompanied by a picture [PRD-002-C26]', async ({ page }) => {
   await page.goto('/');
   await page.screenshot({ path: 'tests/J-12/screenshots/04-tap-invitation.png', fullPage: true });
 
@@ -191,7 +191,7 @@ test('Tap-invitation message uses only familiar words or is accompanied by a pic
   expect(isChildFriendly).toBe(true);
 });
 
-test('Turn-indicator message uses only familiar words or is accompanied by a picture [J-12#3]', async ({ page }) => {
+test('Turn-indicator message uses only familiar words or is accompanied by a picture [PRD-002-C26]', async ({ page }) => {
   await page.goto('/');
 
   // Make a move so the turn indicator shows
@@ -226,7 +226,7 @@ async function getFirstEmptyCell(page: import('@playwright/test').Page) {
   throw new Error('No empty cell found');
 }
 
-test('Win result announcement uses child-friendly words or has a picture [J-12#4]', async ({ page }) => {
+test('Win result announcement uses child-friendly words or has a picture [PRD-002-C27]', async ({ page }) => {
   await page.goto('/');
 
   // Force a win for X: fill top row with X moves, manipulate board via __checkWinner
@@ -316,7 +316,7 @@ test('Win result announcement uses child-friendly words or has a picture [J-12#4
   }
 });
 
-test('Loss result announcement uses child-friendly words or has a picture [J-12#4]', async ({ page }) => {
+test('Loss result announcement uses child-friendly words or has a picture [PRD-002-C27]', async ({ page }) => {
   await page.goto('/');
 
   // Inject a loss state directly
@@ -391,7 +391,7 @@ test('Loss result announcement uses child-friendly words or has a picture [J-12#
 });
 
 // A definitive test: read the page's source and inspect all three result strings
-test('All three result messages (win, loss, draw) in the page source are child-friendly [J-12#4]', async ({ page }) => {
+test('All three result messages (win, loss, draw) in the page source are child-friendly [PRD-002-C27]', async ({ page }) => {
   // Load the page and extract the actual strings the app renders
   await page.goto('/');
 
@@ -448,7 +448,7 @@ test('All three result messages (win, loss, draw) in the page source are child-f
 // Criterion 4 continued – Loss message specifics
 // ---------------------------------------------------------------------------
 
-test('Loss message does not contain bare "Bot" without a picture [J-12#1, J-12#4]', async ({ page }) => {
+test('Loss message does not contain bare "Bot" without a picture [PRD-002-C24, PRD-002-C27]', async ({ page }) => {
   // Play a real loss, as J-5's tests do: with Math.random near 1 the bot takes
   // the last empty cell, so X=0, O=8; X=1, O=7; X=3, O=6 and the bot wins the
   // bottom row. The message checked is the one the app shows, not one this test

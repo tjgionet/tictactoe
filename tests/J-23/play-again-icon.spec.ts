@@ -50,7 +50,7 @@ async function reachGameOver(page: import('@playwright/test').Page) {
 
 test.describe('J-23: play-again button is wordless with icon', () => {
 
-  test('1a. button contains no visible text – only an SVG icon (initial page load) [J-23#1]', async ({ page }) => {
+  test('1a. button contains no visible text – only an SVG icon (initial page load) [PRD-004-C10]', async ({ page }) => {
     await loadPage(page);
 
     const btn = page.locator('[data-testid="new-game"]');
@@ -90,7 +90,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     expect(alphabeticOnly).toBe('');
   });
 
-  test('1b. button contains no visible text after game ends (prominent state) [J-23#1]', async ({ page }) => {
+  test('1b. button contains no visible text after game ends (prominent state) [PRD-004-C10]', async ({ page }) => {
     await loadPage(page);
     await reachGameOver(page);
 
@@ -122,7 +122,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     expect(alphabeticOnly).toBe('');
   });
 
-  test('1c. button contains a recognisable icon – an SVG element with positive rendered size [J-23#1]', async ({ page }) => {
+  test('1c. button contains a recognisable icon – an SVG element with positive rendered size [PRD-004-C10]', async ({ page }) => {
     await loadPage(page);
 
     const btn = page.locator('[data-testid="new-game"]');
@@ -141,7 +141,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     await page.screenshot({ path: 'tests/J-23/screenshots/01c-icon-rendered.png' });
   });
 
-  test('1d. icon looks like a circular replay arrow – SVG has an arc/path or circle element [J-23#1]', async ({ page }) => {
+  test('1d. icon looks like a circular replay arrow – SVG has an arc/path or circle element [PRD-004-C10]', async ({ page }) => {
     await loadPage(page);
 
     const btn = page.locator('[data-testid="new-game"]');
@@ -160,7 +160,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
 
   // ── Criterion 2: accessible name for screen readers ───────────────────────
 
-  test('2a. button has an accessible name via aria-label attribute [J-23#2]', async ({ page }) => {
+  test('2a. button has an accessible name via aria-label attribute [PRD-004-C11]', async ({ page }) => {
     await loadPage(page);
 
     const btn = page.locator('[data-testid="new-game"]');
@@ -177,7 +177,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     await page.screenshot({ path: 'tests/J-23/screenshots/02a-aria-label.png' });
   });
 
-  test('2b. accessible name contains descriptive text (not just symbols or empty) [J-23#2]', async ({ page }) => {
+  test('2b. accessible name contains descriptive text (not just symbols or empty) [PRD-004-C11]', async ({ page }) => {
     await loadPage(page);
 
     const btn = page.locator('[data-testid="new-game"]');
@@ -196,7 +196,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     await page.screenshot({ path: 'tests/J-23/screenshots/02b-accessible-name-text.png' });
   });
 
-  test('2c. accessible name is still present after game ends (prominent state) [J-23#2]', async ({ page }) => {
+  test('2c. accessible name is still present after game ends (prominent state) [PRD-004-C11]', async ({ page }) => {
     await loadPage(page);
     await reachGameOver(page);
 
@@ -211,7 +211,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
 
   // ── Criterion 3: activating the button still starts a new game ─────────────
 
-  test('3a. clicking button after game ends resets the board to all empty [J-23#3]', async ({ page }) => {
+  test('3a. clicking button after game ends resets the board to all empty [PRD-004-C12]', async ({ page }) => {
     await loadPage(page);
     await reachGameOver(page);
 
@@ -230,7 +230,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     }
   });
 
-  test('3b. clicking button hides the result announcement [J-23#3]', async ({ page }) => {
+  test('3b. clicking button hides the result announcement [PRD-004-C12]', async ({ page }) => {
     await loadPage(page);
     await reachGameOver(page);
 
@@ -244,7 +244,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     await expect(result).toBeHidden();
   });
 
-  test('3c. after clicking button a new game can be played (player can click a cell) [J-23#3]', async ({ page }) => {
+  test('3c. after clicking button a new game can be played (player can click a cell) [PRD-004-C12]', async ({ page }) => {
     await loadPage(page);
     await reachGameOver(page);
 
@@ -259,7 +259,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
     await page.screenshot({ path: 'tests/J-23/screenshots/03c-new-game-playable.png' });
   });
 
-  test('3d. button is also functional during an in-progress game (mid-game reset) [J-23#3]', async ({ page }) => {
+  test('3d. button is also functional during an in-progress game (mid-game reset) [PRD-004-C12]', async ({ page }) => {
     await loadPage(page);
 
     // Play one move.
@@ -281,7 +281,7 @@ test.describe('J-23: play-again button is wordless with icon', () => {
 
   // ── Visual contrast: before vs after removing text ────────────────────────
 
-  test('4. button inner text node width is zero or absent (text is fully replaced by icon) [J-23#1]', async ({ page }) => {
+  test('4. button inner text node width is zero or absent (text is fully replaced by icon) [PRD-004-C10]', async ({ page }) => {
     await loadPage(page);
 
     const btn = page.locator('[data-testid="new-game"]');

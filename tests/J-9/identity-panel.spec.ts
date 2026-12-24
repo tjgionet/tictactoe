@@ -23,14 +23,14 @@ const HARD_WORDS = ['opponent', 'computer', 'versus', 'ai', 'artificial', 'intel
 
 test.describe('J-9 – Identity panel', () => {
 
-  test('identity panel is visible before the first move [J-9#1, J-9#2]', async ({ page }) => {
+  test('identity panel is visible before the first move [PRD-002-C10, PRD-002-C11]', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
     await expect(panel).toBeVisible();
     await page.screenshot({ path: 'tests/J-9/screenshots/01-panel-before-first-move.png', fullPage: true });
   });
 
-  test('panel shows child\'s mark X with a recognisable picture [J-9#1]', async ({ page }) => {
+  test('panel shows child\'s mark X with a recognisable picture [PRD-002-C10]', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
     await expect(panel).toBeVisible();
@@ -56,7 +56,7 @@ test.describe('J-9 – Identity panel', () => {
     await page.screenshot({ path: 'tests/J-9/screenshots/02-panel-x-picture.png', fullPage: true });
   });
 
-  test('panel shows bot\'s mark O with a recognisable picture [J-9#2]', async ({ page }) => {
+  test('panel shows bot\'s mark O with a recognisable picture [PRD-002-C11]', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
     await expect(panel).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('J-9 – Identity panel', () => {
     await page.screenshot({ path: 'tests/J-9/screenshots/03-panel-o-picture.png', fullPage: true });
   });
 
-  test('panel uses no hard words without accompanying pictures [J-9#3]', async ({ page }) => {
+  test('panel uses no hard words without accompanying pictures [PRD-002-C12]', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
     await expect(panel).toBeVisible();
@@ -106,7 +106,7 @@ test.describe('J-9 – Identity panel', () => {
   // PRD-003's J-15 reverses J-9's 'hidden after the first move': the panel now stays visible all game, and J-15's tests
   // check that. The two J-9 tests that required it to hide were removed with the owner's approval (ADR-0028).
 
-  test('identity panel reappears after play-again and before first move of new game [J-9#5]', async ({ page }) => {
+  test('identity panel reappears after play-again and before first move of new game [PRD-002-C14]', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
 
@@ -126,7 +126,7 @@ test.describe('J-9 – Identity panel', () => {
     await page.screenshot({ path: 'tests/J-9/screenshots/08-panel-visible-after-play-again.png', fullPage: true });
   });
 
-  test('identity panel is visible at page load with correct bounding box (non-zero size) [J-9#1]', async ({ page }) => {
+  test('identity panel is visible at page load with correct bounding box (non-zero size) [PRD-002-C10]', async ({ page }) => {
     await page.goto('/');
     const panel = page.locator('[data-testid="identity-panel"]');
     await expect(panel).toBeVisible();

@@ -54,7 +54,7 @@ async function reachGameOver(page: import('@playwright/test').Page) {
 
 test.describe('J-13: play-again button prominence after game ends', () => {
 
-  test('play-again button is larger than any other interactive element after game ends [J-13#1]', async ({ page }) => {
+  test('play-again button is larger than any other interactive element after game ends [PRD-002-C28]', async ({ page }) => {
     await reachGameOver(page);
 
     await page.screenshot({ path: 'tests/J-13/screenshots/game-over-state.png', fullPage: true });
@@ -81,7 +81,7 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     expect(btnArea).toBeGreaterThan(maxCellArea);
   });
 
-  test('result announcement is visible at the same time as the play-again button [J-13#2]', async ({ page }) => {
+  test('result announcement is visible at the same time as the play-again button [PRD-002-C29]', async ({ page }) => {
     await reachGameOver(page);
 
     const resultEl = page.locator('[data-testid="result-announcement"]');
@@ -110,7 +110,7 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     expect(btnBox!.y + btnBox!.height).toBeLessThanOrEqual(viewportSize!.height);
   });
 
-  test('one tap on play-again button starts a new game (all cells empty, result hidden) [J-13#3]', async ({ page }) => {
+  test('one tap on play-again button starts a new game (all cells empty, result hidden) [PRD-002-C30]', async ({ page }) => {
     await reachGameOver(page);
 
     await page.screenshot({ path: 'tests/J-13/screenshots/before-play-again.png', fullPage: true });
@@ -133,7 +133,7 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     }
   });
 
-  test('play-again button label uses only simple words or is accompanied by a picture/emoji [J-13#4]', async ({ page }) => {
+  test('play-again button label uses only simple words or is accompanied by a picture/emoji [PRD-002-C31]', async ({ page }) => {
     await reachGameOver(page);
 
     const btn = page.locator('[data-testid="new-game"]');
@@ -160,7 +160,7 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     await page.screenshot({ path: 'tests/J-13/screenshots/button-label.png' });
   });
 
-  test('on 375 px wide viewport play-again button is fully visible without scrolling and most prominent [J-13#5]', async ({ page }) => {
+  test('on 375 px wide viewport play-again button is fully visible without scrolling and most prominent [PRD-002-C32]', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
 
     await reachGameOver(page);
@@ -200,7 +200,7 @@ test.describe('J-13: play-again button prominence after game ends', () => {
     await page.screenshot({ path: 'tests/J-13/screenshots/mobile-375-button-prominent.png', fullPage: false });
   });
 
-  test('play-again button is more prominent before game ends too – control: during game it may be smaller [J-13#1]', async ({ page }) => {
+  test('play-again button is more prominent before game ends too – control: during game it may be smaller [PRD-002-C28]', async ({ page }) => {
     // This is the contrast test: before game ends, the button does not need to dominate.
     // After game ends it must. We verify the button's size GROWS or was already largest.
     // Specifically: the rendered area of the button after game-over >= its area during play.

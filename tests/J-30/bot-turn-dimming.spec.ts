@@ -146,7 +146,7 @@ async function isDimmedStyle(
 
 test.describe('J-30 criterion 1 — empty cells dimmed during bot delay', () => {
 
-  test('before child tap, empty cells have cell--tappable and normal box-shadow [J-30#1]', async ({ page }) => {
+  test('before child tap, empty cells have cell--tappable and normal box-shadow [PRD-006-C1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -161,7 +161,7 @@ test.describe('J-30 criterion 1 — empty cells dimmed during bot delay', () => 
     await page.screenshot({ path: `${SCREENSHOTS}/01-child-turn-tappable.png` });
   });
 
-  test('during bot delay, every empty cell loses cell--tappable class [J-30#1]', async ({ page }) => {
+  test('during bot delay, every empty cell loses cell--tappable class [PRD-006-C1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -191,7 +191,7 @@ test.describe('J-30 criterion 1 — empty cells dimmed during bot delay', () => 
     }
   });
 
-  test('during bot delay, empty cells have dimmed visual state (opacity < 1 or structural change) [J-30#1]', async ({ page }) => {
+  test('during bot delay, empty cells have dimmed visual state (opacity < 1 or structural change) [PRD-006-C1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -233,7 +233,7 @@ test.describe('J-30 criterion 1 — empty cells dimmed during bot delay', () => 
     ).toBe(true);
   });
 
-  test('during bot delay, empty cells have no box-shadow (tappable affordance removed) [J-30#1]', async ({ page }) => {
+  test('during bot delay, empty cells have no box-shadow (tappable affordance removed) [PRD-006-C1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -269,7 +269,7 @@ test.describe('J-30 criterion 1 — empty cells dimmed during bot delay', () => 
     }
   });
 
-  test('during bot delay, the dimmed state is distinct from normal child-turn — multiple cells confirmed [J-30#1]', async ({ page }) => {
+  test('during bot delay, the dimmed state is distinct from normal child-turn — multiple cells confirmed [PRD-006-C1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -321,7 +321,7 @@ test.describe('J-30 criterion 1 — empty cells dimmed during bot delay', () => 
 
 test.describe('J-30 criterion 2 — greyscale-detectable structural difference', () => {
 
-  test('the distinguishing cue between child-turn and bot-turn is box-shadow or opacity — not colour alone [J-30#2]', async ({ page }) => {
+  test('the distinguishing cue between child-turn and bot-turn is box-shadow or opacity — not colour alone [PRD-006-C2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -377,7 +377,7 @@ test.describe('J-30 criterion 2 — greyscale-detectable structural difference',
     }
   });
 
-  test('the cell--tappable class absent during bot-delay confirms structural affordance removal [J-30#2]', async ({ page }) => {
+  test('the cell--tappable class absent during bot-delay confirms structural affordance removal [PRD-006-C2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -409,7 +409,7 @@ test.describe('J-30 criterion 2 — greyscale-detectable structural difference',
 
 test.describe('J-30 criterion 3 — filled cells unaffected during bot delay', () => {
 
-  test('the X cell the child just placed looks the same during and after bot delay [J-30#3]', async ({ page }) => {
+  test('the X cell the child just placed looks the same during and after bot delay [PRD-006-C3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -446,7 +446,7 @@ test.describe('J-30 criterion 3 — filled cells unaffected during bot delay', (
     expect(duringDelay.opacity, 'X cell opacity unchanged').toBe(afterBot.opacity);
   });
 
-  test('during bot delay, filled cells do not gain opacity reduction or overlay [J-30#3]', async ({ page }) => {
+  test('during bot delay, filled cells do not gain opacity reduction or overlay [PRD-006-C3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
@@ -472,7 +472,7 @@ test.describe('J-30 criterion 3 — filled cells unaffected during bot delay', (
     await page.screenshot({ path: `${SCREENSHOTS}/10-filled-unaffected-delay.png` });
   });
 
-  test('after a second round: previously placed O cell looks the same during next bot delay [J-30#3]', async ({ page }) => {
+  test('after a second round: previously placed O cell looks the same during next bot delay [PRD-006-C3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -527,7 +527,7 @@ test.describe('J-30 criterion 3 — filled cells unaffected during bot delay', (
 
 test.describe('J-30 criterion 4 — tappable style restored immediately after bot places mark', () => {
 
-  test('immediately after bot places O, all remaining empty cells have cell--tappable [J-30#4]', async ({ page }) => {
+  test('immediately after bot places O, all remaining empty cells have cell--tappable [PRD-006-C4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -571,7 +571,7 @@ test.describe('J-30 criterion 4 — tappable style restored immediately after bo
     }
   });
 
-  test('immediately after bot places O, remaining empty cells have box-shadow restored [J-30#4]', async ({ page }) => {
+  test('immediately after bot places O, remaining empty cells have box-shadow restored [PRD-006-C4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -617,7 +617,7 @@ test.describe('J-30 criterion 4 — tappable style restored immediately after bo
     }
   });
 
-  test('after bot places O, dimming (reduced opacity) is removed from empty cells [J-30#4]', async ({ page }) => {
+  test('after bot places O, dimming (reduced opacity) is removed from empty cells [PRD-006-C4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -652,7 +652,7 @@ test.describe('J-30 criterion 4 — tappable style restored immediately after bo
     await page.screenshot({ path: `${SCREENSHOTS}/14-opacity-restored-after-bot.png` });
   });
 
-  test('no extra interaction needed: style restores as a direct result of bot placing its mark [J-30#4]', async ({ page }) => {
+  test('no extra interaction needed: style restores as a direct result of bot placing its mark [PRD-006-C4]', async ({ page }) => {
     // We verify that the style is restored without us clicking anything.
     // After bot fires, we do NOT click anything, just observe.
     await page.setViewportSize(VIEWPORT);
@@ -698,7 +698,7 @@ test.describe('J-30 criterion 4 — tappable style restored immediately after bo
 
 test.describe('J-30 criterion 5 — normal tappable style from first moment after play-again', () => {
 
-  test('after play-again tap, all 9 cells immediately have cell--tappable [J-30#5]', async ({ page }) => {
+  test('after play-again tap, all 9 cells immediately have cell--tappable [PRD-006-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -761,7 +761,7 @@ test.describe('J-30 criterion 5 — normal tappable style from first moment afte
     await page.screenshot({ path: `${SCREENSHOTS}/17-after-play-again.png` });
   });
 
-  test('after play-again, all 9 cells immediately have box-shadow (no dimming) [J-30#5]', async ({ page }) => {
+  test('after play-again, all 9 cells immediately have box-shadow (no dimming) [PRD-006-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -821,7 +821,7 @@ test.describe('J-30 criterion 5 — normal tappable style from first moment afte
     await page.screenshot({ path: `${SCREENSHOTS}/18-play-again-no-dimming.png` });
   });
 
-  test('after play-again, the board is NOT in bot-delay visual state before any tap [J-30#5]', async ({ page }) => {
+  test('after play-again, the board is NOT in bot-delay visual state before any tap [PRD-006-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -872,7 +872,7 @@ test.describe('J-30 criterion 5 — normal tappable style from first moment afte
 
 test.describe('J-30 combined state comparison', () => {
 
-  test('the same empty cell looks structurally different between child-turn and bot-delay [J-30#1, J-30#2]', async ({ page }) => {
+  test('the same empty cell looks structurally different between child-turn and bot-delay [PRD-006-C1, PRD-006-C2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -909,7 +909,7 @@ test.describe('J-30 combined state comparison', () => {
     expect(botState.className.includes('cell--tappable'), 'bot-delay: cell--tappable absent').toBe(false);
   });
 
-  test('full lifecycle: child-turn → bot-delay → child-turn styles for a single empty cell [J-30#1, J-30#4]', async ({ page }) => {
+  test('full lifecycle: child-turn → bot-delay → child-turn styles for a single empty cell [PRD-006-C1, PRD-006-C4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');

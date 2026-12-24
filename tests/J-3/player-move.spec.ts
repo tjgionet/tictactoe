@@ -46,7 +46,7 @@ test.describe('J-3 Player move', () => {
   // ── Criterion: On a freshly started game the board awaits the child's tap first,
   //              and no mark is placed on any cell until the child taps an empty cell,
   //              confirming the child always has the opening move.
-  test('fresh game — all 9 cells start empty, no marks before first tap [J-3#5]', async ({ page }) => {
+  test('fresh game — all 9 cells start empty, no marks before first tap [PRD-001-C14]', async ({ page }) => {
     await page.goto('/');
     const cells = getCells(page);
     await expect(cells).toHaveCount(9);
@@ -62,7 +62,7 @@ test.describe('J-3 Player move', () => {
   });
 
   // ── Criterion: Tapping an empty cell marks it with the child's symbol (X)
-  test('tapping an empty cell marks it with X [J-3#1]', async ({ page }) => {
+  test('tapping an empty cell marks it with X [PRD-001-C10]', async ({ page }) => {
     await page.goto('/');
     const cells = getCells(page);
 
@@ -83,7 +83,7 @@ test.describe('J-3 Player move', () => {
   });
 
   // ── Criterion: The board state updates immediately after a tap
-  test('board state updates immediately after the tap (no async delay) [J-3#3]', async ({ page }) => {
+  test('board state updates immediately after the tap (no async delay) [PRD-001-C12]', async ({ page }) => {
     await page.goto('/');
     const cells = getCells(page);
 
@@ -103,7 +103,7 @@ test.describe('J-3 Player move', () => {
   });
 
   // ── Criterion: Tapping an already-marked cell has no effect
-  test('tapping an already-marked cell has no effect [J-3#2]', async ({ page }) => {
+  test('tapping an already-marked cell has no effect [PRD-001-C11]', async ({ page }) => {
     await page.goto('/');
     const cells = getCells(page);
 
@@ -142,7 +142,7 @@ test.describe('J-3 Player move', () => {
   // Most reliable approach: drive the game to completion by tapping cells until no
   // empty cell can be found, or until a winner mark pattern exists, then verify
   // that tapping any remaining empty cell leaves the board unchanged.
-  test('tapping any cell after game ends has no effect [J-3#4]', async ({ page }) => {
+  test('tapping any cell after game ends has no effect [PRD-001-C13]', async ({ page }) => {
     await page.goto('/');
     const cells = getCells(page);
 
@@ -192,7 +192,7 @@ test.describe('J-3 Player move', () => {
 
   // ── Additional verification: after tapping an empty cell, X count increases by 1
   //    (child always places X, never O, confirming symbol assignment)
-  test('child always places X (not O) on each tap [J-3#1]', async ({ page }) => {
+  test('child always places X (not O) on each tap [PRD-001-C10]', async ({ page }) => {
     await page.goto('/');
     const cells = getCells(page);
 
@@ -210,7 +210,7 @@ test.describe('J-3 Player move', () => {
 
   // ── Confirm child has the opening move: immediately after page load no X or O exists,
   //    and only after the child's first tap does an X appear.
-  test('child has opening move — first mark on board is X placed by child [J-3#5]', async ({ page }) => {
+  test('child has opening move — first mark on board is X placed by child [PRD-001-C14]', async ({ page }) => {
     await page.goto('/');
 
     const xCount = await countMarked(page, 'X');

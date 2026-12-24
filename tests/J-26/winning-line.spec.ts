@@ -211,7 +211,7 @@ function hasNonColourDifference(winning: CellVisuals, normal: CellVisuals): bool
 
 test.describe('J-26 — winning-line non-colour indicator', () => {
 
-  test('criterion 1 – player-wins: all three winning cells have a non-colour structural change [J-26#1]', async ({ page }) => {
+  test('criterion 1 – player-wins: all three winning cells have a non-colour structural change [PRD-004-C22]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/01-player-win.png`, fullPage: true });
@@ -231,7 +231,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     }
   });
 
-  test('criterion 1 – player-wins: winning cells look different from each other only by their mark, not by winning treatment varying between them [J-26#1]', async ({ page }) => {
+  test('criterion 1 – player-wins: winning cells look different from each other only by their mark, not by winning treatment varying between them [PRD-004-C22]', async ({ page }) => {
     // All three winning cells must receive the SAME treatment
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
@@ -249,7 +249,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Criterion 2: greyscale / high-contrast visibility ─────────────────────
 
-  test('criterion 2 – non-colour indicator is a shape/size change that survives greyscale [J-26#2]', async ({ page }) => {
+  test('criterion 2 – non-colour indicator is a shape/size change that survives greyscale [PRD-004-C23]', async ({ page }) => {
     // We can't programmatically apply a greyscale filter and measure colour changes,
     // but we CAN verify that the indicator IS a structural/spatial change
     // (border-width, transform scale, outline drawn) that does not rely on colour.
@@ -286,7 +286,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Criterion 3: non-winning cells do NOT receive the treatment ────────────
 
-  test('criterion 3 – non-winning cells do not get winning-cell class after player wins [J-26#3]', async ({ page }) => {
+  test('criterion 3 – non-winning cells do not get winning-cell class after player wins [PRD-004-C24]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/04-non-winning-cells.png`, fullPage: true });
@@ -301,7 +301,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     }
   });
 
-  test('criterion 3 – non-winning cells do not have data-winning="true" after player wins [J-26#3]', async ({ page }) => {
+  test('criterion 3 – non-winning cells do not have data-winning="true" after player wins [PRD-004-C24]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -314,7 +314,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     }
   });
 
-  test('criterion 3 – exactly three cells have the winning treatment after player wins [J-26#3]', async ({ page }) => {
+  test('criterion 3 – exactly three cells have the winning treatment after player wins [PRD-004-C24]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/05-exactly-three.png`, fullPage: true });
@@ -328,7 +328,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     expect(marked).toBe(3);
   });
 
-  test('criterion 3 – non-winning cells do not get structural change compared with pre-game-over state [J-26#3]', async ({ page }) => {
+  test('criterion 3 – non-winning cells do not get structural change compared with pre-game-over state [PRD-004-C24]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -360,7 +360,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Criterion 4a: treatment applied for player-X-wins ─────────────────────
 
-  test('criterion 4a – player wins: winning cells have class "winning-cell" or data-winning="true" [J-26#4]', async ({ page }) => {
+  test('criterion 4a – player wins: winning cells have class "winning-cell" or data-winning="true" [PRD-004-C25]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/06-player-wins-attr.png`, fullPage: true });
@@ -378,7 +378,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Criterion 4b: treatment applied for bot-O-wins ────────────────────────
 
-  test('criterion 4b – bot wins: winning cells receive non-colour treatment [J-26#4]', async ({ page }) => {
+  test('criterion 4b – bot wins: winning cells receive non-colour treatment [PRD-004-C25]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/07-bot-wins.png`, fullPage: true });
@@ -395,7 +395,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     }
   });
 
-  test('criterion 4b – bot wins: exactly three cells marked as winning [J-26#4]', async ({ page }) => {
+  test('criterion 4b – bot wins: exactly three cells marked as winning [PRD-004-C25]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/08-bot-wins-count.png`, fullPage: true });
@@ -405,7 +405,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     expect(Math.max(count, countAttr)).toBe(3);
   });
 
-  test('criterion 4b – bot wins: non-winning cells do not receive the treatment [J-26#4]', async ({ page }) => {
+  test('criterion 4b – bot wins: non-winning cells do not receive the treatment [PRD-004-C25]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/09-bot-wins-non-winning.png`, fullPage: true });
@@ -422,7 +422,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     }
   });
 
-  test('criterion 4b – bot wins: winning cells have a structural non-colour difference vs non-winning cells [J-26#4]', async ({ page }) => {
+  test('criterion 4b – bot wins: winning cells have a structural non-colour difference vs non-winning cells [PRD-004-C25]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/10-bot-wins-structural.png`, fullPage: true });
@@ -443,7 +443,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Criterion 5: draw — no winning-line treatment ─────────────────────────
 
-  test('criterion 5 – draw: no cell receives the winning-cell class [J-26#5]', async ({ page }) => {
+  test('criterion 5 – draw: no cell receives the winning-cell class [PRD-004-C26]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/11-draw.png`, fullPage: true });
@@ -452,7 +452,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     expect(count, 'Draw: no cell must have class winning-cell').toBe(0);
   });
 
-  test('criterion 5 – draw: no cell has data-winning="true" [J-26#5]', async ({ page }) => {
+  test('criterion 5 – draw: no cell has data-winning="true" [PRD-004-C26]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/12-draw-attr.png`, fullPage: true });
@@ -461,7 +461,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
     expect(count, 'Draw: no cell must have data-winning=true').toBe(0);
   });
 
-  test('criterion 5 – draw: no cell has an unexpected structural change indicating a winner [J-26#5]', async ({ page }) => {
+  test('criterion 5 – draw: no cell has an unexpected structural change indicating a winner [PRD-004-C26]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/13-draw-structural.png`, fullPage: true });
@@ -481,7 +481,7 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Comparison: winning vs non-winning cells bounding box (scale) ─────────
 
-  test('winning cells are as large as or larger than non-winning played cells (scale treatment) [J-26#1]', async ({ page }) => {
+  test('winning cells are as large as or larger than non-winning played cells (scale treatment) [PRD-004-C22]', async ({ page }) => {
     // If the treatment is a CSS scale transform, winning cells will appear larger.
     // If the treatment is a border-width change, their bounding-box may be the same.
     // We verify that the STRUCTURAL snapshot differs — already done above.

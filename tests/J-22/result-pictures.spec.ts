@@ -138,7 +138,7 @@ test.describe('J-22 — picture-only result display', () => {
    * any visible characters (letters A-Z, a-z) with a non-zero bounding box.
    * Emoji characters are allowed; letters are not.
    */
-  test('criterion 1 – win: result area contains no visibly rendered word characters [J-22#1]', async ({ page }) => {
+  test('criterion 1 – win: result area contains no visibly rendered word characters [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/01-win-no-text.png`, fullPage: true });
@@ -206,7 +206,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(hasVisibleWords, 'Win result area must not contain visible word characters').toBe(false);
   });
 
-  test('criterion 1 – loss: result area contains no visibly rendered word characters [J-22#1]', async ({ page }) => {
+  test('criterion 1 – loss: result area contains no visibly rendered word characters [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/02-loss-no-text.png`, fullPage: true });
@@ -251,7 +251,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(hasVisibleWords, 'Loss result area must not contain visible word characters').toBe(false);
   });
 
-  test('criterion 1 – draw: result area contains no visibly rendered word characters [J-22#1]', async ({ page }) => {
+  test('criterion 1 – draw: result area contains no visibly rendered word characters [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/03-draw-no-text.png`, fullPage: true });
@@ -298,7 +298,7 @@ test.describe('J-22 — picture-only result display', () => {
 
   // ── Criterion 1 continued: result area must contain a picture ───────────────
 
-  test('criterion 1 – win: result area shows a picture or icon (emoji/SVG/img) [J-22#1]', async ({ page }) => {
+  test('criterion 1 – win: result area shows a picture or icon (emoji/SVG/img) [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/04-win-has-picture.png`, fullPage: true });
@@ -311,7 +311,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(hasPicture, 'Win result must contain a picture/icon').toBe(true);
   });
 
-  test('criterion 1 – loss: result area shows a picture or icon [J-22#1]', async ({ page }) => {
+  test('criterion 1 – loss: result area shows a picture or icon [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/05-loss-has-picture.png`, fullPage: true });
@@ -324,7 +324,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(hasPicture, 'Loss result must contain a picture/icon').toBe(true);
   });
 
-  test('criterion 1 – draw: result area shows a picture or icon [J-22#1]', async ({ page }) => {
+  test('criterion 1 – draw: result area shows a picture or icon [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/06-draw-has-picture.png`, fullPage: true });
@@ -339,7 +339,7 @@ test.describe('J-22 — picture-only result display', () => {
 
   // ── Criterion 1: picture is visibly rendered (non-zero bounding box) ────────
 
-  test('criterion 1 – win: result picture is rendered with visible (non-zero) size [J-22#1]', async ({ page }) => {
+  test('criterion 1 – win: result picture is rendered with visible (non-zero) size [PRD-004-C5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/07-win-picture-size.png`, fullPage: true });
@@ -366,7 +366,7 @@ test.describe('J-22 — picture-only result display', () => {
   // Criterion 2: Three distinct pictures — one per outcome
   // ════════════════════════════════════════════════════════════════════════════
 
-  test('criterion 2 – win and loss show different pictures [J-22#2]', async ({ page }) => {
+  test('criterion 2 – win and loss show different pictures [PRD-004-C6]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     await reachPlayerWin(page);
@@ -387,7 +387,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(winSignature).not.toBe(lossSignature);
   });
 
-  test('criterion 2 – draw shows a different picture from win [J-22#2]', async ({ page }) => {
+  test('criterion 2 – draw shows a different picture from win [PRD-004-C6]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     await reachDraw(page);
@@ -407,7 +407,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(drawSignature).not.toBe(winSignature);
   });
 
-  test('criterion 2 – draw shows a different picture from loss [J-22#2]', async ({ page }) => {
+  test('criterion 2 – draw shows a different picture from loss [PRD-004-C6]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     await reachDraw(page);
@@ -425,7 +425,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(drawSignature).not.toBe(lossSignature);
   });
 
-  test('criterion 2 – all three outcomes have distinct pictures (all different) [J-22#2]', async ({ page }) => {
+  test('criterion 2 – all three outcomes have distinct pictures (all different) [PRD-004-C6]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     // Collect leading emoji codepoint (the main picture) for each outcome
@@ -462,7 +462,7 @@ test.describe('J-22 — picture-only result display', () => {
   // Criterion 3: Accessible name contains descriptive text for screen readers
   // ════════════════════════════════════════════════════════════════════════════
 
-  test('criterion 3 – win: result element has an accessible name with descriptive text [J-22#3]', async ({ page }) => {
+  test('criterion 3 – win: result element has an accessible name with descriptive text [PRD-004-C7]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/15-win-a11y.png`, fullPage: true });
@@ -524,7 +524,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(/[A-Za-z]/.test(accessibleName)).toBe(true);
   });
 
-  test('criterion 3 – loss: result element has an accessible name with descriptive text [J-22#3]', async ({ page }) => {
+  test('criterion 3 – loss: result element has an accessible name with descriptive text [PRD-004-C7]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/16-loss-a11y.png`, fullPage: true });
@@ -569,7 +569,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(/[A-Za-z]/.test(accessibleName)).toBe(true);
   });
 
-  test('criterion 3 – draw: result element has an accessible name with descriptive text [J-22#3]', async ({ page }) => {
+  test('criterion 3 – draw: result element has an accessible name with descriptive text [PRD-004-C7]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/17-draw-a11y.png`, fullPage: true });
@@ -618,7 +618,7 @@ test.describe('J-22 — picture-only result display', () => {
   // Criterion 4: The visible result picture changes correctly for all three outcomes
   // ════════════════════════════════════════════════════════════════════════════
 
-  test('criterion 4 – result picture is set for win outcome (data-result="win") [J-22#4]', async ({ page }) => {
+  test('criterion 4 – result picture is set for win outcome (data-result="win") [PRD-004-C8]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/18-win-data-result.png`, fullPage: true });
@@ -632,7 +632,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(innerContent.trim().length).toBeGreaterThan(0);
   });
 
-  test('criterion 4 – result picture is set for loss outcome (data-result="loss") [J-22#4]', async ({ page }) => {
+  test('criterion 4 – result picture is set for loss outcome (data-result="loss") [PRD-004-C8]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/19-loss-data-result.png`, fullPage: true });
@@ -645,7 +645,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(innerContent.trim().length).toBeGreaterThan(0);
   });
 
-  test('criterion 4 – result picture is set for draw outcome (data-result="draw") [J-22#4]', async ({ page }) => {
+  test('criterion 4 – result picture is set for draw outcome (data-result="draw") [PRD-004-C8]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/20-draw-data-result.png`, fullPage: true });
@@ -658,7 +658,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(innerContent.trim().length).toBeGreaterThan(0);
   });
 
-  test('criterion 4 – result picture changes when a new game is played and results in a different outcome [J-22#4]', async ({ page }) => {
+  test('criterion 4 – result picture changes when a new game is played and results in a different outcome [PRD-004-C8]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     // First game: player wins
@@ -684,7 +684,7 @@ test.describe('J-22 — picture-only result display', () => {
   // Criterion 5: Pictures differ by shape/symbol, not by colour alone
   // ════════════════════════════════════════════════════════════════════════════
 
-  test('criterion 5 – the three result pictures differ by emoji codepoint (shape/symbol distinction) [J-22#5]', async ({ page }) => {
+  test('criterion 5 – the three result pictures differ by emoji codepoint (shape/symbol distinction) [PRD-004-C9]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     // Collect the first emoji codepoint shown for each outcome
@@ -717,7 +717,7 @@ test.describe('J-22 — picture-only result display', () => {
     expect(lossCPs[0], 'Loss and draw icons share the same codepoint — they differ only in colour').not.toBe(drawCPs[0]);
   });
 
-  test('criterion 5 – if SVG icons are used, they differ in structure between win, loss, and draw [J-22#5]', async ({ page }) => {
+  test('criterion 5 – if SVG icons are used, they differ in structure between win, loss, and draw [PRD-004-C9]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     await reachPlayerWin(page);

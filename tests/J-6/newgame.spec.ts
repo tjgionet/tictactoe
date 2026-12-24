@@ -46,7 +46,7 @@ async function forcePlayerWin(page: import('@playwright/test').Page) {
 
 test.describe('J-6: new-game and rematch controls', () => {
 
-  test('1. A single visible new-game button is present on the initial empty-board state [J-6#1]', async ({ page }) => {
+  test('1. A single visible new-game button is present on the initial empty-board state [PRD-001-C35]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -63,7 +63,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/01-initial-state.png' });
   });
 
-  test('2. The new-game button is visible and tappable during an in-progress game [J-6#2]', async ({ page }) => {
+  test('2. The new-game button is visible and tappable during an in-progress game [PRD-001-C36]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     await page.clock.install();
@@ -81,7 +81,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/02-in-progress-new-game-visible.png' });
   });
 
-  test('3. After game ends, the button is prominently shown for a one-tap rematch [J-6#3]', async ({ page }) => {
+  test('3. After game ends, the button is prominently shown for a one-tap rematch [PRD-001-C37]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     await page.clock.install();
@@ -98,7 +98,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/03-game-over-rematch-shown.png' });
   });
 
-  test('4. Board and all state reset correctly when new-game is tapped [J-6#4]', async ({ page }) => {
+  test('4. Board and all state reset correctly when new-game is tapped [PRD-001-C38]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     await page.clock.install();
@@ -127,7 +127,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/04-after-reset.png' });
   });
 
-  test('5. Tap target is at least 80×80 px on a 375 px wide viewport [J-6#5]', async ({ page }) => {
+  test('5. Tap target is at least 80×80 px on a 375 px wide viewport [PRD-001-C39]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -142,7 +142,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/05-button-size.png' });
   });
 
-  test('5b. Tap target is at least 80×80 px after game ends (rematch scenario) [J-6#5]', async ({ page }) => {
+  test('5b. Tap target is at least 80×80 px after game ends (rematch scenario) [PRD-001-C39]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     await page.clock.install();
@@ -160,7 +160,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/05b-rematch-button-size.png' });
   });
 
-  test('6. Tapping new-game while bot move is pending cancels that move [J-6#6]', async ({ page }) => {
+  test('6. Tapping new-game while bot move is pending cancels that move [PRD-001-C40]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     await page.clock.install();
@@ -184,7 +184,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/06-pending-bot-cancelled.png' });
   });
 
-  test('7. After new game starts, child taps first and no bot move fires before that [J-6#7]', async ({ page }) => {
+  test('7. After new game starts, child taps first and no bot move fires before that [PRD-001-C41]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
     await page.clock.install();
@@ -212,7 +212,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/07b-child-taps-first.png' });
   });
 
-  test('8. The new-game button contains a recognisable icon or image, and a readable accessible name [J-6#8]', async ({ page }) => {
+  test('8. The new-game button contains a recognisable icon or image, and a readable accessible name [PRD-001-C42]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -257,7 +257,7 @@ test.describe('J-6: new-game and rematch controls', () => {
     await page.screenshot({ path: 'tests/J-6/screenshots/08-icon-and-label.png' });
   });
 
-  test('8b. Icon is visible in the rendered button (not just hidden) [J-6#8]', async ({ page }) => {
+  test('8b. Icon is visible in the rendered button (not just hidden) [PRD-001-C42]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 

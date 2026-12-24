@@ -87,7 +87,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
 
   // ── criterion 1 & 3: shape distinguishability, no colour-only reliance ──────
 
-  test('X mark is visually distinct from O mark in shape (screenshots for review) [J-11#1]', async ({ page }) => {
+  test('X mark is visually distinct from O mark in shape (screenshots for review) [PRD-002-C19]', async ({ page }) => {
     // Place an X in cell 0 and an O in cell 1 (trigger bot after X, then verify)
     // We'll use resetGame + direct DOM manipulation to reliably get both marks.
     // Click cell 0 to place X
@@ -119,7 +119,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
     expect(xText!.trim()).not.toBe(oText!.trim());
   });
 
-  test('X cell content looks like an X shape (contains X-like character or SVG path) [J-11#1]', async ({ page }) => {
+  test('X cell content looks like an X shape (contains X-like character or SVG path) [PRD-002-C19]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
     await page.waitForTimeout(50);
@@ -139,7 +139,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
     expect(hasXText || hasSvg > 0).toBe(true);
   });
 
-  test('O cell content looks like an O shape (contains O-like character or SVG path) [J-11#1]', async ({ page }) => {
+  test('O cell content looks like an O shape (contains O-like character or SVG path) [PRD-002-C19]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
     // Wait for bot O
@@ -161,7 +161,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
 
   // ── criterion 2: contrast ratio ──────────────────────────────────────────────
 
-  test('X mark has contrast ratio ≥ 4.5:1 against its cell background [J-11#2]', async ({ page }) => {
+  test('X mark has contrast ratio ≥ 4.5:1 against its cell background [PRD-002-C20]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
     await page.waitForTimeout(50);
@@ -179,7 +179,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
-  test('O mark has contrast ratio ≥ 4.5:1 against its cell background [J-11#2]', async ({ page }) => {
+  test('O mark has contrast ratio ≥ 4.5:1 against its cell background [PRD-002-C20]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
     // Wait for bot O
@@ -200,7 +200,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
 
   // ── criterion 3: greyscale / colour-blindness ─────────────────────────────
 
-  test('X and O marks differ in greyscale luminance OR shape cue, so colour-blind users can tell them apart [J-11#3]', async ({ page }) => {
+  test('X and O marks differ in greyscale luminance OR shape cue, so colour-blind users can tell them apart [PRD-002-C21]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
     await page.waitForFunction(() => {
@@ -231,7 +231,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
 
   // ── criterion 4: size / stroke weight ────────────────────────────────────
 
-  test('X mark rendered height is at least 40 px (large enough for a child to identify) [J-11#4]', async ({ page }) => {
+  test('X mark rendered height is at least 40 px (large enough for a child to identify) [PRD-002-C22]', async ({ page }) => {
     // Set a small-ish viewport to simulate a phone
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/');
@@ -259,7 +259,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
     expect(fontSize).toBeGreaterThanOrEqual(40);
   });
 
-  test('O mark rendered height is at least 40 px (large enough for a child to identify) [J-11#4]', async ({ page }) => {
+  test('O mark rendered height is at least 40 px (large enough for a child to identify) [PRD-002-C22]', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/');
     await page.locator('[data-testid="board"]').waitFor();
@@ -287,7 +287,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
 
   // ── criterion 5: shapes outside the board ────────────────────────────────
 
-  test('turn indicator (if present) shows different shape for X vs O turn [J-11#5]', async ({ page }) => {
+  test('turn indicator (if present) shows different shape for X vs O turn [PRD-002-C23]', async ({ page }) => {
     const turnIndicator = page.locator('[data-testid="turn-indicator"]');
     const exists = await turnIndicator.count();
     if (exists === 0) {
@@ -328,7 +328,7 @@ test.describe('J-11 – X and O distinguishable by shape and contrast', () => {
     expect(textContent.length > 0 || svgCount > 0).toBe(true);
   });
 
-  test('identity panel (if present) uses shape not colour alone to differentiate X from O [J-11#5]', async ({ page }) => {
+  test('identity panel (if present) uses shape not colour alone to differentiate X from O [PRD-002-C23]', async ({ page }) => {
     const identityPanel = page.locator('[data-testid="identity-panel"]');
     const exists = await identityPanel.count();
     if (exists === 0) {

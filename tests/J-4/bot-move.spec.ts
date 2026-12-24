@@ -33,7 +33,7 @@ async function countMark(page: import('@playwright/test').Page, mark: string): P
 
 test.describe('J-4 Bot move', () => {
 
-  test('bot places O after player places X, within 100-1200 ms [J-4#1]', async ({ page }) => {
+  test('bot places O after player places X, within 100-1200 ms [PRD-001-C15]', async ({ page }) => {
     await page.goto('/');
     await page.screenshot({ path: 'tests/J-4/screenshots/01-initial.png' });
 
@@ -64,7 +64,7 @@ test.describe('J-4 Bot move', () => {
     expect(elapsed).toBeLessThanOrEqual(1300);
   });
 
-  test('bot never places O in an already-occupied cell [J-4#2]', async ({ page }) => {
+  test('bot never places O in an already-occupied cell [PRD-001-C16]', async ({ page }) => {
     await page.goto('/');
 
     // Play several moves and confirm no overlap
@@ -109,7 +109,7 @@ test.describe('J-4 Bot move', () => {
     await page.screenshot({ path: 'tests/J-4/screenshots/04-no-overlap.png' });
   });
 
-  test('board is disabled immediately after player tap and re-enabled after bot move [J-4#3, J-4#4]', async ({ page }) => {
+  test('board is disabled immediately after player tap and re-enabled after bot move [PRD-001-C17, PRD-001-C18]', async ({ page }) => {
     await page.goto('/');
 
     // Intercept timing: after clicking, check that additional clicks are ignored during bot delay
@@ -152,7 +152,7 @@ test.describe('J-4 Bot move', () => {
     }
   });
 
-  test('bot does not place mark when game is already won [J-4#5]', async ({ page }) => {
+  test('bot does not place mark when game is already won [PRD-001-C19]', async ({ page }) => {
     // The bot always picks the lowest empty cell here (1, then 2), so it never takes 3 or 6 and X wins column 0-3-6.
     // Left random, it took cell 3 about one run in three and the test timed out.
     await page.addInitScript(() => { Math.random = () => 0; });
@@ -239,7 +239,7 @@ test.describe('J-4 Bot move', () => {
     }
   });
 
-  test('bot does not place mark when no empty cells remain after player move [J-4#6]', async ({ page }) => {
+  test('bot does not place mark when no empty cells remain after player move [PRD-001-C20]', async ({ page }) => {
     await page.goto('/');
 
     // Fill the board to 8 cells via game play, leaving one cell for the last player move
@@ -314,7 +314,7 @@ test.describe('J-4 Bot move', () => {
     expect(totalMarks).toBeLessThanOrEqual(9);
   });
 
-  test('bot win is detected and announced immediately after bot places mark [J-4#7]', async ({ page }) => {
+  test('bot win is detected and announced immediately after bot places mark [PRD-001-C21]', async ({ page }) => {
     await page.goto('/');
 
     // We need a scenario where the bot wins. Force it via Math.random override:
@@ -404,7 +404,7 @@ test.describe('J-4 Bot move', () => {
     }
   });
 
-  test('bot timing: responds between 100 ms and 1200 ms [J-4#8]', async ({ page }) => {
+  test('bot timing: responds between 100 ms and 1200 ms [PRD-001-C22]', async ({ page }) => {
     await page.goto('/');
 
     // Measure precise timing
@@ -443,7 +443,7 @@ test.describe('J-4 Bot move', () => {
     }
   });
 
-  test('bot samples empty cells at the moment of selection (snapshot of current state) [J-4#9]', async ({ page }) => {
+  test('bot samples empty cells at the moment of selection (snapshot of current state) [PRD-001-C23]', async ({ page }) => {
     // This test verifies that the bot's random selection is computed from the live board
     // at execution time, not from a stale capture before the delay.
     // We verify this indirectly: the bot never places on a cell that has a mark.
