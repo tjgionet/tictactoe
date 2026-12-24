@@ -221,6 +221,74 @@ test.describe('J-26 — winning-line non-colour indicator', () => {
 
   // ── Criterion 5: draw — no winning-line treatment ─────────────────────────
 
+  test('all three winning cells receive a visible non-colour treatment [PRD-004-C22]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'criterion 1 – player-wins: all three winning cells have a non-colour structural change', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/01-player-win.png`, fullPage: true });
+
+        // Winning cells: X wins anti-diagonal [2,4,6] in this scenario
+        const winningIndices = [2, 4, 6];
+        // A reference non-winning cell that has been played (O at 1)
+        const normalPlayedIndex = 1; // O
+        const normalEmpty = 7; // empty after the game ends
+
+        const normalVisuals = await getCellVisuals(page, normalPlayedIndex);
+
+        for (const idx of winningIndices) {
+          const winVisuals = await getCellVisuals(page, idx);
+          const diff = hasNonColourDifference(winVisuals, normalVisuals);
+          expect(diff, `Winning cell ${idx} must have a structural non-colour difference vs cell ${normalPlayedIndex}`).toBe(true);
+        }
+      } },
+      { name: 'criterion 1 – player-wins: winning cells look different from each other only by their mark, not by winning treatment varying between them', run: async (page) => {
+        // All three winning cells must receive the SAME treatment
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/02-player-win-consistent.png`, fullPage: true });
+
+        const winningIndices = [2, 4, 6];
+        const v2 = await getCellVisuals(page, winningIndices[0]);
+        const v4 = await getCellVisuals(page, winningIndices[1]);
+        const v6 = await getCellVisuals(page, winningIndices[2]);
+
+        // border widths must be the same across all three winning cells
+        expect(v2.borderTopWidth).toBe(v4.borderTopWidth);
+        expect(v4.borderTopWidth).toBe(v6.borderTopWidth);
+      } },
+      { name: 'winning cells are as large as or larger than non-winning played cells (scale treatment)', run: async (page) => {
+        // If the treatment is a CSS scale transform, winning cells will appear larger.
+        // If the treatment is a border-width change, their bounding-box may be the same.
+        // We verify that the STRUCTURAL snapshot differs — already done above.
+        // Here we additionally confirm the bounding box relationship is not reversed
+        // (winning cells must not be smaller than normal cells).
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/14-size-comparison.png`, fullPage: true });
+
+        const winBox = await page.locator('[data-testid="cell"]').nth(2).boundingBox(); // winning
+        const normalBox = await page.locator('[data-testid="cell"]').nth(1).boundingBox(); // non-winning
+
+        expect(winBox).not.toBeNull();
+        expect(normalBox).not.toBeNull();
+
+        // Winning cells must not be smaller than normal cells
+        expect(winBox!.width).toBeGreaterThanOrEqual(normalBox!.width - 1); // 1px tolerance
+        expect(winBox!.height).toBeGreaterThanOrEqual(normalBox!.height - 1);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
+  });
+
   test('on a draw no cell gets the winning-line treatment [PRD-004-C26]', async ({ page }) => {
     // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
     // Each case after the first runs on a fresh page; test.step names the case that fails.

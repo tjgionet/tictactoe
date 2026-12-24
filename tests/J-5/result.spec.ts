@@ -523,60 +523,6 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
         expect(differs).toBe(true);
         await page.screenshot({ path: 'tests/J-5/screenshots/winning-distinct-style.png', fullPage: true });
       } },
-      { name: 'criterion 1 – player-wins: all three winning cells have a non-colour structural change (was PRD-004-C22)', run: async (page) => {
-        await page.setViewportSize(VIEWPORT_J26);
-        await reachPlayerWinJ26(page);
-        await page.screenshot({ path: `${SCREENSHOTS_J26}/01-player-win.png`, fullPage: true });
-
-        // Winning cells: X wins anti-diagonal [2,4,6] in this scenario
-        const winningIndices = [2, 4, 6];
-        // A reference non-winning cell that has been played (O at 1)
-        const normalPlayedIndex = 1; // O
-        const normalEmpty = 7; // empty after the game ends
-
-        const normalVisuals = await getCellVisualsJ26(page, normalPlayedIndex);
-
-        for (const idx of winningIndices) {
-          const winVisuals = await getCellVisualsJ26(page, idx);
-          const diff = hasNonColourDifferenceJ26(winVisuals, normalVisuals);
-          expect(diff, `Winning cell ${idx} must have a structural non-colour difference vs cell ${normalPlayedIndex}`).toBe(true);
-        }
-      } },
-      { name: 'criterion 1 – player-wins: winning cells look different from each other only by their mark, not by winning treatment varying between them (was PRD-004-C22)', run: async (page) => {
-        // All three winning cells must receive the SAME treatment
-        await page.setViewportSize(VIEWPORT_J26);
-        await reachPlayerWinJ26(page);
-        await page.screenshot({ path: `${SCREENSHOTS_J26}/02-player-win-consistent.png`, fullPage: true });
-
-        const winningIndices = [2, 4, 6];
-        const v2 = await getCellVisualsJ26(page, winningIndices[0]);
-        const v4 = await getCellVisualsJ26(page, winningIndices[1]);
-        const v6 = await getCellVisualsJ26(page, winningIndices[2]);
-
-        // border widths must be the same across all three winning cells
-        expect(v2.borderTopWidth).toBe(v4.borderTopWidth);
-        expect(v4.borderTopWidth).toBe(v6.borderTopWidth);
-      } },
-      { name: 'winning cells are as large as or larger than non-winning played cells (scale treatment) (was PRD-004-C22)', run: async (page) => {
-        // If the treatment is a CSS scale transform, winning cells will appear larger.
-        // If the treatment is a border-width change, their bounding-box may be the same.
-        // We verify that the STRUCTURAL snapshot differs — already done above.
-        // Here we additionally confirm the bounding box relationship is not reversed
-        // (winning cells must not be smaller than normal cells).
-        await page.setViewportSize(VIEWPORT_J26);
-        await reachPlayerWinJ26(page);
-        await page.screenshot({ path: `${SCREENSHOTS_J26}/14-size-comparison.png`, fullPage: true });
-
-        const winBox = await page.locator('[data-testid="cell"]').nth(2).boundingBox(); // winning
-        const normalBox = await page.locator('[data-testid="cell"]').nth(1).boundingBox(); // non-winning
-
-        expect(winBox).not.toBeNull();
-        expect(normalBox).not.toBeNull();
-
-        // Winning cells must not be smaller than normal cells
-        expect(winBox!.width).toBeGreaterThanOrEqual(normalBox!.width - 1); // 1px tolerance
-        expect(winBox!.height).toBeGreaterThanOrEqual(normalBox!.height - 1);
-      } },
       { name: 'criterion 3 – non-winning cells do not get winning-cell class after player wins (was PRD-004-C24)', run: async (page) => {
         await page.setViewportSize(VIEWPORT_J26);
         await reachPlayerWinJ26(page);

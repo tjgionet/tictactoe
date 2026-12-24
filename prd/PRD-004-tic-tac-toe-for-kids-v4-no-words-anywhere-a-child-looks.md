@@ -33,6 +33,7 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 - PRD-004-C19 When the colour is stripped (greyscale), the active panel is still distinguishable from the inactive panel [subject: turn indicator prominence; serves 5]
 - PRD-004-C20 The indicator is visible during every phase of play including while the bot is computing its move [subject: turn indicator during robot turn; serves 5]
 - PRD-004-C21 After the game ends (win, loss, or draw) the turn indicator is neutralised so that no panel appears active on the result screen [subject: turn indicator after game end; refines PRD-002-C8; serves 5]
+- PRD-004-C22 When a winning line is detected, all three winning cells receive a visible non-colour treatment (e.g. a line drawn through them, a scale increase, or an overlaid stroke) [subject: winning line highlight; refines PRD-001-C32; serves 6]
 - PRD-004-C26 When the game ends in a draw, no winning-line treatment is applied to any cell [subject: winning line on draw; serves 6]
 - PRD-004-C27 The result picture and the play-again button do not share the same background or foreground colour [subject: play-again distinct from result; refines PRD-003-C25, PRD-003-C27, PRD-003-C30; serves 7]
 - PRD-004-C28 The result picture area and the play-again button have visually distinct shapes (e.g. one is circular, the other is rectangular or uses a different border radius) [subject: play-again distinct from result; refines PRD-003-C25, PRD-003-C27, PRD-003-C30; serves 7]
