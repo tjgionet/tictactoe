@@ -113,6 +113,22 @@ async function forcePlayerWin(page: import('@playwright/test').Page) {
   await cells.nth(2).click(); // X at 2 → X wins
 }
 
+// Moved with PRD-005-C8's cases (culled by the owner, 2026-12-24; one test per criterion, kit 0.19.0).
+function cellsJ29(page: import('@playwright/test').Page) {
+  return page.locator('[data-testid="cell"]');
+}
+async function firstEmptyIndexJ29(page: import('@playwright/test').Page): Promise<number> {
+  return page.evaluate(() => {
+    const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+    return cs.findIndex(c => c.getAttribute('data-mark') === '');
+  });
+}
+const SCREENSHOTS_J29 = 'tests/J-29/screenshots';
+const BOT_TIMEOUT_J29 = 2000; // generous — bot fires within 0.8–1.2 s
+const VIEWPORT_J29 = { width: 375, height: 667 };
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
 test.describe('J-6: new-game and rematch controls', () => {
 
   test('1. A single visible new-game button is present on the initial empty-board state [PRD-001-C35]', async ({ page }) => {
@@ -255,6 +271,44 @@ test.describe('J-6: new-game and rematch controls', () => {
         for (let i = 0; i < 9; i++) {
           await expect(cells.nth(i)).toHaveAttribute('data-mark', '');
         }
+      } },
+      { name: 'play-again resets the board and both players can play again', run: async (page) => {
+        await page.setViewportSize(VIEWPORT_J29);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
+        const c = cellsJ29(page);
+        const result = page.locator('[data-testid="result-announcement"]');
+        const newGameBtn = page.locator('[data-testid="new-game"]');
+
+        // Drive to win
+        await c.nth(0).click();
+        await expect(c.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT_J29 });
+        await c.nth(2).click();
+        await expect(c.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT_J29 });
+        await c.nth(4).click();
+        await expect(c.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT_J29 });
+        await c.nth(6).click();
+        await expect(result).toBeVisible({ timeout: BOT_TIMEOUT_J29 });
+
+        // Reset
+        await newGameBtn.click();
+        await expect(result).not.toBeVisible({ timeout: 1000 });
+
+        // All cellsJ29 empty
+        const marks: string[] = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('[data-testid="cell"]'))
+            .map(c => c.getAttribute('data-mark') ?? '')
+        );
+        for (const m of marks) expect(m).toBe('');
+
+        // Child can tap again
+        const idx = await firstEmptyIndexJ29(page);
+        await c.nth(idx).click();
+        await expect(c.nth(idx)).toHaveAttribute('data-mark', 'X', { timeout: 500 });
+
+        await page.screenshot({ path: `${SCREENSHOTS_J29}/24-new-game-resets-board.png` });
+
+
       } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own

@@ -86,6 +86,15 @@ function markHeight(el: Element): number {
 
 const VIEWPORT = { width: 375, height: 812 };
 
+// Moved with PRD-005-C8's cases (culled by the owner, 2026-12-24; one test per criterion, kit 0.19.0).
+function cellsJ29(page: import('@playwright/test').Page) {
+  return page.locator('[data-testid="cell"]');
+}
+const SCREENSHOTS_J29 = 'tests/J-29/screenshots';
+const VIEWPORT_J29 = { width: 375, height: 667 };
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
 test.describe('J-2 – 3×3 game board', () => {
 
   test.beforeEach(async ({ page }) => {
@@ -127,6 +136,17 @@ test.describe('J-2 – 3×3 game board', () => {
         expect(uniqueYs).toHaveLength(3); // 3 rows
 
         await page.screenshot({ path: 'tests/J-2/screenshots/02-grid-layout.png', fullPage: true });
+      } },
+      { name: 'the board has exactly 9 cells at all times (structural sanity)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT_J29);
+        await page.goto('/');
+
+        const count = await cellsJ29(page).count();
+        expect(count).toBe(9);
+
+        await page.screenshot({ path: `${SCREENSHOTS_J29}/23-nine-cellsJ29.png` });
+
+
       } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own

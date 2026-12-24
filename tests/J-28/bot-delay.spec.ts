@@ -34,6 +34,21 @@ async function firstEmptyIndex(page: import('@playwright/test').Page): Promise<n
 
 // ── Criterion 1: delay ≥ 0.8 s and ≤ 1.2 s ──────────────────────────────
 
+// Moved with PRD-005-C8's cases (culled by the owner, 2026-12-24; one test per criterion, kit 0.19.0).
+async function countMarkJ29(
+  page: import('@playwright/test').Page,
+  mark: string
+): Promise<number> {
+  return page
+    .locator(`[data-testid="cell"][data-mark="${mark}"]`)
+    .count();
+}
+const SCREENSHOTS_J29 = 'tests/J-29/screenshots';
+const BOT_TIMEOUT_J29 = 2000; // generous — bot fires within 0.8–1.2 s
+const VIEWPORT_J29 = { width: 375, height: 667 };
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
 test('bot mark appears between 0.8 s and 1.2 s after the child tap [PRD-005-C1]', async ({ page }) => {
   // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
   // Each case after the first runs on a fresh page; test.step names the case that fails.
@@ -78,6 +93,30 @@ test('bot mark appears between 0.8 s and 1.2 s after the child tap [PRD-005-C1]'
 
       // Must be at most 1.2 s (+ 150 ms measurement slack)
       expect(elapsed).toBeLessThanOrEqual(1350);
+    } },
+    { name: 'bot places O after delay (PRD-002 bot move)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT_J29);
+      await page.goto('/');
+
+      const idx = await firstEmptyIndex(page);
+      const t0 = Date.now();
+      await cells(page).nth(idx).click();
+
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: BOT_TIMEOUT_J29 }
+      );
+      const elapsed = Date.now() - t0;
+      // Bot fires within the 0.8–1.2 s window (with slack)
+      expect(elapsed).toBeGreaterThanOrEqual(800);
+      expect(elapsed).toBeLessThanOrEqual(1350);
+
+      const oCount = await countMarkJ29(page, 'O');
+      expect(oCount).toBe(1);
+
+      await page.screenshot({ path: `${SCREENSHOTS_J29}/20-prd002-bot-move.png` });
+
+
     } },
   ];
   test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own

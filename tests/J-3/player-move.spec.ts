@@ -41,6 +41,21 @@ async function firstEmpty(page: import('@playwright/test').Page): Promise<number
   return -1;
 }
 
+// Moved with PRD-005-C8's cases (culled by the owner, 2026-12-24; one test per criterion, kit 0.19.0).
+function cellsJ29(page: import('@playwright/test').Page) {
+  return page.locator('[data-testid="cell"]');
+}
+async function firstEmptyIndexJ29(page: import('@playwright/test').Page): Promise<number> {
+  return page.evaluate(() => {
+    const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+    return cs.findIndex(c => c.getAttribute('data-mark') === '');
+  });
+}
+const SCREENSHOTS_J29 = 'tests/J-29/screenshots';
+const VIEWPORT_J29 = { width: 375, height: 667 };
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
 test.describe('J-3 Player move', () => {
 
   // ── Criterion: On a freshly started game the board awaits the child's tap first,
@@ -132,6 +147,18 @@ test.describe('J-3 Player move', () => {
         expect(await getMark(page, 2)).toBe('X');
 
         await page.screenshot({ path: 'tests/J-3/screenshots/child-places-X.png', fullPage: true });
+      } },
+      { name: 'child tap places X in the tapped cell (PRD-001 player move)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT_J29);
+        await page.goto('/');
+
+        const idx = await firstEmptyIndexJ29(page);
+        await cellsJ29(page).nth(idx).click();
+        await expect(cellsJ29(page).nth(idx)).toHaveAttribute('data-mark', 'X', { timeout: 500 });
+
+        await page.screenshot({ path: `${SCREENSHOTS_J29}/19-prd001-player-move.png` });
+
+
       } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
