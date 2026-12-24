@@ -34,47 +34,59 @@ async function firstEmptyIndex(page: import('@playwright/test').Page): Promise<n
 
 // ── Criterion 1: delay ≥ 0.8 s and ≤ 1.2 s ──────────────────────────────
 
-test('bot mark appears no sooner than 0.8 s after child tap [PRD-005-C1]', async ({ page }) => {
-  await page.goto('/');
-  await page.screenshot({ path: 'tests/J-28/screenshots/01-initial.png' });
+test('bot mark appears between 0.8 s and 1.2 s after the child tap [PRD-005-C1]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'bot mark appears no sooner than 0.8 s after child tap', run: async (page) => {
+      await page.goto('/');
+      await page.screenshot({ path: 'tests/J-28/screenshots/01-initial.png' });
 
-  const idx = await firstEmptyIndex(page);
-  const t0 = Date.now();
-  await cells(page).nth(idx).click();
+      const idx = await firstEmptyIndex(page);
+      const t0 = Date.now();
+      await cells(page).nth(idx).click();
 
-  // X must appear immediately
-  await expect(cells(page).nth(idx)).toHaveAttribute('data-mark', 'X');
+      // X must appear immediately
+      await expect(cells(page).nth(idx)).toHaveAttribute('data-mark', 'X');
 
-  // Wait for O to appear
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 2000 }
-  );
-  const elapsed = Date.now() - t0;
+      // Wait for O to appear
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 2000 }
+      );
+      const elapsed = Date.now() - t0;
 
-  await page.screenshot({ path: 'tests/J-28/screenshots/02-after-bot-move.png' });
+      await page.screenshot({ path: 'tests/J-28/screenshots/02-after-bot-move.png' });
 
-  // Must be at least 0.8 s
-  expect(elapsed).toBeGreaterThanOrEqual(800);
-});
+      // Must be at least 0.8 s
+      expect(elapsed).toBeGreaterThanOrEqual(800);
+    } },
+    { name: 'bot mark appears no later than 1.2 s after child tap', run: async (page) => {
+      await page.goto('/');
 
-test('bot mark appears no later than 1.2 s after child tap [PRD-005-C1]', async ({ page }) => {
-  await page.goto('/');
+      const idx = await firstEmptyIndex(page);
+      const t0 = Date.now();
+      await cells(page).nth(idx).click();
 
-  const idx = await firstEmptyIndex(page);
-  const t0 = Date.now();
-  await cells(page).nth(idx).click();
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 1500 } // generous Playwright timeout; we check elapsed separately
+      );
+      const elapsed = Date.now() - t0;
 
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 1500 } // generous Playwright timeout; we check elapsed separately
-  );
-  const elapsed = Date.now() - t0;
+      await page.screenshot({ path: 'tests/J-28/screenshots/03-within-1200ms.png' });
 
-  await page.screenshot({ path: 'tests/J-28/screenshots/03-within-1200ms.png' });
-
-  // Must be at most 1.2 s (+ 150 ms measurement slack)
-  expect(elapsed).toBeLessThanOrEqual(1350);
+      // Must be at most 1.2 s (+ 150 ms measurement slack)
+      expect(elapsed).toBeLessThanOrEqual(1350);
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ── Criterion 2: delay varies (not mechanical / constant) ────────────────
@@ -85,116 +97,9 @@ test('bot mark appears no later than 1.2 s after child tap [PRD-005-C1]', async 
 // picks, so the two cannot both hold. The range checks above stay.
 
 // ── Criterion 3: bot still picks a random empty cell ─────────────────────
-
-test('bot places O in an empty cell on every move (not on an occupied cell) [PRD-005-C3]', async ({ page }) => {
-  // Pin Math.random so bot always picks the first empty cell (deterministic)
-  await page.addInitScript(() => {
-    (window as any).Math.random = () => 0;
-  });
-
-  await page.goto('/');
-
-  for (let round = 0; round < 4; round++) {
-    const idx = await firstEmptyIndex(page);
-    if (idx === -1) break;
-
-    const prevO = await countMark(page, 'O');
-    await cells(page).nth(idx).click();
-
-    // Wait for bot or game end
-    await page.waitForFunction(
-      (expected) => {
-        const oCount = document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length;
-        const filled = Array.from(document.querySelectorAll('[data-testid="cell"]'))
-          .every(c => c.getAttribute('data-mark') !== '');
-        const result = document.querySelector('[data-testid="result-announcement"]');
-        const hasResult = result && (result as HTMLElement).style.display !== 'none';
-        return oCount > expected || filled || hasResult;
-      },
-      prevO,
-      { timeout: 2000 }
-    ).catch(() => {});
-
-    // Verify board integrity: each cell has at most one mark
-    const marks = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('[data-testid="cell"]'))
-        .map(c => c.getAttribute('data-mark') ?? '')
-    );
-    for (const m of marks) {
-      expect(['', 'X', 'O']).toContain(m);
-    }
-    // No index appears in both X list and O list
-    const xIdxs = marks.map((m, i) => m === 'X' ? i : -1).filter(i => i !== -1);
-    const oIdxs = marks.map((m, i) => m === 'O' ? i : -1).filter(i => i !== -1);
-    for (const xi of xIdxs) {
-      expect(oIdxs).not.toContain(xi);
-    }
-
-    // Check if game is over
-    const gameOver = await page.evaluate(() => {
-      const r = document.querySelector('[data-testid="result-announcement"]') as HTMLElement | null;
-      return r ? r.style.display !== 'none' : false;
-    });
-    if (gameOver) break;
-  }
-
-  await page.screenshot({ path: 'tests/J-28/screenshots/06-bot-picks-empty.png' });
-});
-
-test('bot mark is placed in an empty cell: picks from empty cells at time of execution [PRD-005-C3]', async ({ page }) => {
-  // This test specifically ensures the random-empty-cell logic was not broken
-  // by the timing change: the bot must pick from cells that were empty at bot-fire time.
-  await page.addInitScript(() => {
-    (window as any).Math.random = () => 0.5; // mid-range: pick middle of empty array
-  });
-
-  await page.goto('/');
-
-  const idx = await firstEmptyIndex(page);
-  await cells(page).nth(idx).click();
-
-  // Wait for bot
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 2000 }
-  );
-
-  // Find the cell the bot placed O in
-  const botCellIdx = await page.evaluate(() => {
-    const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
-    return cs.findIndex(c => c.getAttribute('data-mark') === 'O');
-  });
-
-  expect(botCellIdx).toBeGreaterThanOrEqual(0);
-  // The cell the bot chose must not be the same as the one the child tapped
-  expect(botCellIdx).not.toBe(idx);
-
-  await page.screenshot({ path: 'tests/J-28/screenshots/07-bot-placed-O.png' });
-});
+// PRD-005-C3 was culled as restating PRD-001-C15 (owner, 2026-12-24); its tests are cases of PRD-001-C15's test
+// in tests/J-4/bot-move.spec.ts.
 
 // ── Additional: board disabled between tap and bot move ───────────────────
+// Its test is a case of PRD-005-C4's test in tests/J-29/bot-input-block.spec.ts (one test per criterion).
 
-test('board is disabled (child cannot place second X) during the bot delay [PRD-005-C4]', async ({ page }) => {
-  await page.goto('/');
-
-  const idx0 = await firstEmptyIndex(page);
-  await cells(page).nth(idx0).click();
-
-  // Immediately after tap, try to click the next empty cell — board should be disabled
-  const idx1 = await firstEmptyIndex(page);
-  if (idx1 !== -1) {
-    await cells(page).nth(idx1).click({ force: false }).catch(() => {});
-  }
-
-  // X count must still be 1 (second click was blocked)
-  const xCountImmediate = await countMark(page, 'X');
-  expect(xCountImmediate).toBe(1);
-
-  // Wait for bot to place O
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 2000 }
-  );
-
-  await page.screenshot({ path: 'tests/J-28/screenshots/08-disabled-during-delay.png' });
-});
