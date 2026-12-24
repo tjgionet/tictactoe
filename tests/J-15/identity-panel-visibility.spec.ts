@@ -85,7 +85,7 @@ async function forceDraw(page: import('@playwright/test').Page) {
 
 // ── Criterion 1 & 2: Panel is visible before and during (after first move) the game ─
 
-test('identity panel is visible before the first move [J-15#1]', async ({ page }) => {
+test('identity panel is visible before the first move [PRD-003-C6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -100,7 +100,7 @@ test('identity panel is visible before the first move [J-15#1]', async ({ page }
   await page.screenshot({ path: 'tests/J-15/screenshots/01-panel-before-first-move.png', fullPage: true });
 });
 
-test('identity panel is NOT hidden when the first move is made [J-15#2]', async ({ page }) => {
+test('identity panel is NOT hidden when the first move is made [PRD-003-C7]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -122,7 +122,7 @@ test('identity panel is NOT hidden when the first move is made [J-15#2]', async 
   await page.screenshot({ path: 'tests/J-15/screenshots/02-panel-after-first-move.png', fullPage: true });
 });
 
-test('identity panel remains visible during ongoing play (multiple moves) [J-15#1]', async ({ page }) => {
+test('identity panel remains visible during ongoing play (multiple moves) [PRD-003-C6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -153,7 +153,7 @@ test('identity panel remains visible during ongoing play (multiple moves) [J-15#
 
 // ── Criterion 3: Panel is NOT hidden when the game ends (win) ────────────────
 
-test('identity panel is NOT hidden or removed when the game ends with a player win [J-15#3]', async ({ page }) => {
+test('identity panel is NOT hidden or removed when the game ends with a player win [PRD-003-C8]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -174,7 +174,7 @@ test('identity panel is NOT hidden or removed when the game ends with a player w
   await page.screenshot({ path: 'tests/J-15/screenshots/05-panel-visible-after-player-win.png', fullPage: true });
 });
 
-test('identity panel is NOT hidden or removed when the game ends with a bot win [J-15#3]', async ({ page }) => {
+test('identity panel is NOT hidden or removed when the game ends with a bot win [PRD-003-C8]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -194,7 +194,7 @@ test('identity panel is NOT hidden or removed when the game ends with a bot win 
   await page.screenshot({ path: 'tests/J-15/screenshots/06-panel-visible-after-bot-win.png', fullPage: true });
 });
 
-test('identity panel is NOT hidden or removed when the game ends in a draw [J-15#3]', async ({ page }) => {
+test('identity panel is NOT hidden or removed when the game ends in a draw [PRD-003-C8]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -217,7 +217,7 @@ test('identity panel is NOT hidden or removed when the game ends in a draw [J-15
 
 // ── Criterion 1: Panel is visible at page load AND after play-again ───────────
 
-test('identity panel is visible after play-again, before next first move [J-15#1]', async ({ page }) => {
+test('identity panel is visible after play-again, before next first move [PRD-003-C6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -241,7 +241,7 @@ test('identity panel is visible after play-again, before next first move [J-15#1
 
 // ── The panel is not hidden by display:none or visibility:hidden ─────────────
 
-test('panel display/visibility CSS is not "none" or "hidden" at any game state [J-15#1]', async ({ page }) => {
+test('panel display/visibility CSS is not "none" or "hidden" at any game state [PRD-003-C6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -286,7 +286,7 @@ test('panel display/visibility CSS is not "none" or "hidden" at any game state [
 
 // ── Criterion 4: Fully visible on 375×667 px viewport at all game states ─────
 
-test('panel fits within viewport width (no horizontal overflow) before first move [J-15#4]', async ({ page }) => {
+test('panel fits within viewport width (no horizontal overflow) before first move [PRD-003-C9]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -303,7 +303,7 @@ test('panel fits within viewport width (no horizontal overflow) before first mov
   await page.screenshot({ path: 'tests/J-15/screenshots/12-panel-fits-viewport-before.png', fullPage: true });
 });
 
-test('panel fits within viewport width (no horizontal overflow) during play [J-15#4]', async ({ page }) => {
+test('panel fits within viewport width (no horizontal overflow) during play [PRD-003-C9]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -322,7 +322,7 @@ test('panel fits within viewport width (no horizontal overflow) during play [J-1
   await page.screenshot({ path: 'tests/J-15/screenshots/13-panel-fits-viewport-during.png', fullPage: true });
 });
 
-test('panel fits within viewport width (no horizontal overflow) after game ends [J-15#4]', async ({ page }) => {
+test('panel fits within viewport width (no horizontal overflow) after game ends [PRD-003-C9]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -343,7 +343,7 @@ test('panel fits within viewport width (no horizontal overflow) after game ends 
  * Full-page scrollWidth must not exceed viewport width, meaning no horizontal
  * scroll is needed to see the panel (or any content) at any game state.
  */
-test('page has no horizontal scroll at any game state on 375×667 viewport [J-15#4]', async ({ page }) => {
+test('page has no horizontal scroll at any game state on 375×667 viewport [PRD-003-C9]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
 
   // Before first move
@@ -373,7 +373,7 @@ test('page has no horizontal scroll at any game state on 375×667 viewport [J-15
  * on 375×667 without vertical scroll, so the player does not need to scroll to
  * find any element (the full page should be at most 667 px tall).
  */
-test('page fits within viewport height at all game states on 375×667 (no vertical scroll needed) [J-15#4]', async ({ page }) => {
+test('page fits within viewport height at all game states on 375×667 (no vertical scroll needed) [PRD-003-C9]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
 
   // Before first move
@@ -400,7 +400,7 @@ test('page fits within viewport height at all game states on 375×667 (no vertic
 
 // ── The panel element must remain in the DOM at all times ────────────────────
 
-test('identity panel element stays in the DOM after first move [J-15#2]', async ({ page }) => {
+test('identity panel element stays in the DOM after first move [PRD-003-C7]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 
@@ -416,7 +416,7 @@ test('identity panel element stays in the DOM after first move [J-15#2]', async 
   await page.screenshot({ path: 'tests/J-15/screenshots/21-panel-in-dom-after-move.png', fullPage: true });
 });
 
-test('identity panel element stays in the DOM after game ends [J-15#3]', async ({ page }) => {
+test('identity panel element stays in the DOM after game ends [PRD-003-C8]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 

@@ -22,7 +22,7 @@ const cellLocator = (page: import('@playwright/test').Page) =>
   page.locator('[data-testid="cell"]');
 
 // ── Criterion 1: Before the first move the UI shows X goes first with a picture icon ──
-test('before first move: turn indicator shows X icon (not only text) [J-8#1]', async ({ page }) => {
+test('before first move: turn indicator shows X icon (not only text) [PRD-002-C5]', async ({ page }) => {
   await page.goto('/');
   const indicator = page.locator('[data-testid="turn-indicator"]');
 
@@ -41,7 +41,7 @@ test('before first move: turn indicator shows X icon (not only text) [J-8#1]', a
 });
 
 // ── Criterion 2: After each move the turn indicator updates ──
-test('after player move (X): turn indicator updates to show O icon [J-8#2]', async ({ page }) => {
+test('after player move (X): turn indicator updates to show O icon [PRD-002-C6]', async ({ page }) => {
   await page.goto('/');
   const cells = cellLocator(page);
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -60,7 +60,7 @@ test('after player move (X): turn indicator updates to show O icon [J-8#2]', asy
   await page.screenshot({ path: path.join(SCREENSHOTS, '02-after-player-move-indicator-updated.png') });
 });
 
-test('turn indicator shows O icon while bot is thinking / after player X move [J-8#2]', async ({ page }) => {
+test('turn indicator shows O icon while bot is thinking / after player X move [PRD-002-C6]', async ({ page }) => {
   await page.goto('/');
   const cells = cellLocator(page);
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -80,7 +80,7 @@ test('turn indicator shows O icon while bot is thinking / after player X move [J
 });
 
 // ── Criterion 3: Turn indicator visible at all times during active game ──
-test('turn indicator is visible throughout an active game [J-8#3]', async ({ page }) => {
+test('turn indicator is visible throughout an active game [PRD-002-C7]', async ({ page }) => {
   await page.goto('/');
   const cells = cellLocator(page);
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -114,7 +114,7 @@ test('turn indicator is visible throughout an active game [J-8#3]', async ({ pag
 });
 
 // ── Criterion 4: When game ends the turn indicator is hidden / no 'your turn' icon ──
-test('turn indicator is hidden or emptied after a win [J-8#4]', async ({ page }) => {
+test('turn indicator is hidden or emptied after a win [PRD-002-C8]', async ({ page }) => {
   await page.goto('/');
 
   // Force a win by using the exposed game utilities to manipulate the board,
@@ -169,7 +169,7 @@ test('turn indicator is hidden or emptied after a win [J-8#4]', async ({ page })
   expect(svgCount).toBe(0);
 });
 
-test('turn indicator is hidden or emptied after a draw [J-8#4]', async ({ page }) => {
+test('turn indicator is hidden or emptied after a draw [PRD-002-C8]', async ({ page }) => {
   await page.goto('/');
 
   // Fill the board to draw: X, O, X, O, X, O, O, X, O (or any draw)
@@ -226,7 +226,7 @@ test('turn indicator is hidden or emptied after a draw [J-8#4]', async ({ page }
 });
 
 // ── Criterion 5: X icon and O icon differ in shape (colour-blind accessible) ──
-test('X icon and O icon in turn indicator differ in SVG shape [J-8#5]', async ({ page }) => {
+test('X icon and O icon in turn indicator differ in SVG shape [PRD-002-C9]', async ({ page }) => {
   await page.goto('/');
   const cells = cellLocator(page);
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -254,7 +254,7 @@ test('X icon and O icon in turn indicator differ in SVG shape [J-8#5]', async ({
 });
 
 // ── Additional: turn indicator updates back to X after bot move ──
-test('turn indicator shows X icon after bot completes its move [J-8#2]', async ({ page }) => {
+test('turn indicator shows X icon after bot completes its move [PRD-002-C6]', async ({ page }) => {
   await page.goto('/');
   const cells = cellLocator(page);
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -280,7 +280,7 @@ test('turn indicator shows X icon after bot completes its move [J-8#2]', async (
 });
 
 // ── Additional: after new game, turn indicator resets to X icon ──
-test('after new game, turn indicator resets to show X icon [J-8#1]', async ({ page }) => {
+test('after new game, turn indicator resets to show X icon [PRD-002-C5]', async ({ page }) => {
   await page.goto('/');
   const cells = cellLocator(page);
   const indicator = page.locator('[data-testid="turn-indicator"]');

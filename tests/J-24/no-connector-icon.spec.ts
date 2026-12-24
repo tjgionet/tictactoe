@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 
 const VIEWPORT = { width: 375, height: 667 };
 
-test('nothing between the two player-mark pairs draws a picture or shows text [J-24#1]', async ({ page }) => {
+test('nothing between the two player-mark pairs draws a picture or shows text [PRD-004-C13]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await page.goto('/');
 

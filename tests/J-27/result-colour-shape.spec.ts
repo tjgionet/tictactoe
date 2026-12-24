@@ -158,7 +158,7 @@ function maxCornerRadius(style: ElementStyle): number {
 
 test.describe('J-27 Criterion A – colour distinction', () => {
 
-  test('child wins: result background colour ≠ button background colour [J-27#1, J-27#3]', async ({ page }) => {
+  test('child wins: result background colour ≠ button background colour [PRD-004-C27, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachChildWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/A1-child-win-colours.png`, fullPage: true });
@@ -172,7 +172,7 @@ test.describe('J-27 Criterion A – colour distinction', () => {
     ).not.toBe(btnStyle.backgroundColor);
   });
 
-  test('robot wins: result background colour ≠ button background colour [J-27#1, J-27#3]', async ({ page }) => {
+  test('robot wins: result background colour ≠ button background colour [PRD-004-C27, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachRobotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/A2-robot-win-colours.png`, fullPage: true });
@@ -186,7 +186,7 @@ test.describe('J-27 Criterion A – colour distinction', () => {
     ).not.toBe(btnStyle.backgroundColor);
   });
 
-  test('draw: result background colour ≠ button background colour [J-27#1, J-27#3]', async ({ page }) => {
+  test('draw: result background colour ≠ button background colour [PRD-004-C27, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/A3-draw-colours.png`, fullPage: true });
@@ -200,7 +200,7 @@ test.describe('J-27 Criterion A – colour distinction', () => {
     ).not.toBe(btnStyle.backgroundColor);
   });
 
-  test('child wins: result foreground colour ≠ button foreground colour OR backgrounds already differ [J-27#1, J-27#3]', async ({ page }) => {
+  test('child wins: result foreground colour ≠ button foreground colour OR backgrounds already differ [PRD-004-C27, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachChildWin(page);
 
@@ -219,7 +219,7 @@ test.describe('J-27 Criterion A – colour distinction', () => {
     ).toBe(true);
   });
 
-  test('robot wins: result foreground colour ≠ button foreground colour OR backgrounds already differ [J-27#1, J-27#3]', async ({ page }) => {
+  test('robot wins: result foreground colour ≠ button foreground colour OR backgrounds already differ [PRD-004-C27, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachRobotWin(page);
 
@@ -232,7 +232,7 @@ test.describe('J-27 Criterion A – colour distinction', () => {
     expect(backgroundsDiffer || foregroundsDiffer).toBe(true);
   });
 
-  test('draw: result foreground colour ≠ button foreground colour OR backgrounds already differ [J-27#1, J-27#3]', async ({ page }) => {
+  test('draw: result foreground colour ≠ button foreground colour OR backgrounds already differ [PRD-004-C27, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
 
@@ -282,7 +282,7 @@ test.describe('J-27 Criterion B – shape distinction', () => {
     return false;
   }
 
-  test('child wins: result picture area and play-again button have different shapes [J-27#2, J-27#3]', async ({ page }) => {
+  test('child wins: result picture area and play-again button have different shapes [PRD-004-C28, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachChildWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/B1-child-win-shapes.png`, fullPage: true });
@@ -301,7 +301,7 @@ test.describe('J-27 Criterion B – shape distinction', () => {
     ).toBe(true);
   });
 
-  test('robot wins: result picture area and play-again button have different shapes [J-27#2, J-27#3]', async ({ page }) => {
+  test('robot wins: result picture area and play-again button have different shapes [PRD-004-C28, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachRobotWin(page);
     await page.screenshot({ path: `${SCREENSHOTS}/B2-robot-win-shapes.png`, fullPage: true });
@@ -319,7 +319,7 @@ test.describe('J-27 Criterion B – shape distinction', () => {
     ).toBe(true);
   });
 
-  test('draw: result picture area and play-again button have different shapes [J-27#2, J-27#3]', async ({ page }) => {
+  test('draw: result picture area and play-again button have different shapes [PRD-004-C28, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
     await page.screenshot({ path: `${SCREENSHOTS}/B3-draw-shapes.png`, fullPage: true });
@@ -337,7 +337,7 @@ test.describe('J-27 Criterion B – shape distinction', () => {
     ).toBe(true);
   });
 
-  test('child wins: button border-radius value differs from result border-radius value [J-27#2, J-27#3]', async ({ page }) => {
+  test('child wins: button border-radius value differs from result border-radius value [PRD-004-C28, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachChildWin(page);
 
@@ -394,7 +394,7 @@ test.describe('J-27 Criterion B – shape distinction', () => {
 
 test.describe('J-27 Criterion C – distinction holds in all three states', () => {
 
-  test('all three states: result and button differ in both colour and shape [J-27#1, J-27#2, J-27#3]', async ({ page }) => {
+  test('all three states: result and button differ in both colour and shape [PRD-004-C27, PRD-004-C28, PRD-004-C29]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
 
     const outcomes: Array<{ name: string; reach: (p: import('@playwright/test').Page) => Promise<void> }> = [

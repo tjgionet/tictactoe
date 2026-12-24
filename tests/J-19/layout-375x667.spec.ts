@@ -75,7 +75,7 @@ async function reachGameOver(page: import('@playwright/test').Page) {
 
 test.describe('J-19: Fit board and play-again on 375×667 without scrolling', () => {
 
-  test('1. Before first move: board, identity panel, and turn indicator are fully visible without scrolling [J-19#1, J-19#4]', async ({ page }) => {
+  test('1. Before first move: board, identity panel, and turn indicator are fully visible without scrolling [PRD-003-C21, PRD-003-C24]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // Pin Math.random before navigation so the page script picks it up.
     await page.addInitScript(() => { Math.random = () => 0; });
@@ -116,7 +116,7 @@ test.describe('J-19: Fit board and play-again on 375×667 without scrolling', ()
     await page.screenshot({ path: 'tests/J-19/screenshots/01-before-first-move.png', fullPage: false });
   });
 
-  test('2. During play: board, identity panel, and turn indicator remain fully visible without scrolling [J-19#2, J-19#4]', async ({ page }) => {
+  test('2. During play: board, identity panel, and turn indicator remain fully visible without scrolling [PRD-003-C22, PRD-003-C24]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto('/');
@@ -160,7 +160,7 @@ test.describe('J-19: Fit board and play-again on 375×667 without scrolling', ()
     await page.screenshot({ path: 'tests/J-19/screenshots/02-during-play.png', fullPage: false });
   });
 
-  test('3. After game ends: board, play-again button, and identity panel are all visible without scrolling [J-19#3]', async ({ page }) => {
+  test('3. After game ends: board, play-again button, and identity panel are all visible without scrolling [PRD-003-C23]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto('/');
@@ -202,7 +202,7 @@ test.describe('J-19: Fit board and play-again on 375×667 without scrolling', ()
     await page.screenshot({ path: 'tests/J-19/screenshots/03-after-game-over.png', fullPage: false });
   });
 
-  test('4. After game ends: player-identity panel and turn indicator both fully visible without scrolling [J-19#4]', async ({ page }) => {
+  test('4. After game ends: player-identity panel and turn indicator both fully visible without scrolling [PRD-003-C24]', async ({ page }) => {
     // The turn indicator hides when game is over (per src/main.ts), so we
     // also check the state before the game ends where it must be visible,
     // and verify the identity panel is always visible (both game states).
@@ -252,7 +252,7 @@ test.describe('J-19: Fit board and play-again on 375×667 without scrolling', ()
     expect(dims.scrollHeight, 'content height <= viewport height').toBeLessThanOrEqual(VIEWPORT.height + 1);
   });
 
-  test('5. Horizontal overflow does not exist at any game state [J-19#1, J-19#2]', async ({ page }) => {
+  test('5. Horizontal overflow does not exist at any game state [PRD-003-C21, PRD-003-C22]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto('/');

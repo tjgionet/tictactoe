@@ -50,7 +50,7 @@ function plainWords(text: string): string[] {
 // Criterion 1 – Picture of the current player appears in the indicator
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('turn indicator shows child picture (emoji) alongside X mark before first move [J-14#1]', async ({ page }) => {
+test('turn indicator shows child picture (emoji) alongside X mark before first move [PRD-003-C1]', async ({ page }) => {
   await page.goto('/');
   const indicator = page.locator('[data-testid="turn-indicator"]');
   await expect(indicator).toBeVisible();
@@ -73,7 +73,7 @@ test('turn indicator shows child picture (emoji) alongside X mark before first m
   expect(svgLineCount).toBeGreaterThanOrEqual(2);
 });
 
-test('turn indicator shows robot picture (emoji) alongside O mark after player X move [J-14#1]', async ({ page }) => {
+test('turn indicator shows robot picture (emoji) alongside O mark after player X move [PRD-003-C1]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -101,7 +101,7 @@ test('turn indicator shows robot picture (emoji) alongside O mark after player X
 // Criterion 2 – No word such as 'Turn:' appears in the indicator
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('turn indicator contains no words before the first move (X turn) [J-14#2]', async ({ page }) => {
+test('turn indicator contains no words before the first move (X turn) [PRD-003-C2]', async ({ page }) => {
   await page.goto('/');
   const indicator = page.locator('[data-testid="turn-indicator"]');
   await expect(indicator).toBeVisible();
@@ -114,7 +114,7 @@ test('turn indicator contains no words before the first move (X turn) [J-14#2]',
   expect(words).toHaveLength(0);
 });
 
-test('turn indicator contains no words after player X move (O turn) [J-14#2]', async ({ page }) => {
+test('turn indicator contains no words after player X move (O turn) [PRD-003-C2]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -128,7 +128,7 @@ test('turn indicator contains no words after player X move (O turn) [J-14#2]', a
   expect(words).toHaveLength(0);
 });
 
-test('turn indicator contains no words after bot has moved (X turn again) [J-14#2]', async ({ page }) => {
+test('turn indicator contains no words after bot has moved (X turn again) [PRD-003-C2]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -157,7 +157,7 @@ test('turn indicator contains no words after bot has moved (X turn again) [J-14#
 // Criterion 3 – The mark appears exactly once (not as SVG + adjacent letter)
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (X turn) [J-14#3]', async ({ page }) => {
+test('the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (X turn) [PRD-003-C3]', async ({ page }) => {
   await page.goto('/');
   const indicator = page.locator('[data-testid="turn-indicator"]');
   await expect(indicator).toBeVisible();
@@ -197,7 +197,7 @@ test('the mark symbol is not duplicated as both an SVG shape and a visible lette
   expect(visibleLetterXCount).toBe(0);
 });
 
-test('the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (O turn) [J-14#3]', async ({ page }) => {
+test('the mark symbol is not duplicated as both an SVG shape and a visible letter beside it (O turn) [PRD-003-C3]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -237,7 +237,7 @@ test('the mark symbol is not duplicated as both an SVG shape and a visible lette
 // Criterion 4 – Indicator updates correctly when turn changes
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('indicator shows child picture + X SVG before first move, then robot picture + O SVG after player move [J-14#4]', async ({ page }) => {
+test('indicator shows child picture + X SVG before first move, then robot picture + O SVG after player move [PRD-003-C4]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -274,7 +274,7 @@ test('indicator shows child picture + X SVG before first move, then robot pictur
   await page.screenshot({ path: path.join(SCREENSHOTS, '09-after-player-move-o-indicator.png') });
 });
 
-test('indicator reverts to child picture + X SVG after bot completes its move [J-14#4]', async ({ page }) => {
+test('indicator reverts to child picture + X SVG after bot completes its move [PRD-003-C4]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -305,7 +305,7 @@ test('indicator reverts to child picture + X SVG after bot completes its move [J
   await page.screenshot({ path: path.join(SCREENSHOTS, '10-after-bot-move-x-indicator.png') });
 });
 
-test('indicator is hidden when game is over (no picture or mark shown) [J-14#4]', async ({ page }) => {
+test('indicator is hidden when game is over (no picture or mark shown) [PRD-003-C4]', async ({ page }) => {
   // Pin Math.random so bot always picks index 0 of remaining empty cells.
   await page.addInitScript(() => {
     Math.random = () => 0;
@@ -371,7 +371,7 @@ test('indicator is hidden when game is over (no picture or mark shown) [J-14#4]'
   // If not visible, the criterion is satisfied
 });
 
-test('indicator resets to child picture + X SVG after play-again [J-14#4]', async ({ page }) => {
+test('indicator resets to child picture + X SVG after play-again [PRD-003-C4]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -406,7 +406,7 @@ test('indicator resets to child picture + X SVG after play-again [J-14#4]', asyn
 // Criterion 5 – Distinguishable without colour (greyscale / no red-blue)
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('child-player indicator and bot-player indicator differ in shape (greyscale-safe) [J-14#5]', async ({ page }) => {
+test('child-player indicator and bot-player indicator differ in shape (greyscale-safe) [PRD-003-C5]', async ({ page }) => {
   await page.goto('/');
   const cells = page.locator('[data-testid="cell"]');
   const indicator = page.locator('[data-testid="turn-indicator"]');
@@ -451,7 +451,7 @@ test('child-player indicator and bot-player indicator differ in shape (greyscale
   expect(xIndicatorText).not.toBe(oIndicatorText);
 });
 
-test('indicator picture and mark are both rendered with positive size (not hidden) [J-14#1]', async ({ page }) => {
+test('indicator picture and mark are both rendered with positive size (not hidden) [PRD-003-C1]', async ({ page }) => {
   await page.goto('/');
   const indicator = page.locator('[data-testid="turn-indicator"]');
   await expect(indicator).toBeVisible();
@@ -472,7 +472,7 @@ test('indicator picture and mark are both rendered with positive size (not hidde
   await page.screenshot({ path: path.join(SCREENSHOTS, '15-positive-size-both.png') });
 });
 
-test('the player-picture emoji has positive rendered size within the indicator (not zero-size hidden) [J-14#1]', async ({ page }) => {
+test('the player-picture emoji has positive rendered size within the indicator (not zero-size hidden) [PRD-003-C1]', async ({ page }) => {
   await page.goto('/');
   const indicator = page.locator('[data-testid="turn-indicator"]');
   await expect(indicator).toBeVisible();

@@ -113,7 +113,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   // ── Criterion: A win is detected for any row, column, or diagonal ──
   // We test the row case explicitly; logic unit test covers all lines.
 
-  test('player win via top row shows win announcement [J-5#2]', async ({ page }) => {
+  test('player win via top row shows win announcement [PRD-001-C25]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     await expect(announcement).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: The child winning displays a clear win message ──
-  test('win message is child-friendly for player win [J-5#2]', async ({ page }) => {
+  test('win message is child-friendly for player win [PRD-001-C25]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     const text = (await announcement.textContent()) ?? '';
@@ -131,7 +131,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: The bot winning displays a clear loss message ──
-  test('bot win shows loss message [J-5#3]', async ({ page }) => {
+  test('bot win shows loss message [PRD-001-C26]', async ({ page }) => {
     await forceBotWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     await expect(announcement).toBeVisible();
@@ -141,7 +141,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: All nine cells filled with no winner → draw message ──
-  test('draw shows draw message [J-5#4]', async ({ page }) => {
+  test('draw shows draw message [PRD-001-C27]', async ({ page }) => {
     await forceDraw(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     await expect(announcement).toBeVisible();
@@ -151,7 +151,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Simple language appropriate for a 5-year-old ──
-  test('win message does not contain long words (5-year-old language) [J-5#5]', async ({ page }) => {
+  test('win message does not contain long words (5-year-old language) [PRD-001-C28]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     const text = (await announcement.textContent()) ?? '';
@@ -164,7 +164,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Text at least 24 px in height in a visually prominent area ──
-  test('result announcement text is at least 24px tall [J-5#6]', async ({ page }) => {
+  test('result announcement text is at least 24px tall [PRD-001-C29]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     const box = await announcement.boundingBox();
@@ -179,7 +179,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Each result state has a visually distinct treatment ──
-  test('win, loss, and draw announcements have different data-result values [J-5#7]', async ({ page }) => {
+  test('win, loss, and draw announcements have different data-result values [PRD-001-C30]', async ({ page }) => {
     // Win state
     await forcePlayerWin(page);
     const winResult = await page.locator('[data-testid="result-announcement"]').getAttribute('data-result');
@@ -205,7 +205,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
     await page.screenshot({ path: 'tests/J-5/screenshots/distinct-draw.png', fullPage: true });
   });
 
-  test('win announcement has different background or color from loss announcement [J-5#7]', async ({ page }) => {
+  test('win announcement has different background or color from loss announcement [PRD-001-C30]', async ({ page }) => {
     await forcePlayerWin(page);
     const winBg = await page.locator('[data-testid="result-announcement"]').evaluate(
       (el) => getComputedStyle(el).backgroundColor
@@ -227,7 +227,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Board becomes non-interactive after result ──
-  test('board cells are non-interactive after player win [J-5#8]', async ({ page }) => {
+  test('board cells are non-interactive after player win [PRD-001-C31]', async ({ page }) => {
     await forcePlayerWin(page);
     // Record board state
     const cells = page.locator('[data-testid="cell"]');
@@ -249,7 +249,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
     await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive.png', fullPage: true });
   });
 
-  test('board cells are non-interactive after bot win [J-5#8]', async ({ page }) => {
+  test('board cells are non-interactive after bot win [PRD-001-C31]', async ({ page }) => {
     await forceBotWin(page);
     const cells = page.locator('[data-testid="cell"]');
     const marksBefore: string[] = [];
@@ -269,7 +269,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
     await page.screenshot({ path: 'tests/J-5/screenshots/board-non-interactive-loss.png', fullPage: true });
   });
 
-  test('board cells are non-interactive after draw [J-5#8]', async ({ page }) => {
+  test('board cells are non-interactive after draw [PRD-001-C31]', async ({ page }) => {
     await forceDraw(page);
     const cells = page.locator('[data-testid="cell"]');
     // All cells should be filled in a draw; clicking any should not error or change state
@@ -283,7 +283,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Winning cells are visually highlighted ──
-  test('winning cells have data-winning="true" attribute [J-5#9]', async ({ page }) => {
+  test('winning cells have data-winning="true" attribute [PRD-001-C32]', async ({ page }) => {
     await forcePlayerWin(page);
     const cells = page.locator('[data-testid="cell"]');
     // Top row (0,1,2) should be highlighted
@@ -295,14 +295,14 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
     await page.screenshot({ path: 'tests/J-5/screenshots/winning-cells-highlighted.png', fullPage: true });
   });
 
-  test('exactly three cells are highlighted as winning [J-5#9]', async ({ page }) => {
+  test('exactly three cells are highlighted as winning [PRD-001-C32]', async ({ page }) => {
     await forcePlayerWin(page);
     const winningCells = page.locator('[data-testid="cell"][data-winning="true"]');
     await expect(winningCells).toHaveCount(3);
     await page.screenshot({ path: 'tests/J-5/screenshots/exactly-three-winning.png', fullPage: true });
   });
 
-  test('winning cells look visually distinct from non-winning cells [J-5#9]', async ({ page }) => {
+  test('winning cells look visually distinct from non-winning cells [PRD-001-C32]', async ({ page }) => {
     await forcePlayerWin(page);
     const cells = page.locator('[data-testid="cell"]');
     // Winning cell (index 0) should have a different style than a non-winning non-empty cell
@@ -328,7 +328,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Non-colour visual property distinguishes winning cells ──
-  test('winning cells have a non-colour visual distinction (border/outline/shadow) [J-5#11]', async ({ page }) => {
+  test('winning cells have a non-colour visual distinction (border/outline/shadow) [PRD-001-C34]', async ({ page }) => {
     await forcePlayerWin(page);
     const cells = page.locator('[data-testid="cell"]');
     // Winning cell must have at least one of: distinct border-width, outline, box-shadow, transform
@@ -366,7 +366,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Result announcement remains visible until rematch/new-game tapped ──
-  test('result announcement persists and does not auto-dismiss [J-5#10]', async ({ page }) => {
+  test('result announcement persists and does not auto-dismiss [PRD-001-C33]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     await expect(announcement).toBeVisible();
@@ -376,7 +376,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
     await page.screenshot({ path: 'tests/J-5/screenshots/announcement-persists.png', fullPage: true });
   });
 
-  test('result announcement disappears after tapping rematch/new-game [J-5#10]', async ({ page }) => {
+  test('result announcement disappears after tapping rematch/new-game [PRD-001-C33]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     await expect(announcement).toBeVisible();
@@ -392,7 +392,7 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
   });
 
   // ── Criterion: Announcement area is prominent ──
-  test('result announcement is in a prominent area (large bounding box) [J-5#6]', async ({ page }) => {
+  test('result announcement is in a prominent area (large bounding box) [PRD-001-C29]', async ({ page }) => {
     await forcePlayerWin(page);
     const announcement = page.locator('[data-testid="result-announcement"]');
     const box = await announcement.boundingBox();
