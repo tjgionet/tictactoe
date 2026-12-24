@@ -23,6 +23,9 @@
 import { test, expect } from '@playwright/test';
 import * as fs from 'node:fs';
 
+// From tests/J-24/no-connector-icon.spec.ts, added by the owner (ADR-0028), now a case of PRD-004-C13's test.
+const VIEWPORT_NC = { width: 375, height: 667 };
+
 const SCREENSHOTS = 'tests/J-24/screenshots';
 
 test.beforeAll(() => {
@@ -175,126 +178,173 @@ async function reachDraw(page: import('@playwright/test').Page) {
 
 test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
 
-  test('identity panel has no visible "vs" text between the player pairs [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+  test('no connector of any kind appears between the two player-mark pairs [PRD-004-C13]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'identity panel has no visible "vs" text between the player pairs', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/01-no-vs-initial.png`, fullPage: true });
+        await page.screenshot({ path: `${SCREENSHOTS}/01-no-vs-initial.png`, fullPage: true });
 
-    const tokens = await visibleTokensInPanel(page);
-    for (const token of tokens) {
-      const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
-      expect(word, `Found forbidden connector word "${word}" in identity panel`).not.toBe('vs');
+        const tokens = await visibleTokensInPanel(page);
+        for (const token of tokens) {
+          const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
+          expect(word, `Found forbidden connector word "${word}" in identity panel`).not.toBe('vs');
+        }
+      } },
+      { name: 'identity panel has no visible "=" symbol between the player pairs', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        await page.screenshot({ path: `${SCREENSHOTS}/02-no-equals.png`, fullPage: true });
+
+        const tokens = await visibleTokensInPanel(page);
+        for (const token of tokens) {
+          expect(token, `Found "=" in identity panel token "${token}"`).not.toContain('=');
+        }
+      } },
+      { name: 'identity panel has no visible arrow characters (→, →, >, =>, etc.) between pairs', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        await page.screenshot({ path: `${SCREENSHOTS}/03-no-arrow.png`, fullPage: true });
+
+        const tokens = await visibleTokensInPanel(page);
+        // Arrow-like connectors
+        const arrowPatterns = ['->', '=>', '→', '→', '>', '»'];
+        for (const token of tokens) {
+          for (const arrow of arrowPatterns) {
+            expect(token, `Found arrow connector "${arrow}" in identity panel`).not.toContain(arrow);
+          }
+        }
+      } },
+      { name: 'the .identity-vs element (if present) does NOT render any connector text', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        const vsEl = page.locator('[data-testid="identity-panel"] .identity-vs').first();
+        const vsCount = await vsEl.count();
+
+        await page.screenshot({ path: `${SCREENSHOTS}/04-vs-element.png`, fullPage: true });
+
+        if (vsCount > 0 && await vsEl.isVisible()) {
+          // The element may exist as a visual divider (e.g. spacing or SVG graphic)
+          // but must NOT render connector text
+          const vsText = await vsEl.innerText();
+          expect(vsText.toLowerCase().trim(), '.identity-vs must not show "vs" text').not.toBe('vs');
+          expect(vsText.trim(), '.identity-vs must not show "=" text').not.toBe('=');
+          expect(vsText.trim(), '.identity-vs must not show arrow text').not.toMatch(/^(->|=>|→|>)$/);
+        }
+      } },
+      { name: 'no readable multi-letter word (connector) is visible in the panel', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        await page.screenshot({ path: `${SCREENSHOTS}/05-no-words.png`, fullPage: true });
+
+        const tokens = await visibleTokensInPanel(page);
+        // Multi-letter alphabetic words are connector candidates — none should appear
+        const forbiddenMultiLetterWords = tokens
+          .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+          .filter(w => w.length > 1);
+
+        expect(
+          forbiddenMultiLetterWords,
+          'Identity panel must have no visible multi-letter words (connector symbols)'
+        ).toHaveLength(0);
+      } },
+      { name: 'no connector symbol appears mid-game (after a move is made)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
+
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
+        await page.waitForTimeout(400);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/06-no-connector-mid-game.png`, fullPage: true });
+
+        const tokens = await visibleTokensInPanel(page);
+        for (const token of tokens) {
+          const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
+          expect(word).not.toBe('vs');
+          expect(token).not.toContain('=');
+        }
+        const forbiddenMultiLetterWords = tokens
+          .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+          .filter(w => w.length > 1);
+        expect(forbiddenMultiLetterWords).toHaveLength(0);
+      } },
+      { name: 'no connector symbol appears after game ends', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/07-no-connector-after-win.png`, fullPage: true });
+
+        const tokens = await visibleTokensInPanel(page);
+        for (const token of tokens) {
+          const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
+          expect(word).not.toBe('vs');
+          expect(token).not.toContain('=');
+        }
+        const forbiddenMultiLetterWords = tokens
+          .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
+          .filter(w => w.length > 1);
+        expect(forbiddenMultiLetterWords).toHaveLength(0);
+      } },
+      { name: 'nothing between the two player-mark pairs draws a picture or shows text (was tests/J-24/no-connector-icon.spec.ts)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT_NC);
+      await page.goto('/');
+
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
+
+      const between = await panel.evaluate((el) => {
+        const x = el.querySelector('[data-player-mark="X"]');
+        const o = el.querySelector('[data-bot-mark="O"]');
+        if (!x || !o) return { error: 'missing a player card' };
+        const [first, last] = x.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING ? [x, o] : [o, x];
+        const found: string[] = [];
+        // Every node after the first card and before the second, at any depth, that is not inside either card.
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+        let inside = false;
+        for (let n: Node | null = walker.currentNode; n; n = walker.nextNode()) {
+          if (n === last) break;
+          if (n === first) { inside = true; continue; }
+          if (!inside || first.contains(n)) continue;
+          if (n.nodeType === Node.TEXT_NODE) {
+            if ((n.textContent ?? '').trim() !== '') found.push(`text ${JSON.stringify(n.textContent!.trim())}`);
+            continue;
+          }
+          const e = n as Element;
+          const style = getComputedStyle(e);
+          if (style.display === 'none' || style.visibility === 'hidden') continue;
+          if (/^(svg|img|canvas|picture|object|embed)$/i.test(e.tagName)) found.push(`<${e.tagName.toLowerCase()}> in ${e.parentElement?.className || e.parentElement?.tagName}`);
+          for (const pseudo of ['::before', '::after']) {
+            const c = getComputedStyle(e, pseudo).content;
+            if (c && c !== 'none' && c !== 'normal' && c !== '""' && c !== "''") found.push(`${pseudo} content ${c}`);
+          }
+        }
+        return { found };
+      });
+
+      expect(between.error, between.error).toBeUndefined();
+      expect(between.found, `between the pairs: ${between.found?.join('; ')}`).toEqual([]);
+      await panel.screenshot({ path: 'tests/J-24/screenshots/no-connector-icon.png' });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-  });
-
-  test('identity panel has no visible "=" symbol between the player pairs [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    await page.screenshot({ path: `${SCREENSHOTS}/02-no-equals.png`, fullPage: true });
-
-    const tokens = await visibleTokensInPanel(page);
-    for (const token of tokens) {
-      expect(token, `Found "=" in identity panel token "${token}"`).not.toContain('=');
-    }
-  });
-
-  test('identity panel has no visible arrow characters (→, →, >, =>, etc.) between pairs [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    await page.screenshot({ path: `${SCREENSHOTS}/03-no-arrow.png`, fullPage: true });
-
-    const tokens = await visibleTokensInPanel(page);
-    // Arrow-like connectors
-    const arrowPatterns = ['->', '=>', '→', '→', '>', '»'];
-    for (const token of tokens) {
-      for (const arrow of arrowPatterns) {
-        expect(token, `Found arrow connector "${arrow}" in identity panel`).not.toContain(arrow);
-      }
-    }
-  });
-
-  test('the .identity-vs element (if present) does NOT render any connector text [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    const vsEl = page.locator('[data-testid="identity-panel"] .identity-vs').first();
-    const vsCount = await vsEl.count();
-
-    await page.screenshot({ path: `${SCREENSHOTS}/04-vs-element.png`, fullPage: true });
-
-    if (vsCount > 0 && await vsEl.isVisible()) {
-      // The element may exist as a visual divider (e.g. spacing or SVG graphic)
-      // but must NOT render connector text
-      const vsText = await vsEl.innerText();
-      expect(vsText.toLowerCase().trim(), '.identity-vs must not show "vs" text').not.toBe('vs');
-      expect(vsText.trim(), '.identity-vs must not show "=" text').not.toBe('=');
-      expect(vsText.trim(), '.identity-vs must not show arrow text').not.toMatch(/^(->|=>|→|>)$/);
-    }
-  });
-
-  test('no readable multi-letter word (connector) is visible in the panel [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    await page.screenshot({ path: `${SCREENSHOTS}/05-no-words.png`, fullPage: true });
-
-    const tokens = await visibleTokensInPanel(page);
-    // Multi-letter alphabetic words are connector candidates — none should appear
-    const forbiddenMultiLetterWords = tokens
-      .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-      .filter(w => w.length > 1);
-
-    expect(
-      forbiddenMultiLetterWords,
-      'Identity panel must have no visible multi-letter words (connector symbols)'
-    ).toHaveLength(0);
-  });
-
-  test('no connector symbol appears mid-game (after a move is made) [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-    await page.goto('/');
-
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-    await page.waitForTimeout(400);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/06-no-connector-mid-game.png`, fullPage: true });
-
-    const tokens = await visibleTokensInPanel(page);
-    for (const token of tokens) {
-      const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
-      expect(word).not.toBe('vs');
-      expect(token).not.toContain('=');
-    }
-    const forbiddenMultiLetterWords = tokens
-      .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-      .filter(w => w.length > 1);
-    expect(forbiddenMultiLetterWords).toHaveLength(0);
-  });
-
-  test('no connector symbol appears after game ends [PRD-004-C13]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/07-no-connector-after-win.png`, fullPage: true });
-
-    const tokens = await visibleTokensInPanel(page);
-    for (const token of tokens) {
-      const word = token.replace(/[^a-zA-Z]/g, '').toLowerCase();
-      expect(word).not.toBe('vs');
-      expect(token).not.toContain('=');
-    }
-    const forbiddenMultiLetterWords = tokens
-      .map(t => t.replace(/[^a-zA-Z]/g, '').toLowerCase())
-      .filter(w => w.length > 1);
-    expect(forbiddenMultiLetterWords).toHaveLength(0);
   });
 
 });
@@ -306,208 +356,234 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
 
 test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
 
-  test('X player card ([data-player-mark="X"]) contains both a picture and the X-mark SVG [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+  test("each player's picture sits directly beside only their own mark [PRD-004-C14]", async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'X player card ([data-player-mark="X"]) contains both a picture and the X-mark SVG', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const xCard = panel.locator('[data-player-mark="X"]');
-    await expect(xCard, 'X player card must exist in the panel').toBeVisible();
+        const xCard = panel.locator('[data-player-mark="X"]');
+        await expect(xCard, 'X player card must exist in the panel').toBeVisible();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/08-x-card.png`, fullPage: true });
+        await page.screenshot({ path: `${SCREENSHOTS}/08-x-card.png`, fullPage: true });
 
-    // Must contain the X-mark SVG (two crossing lines)
-    const xLineCount = await xCard.locator('svg line').count();
-    expect(xLineCount, 'X card must contain SVG lines (X mark)').toBeGreaterThanOrEqual(2);
+        // Must contain the X-mark SVG (two crossing lines)
+        const xLineCount = await xCard.locator('svg line').count();
+        expect(xLineCount, 'X card must contain SVG lines (X mark)').toBeGreaterThanOrEqual(2);
 
-    // Must contain a picture (emoji or img) for the child player
-    const xCardText = await xCard.innerText();
-    const xCardHTML = await xCard.innerHTML();
-    const hasEmoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(xCardText);
-    const hasImg = /<img/i.test(xCardHTML);
-    expect(
-      hasEmoji || hasImg,
-      'X card must contain a picture (emoji or img) for the child player'
-    ).toBe(true);
-  });
+        // Must contain a picture (emoji or img) for the child player
+        const xCardText = await xCard.innerText();
+        const xCardHTML = await xCard.innerHTML();
+        const hasEmoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(xCardText);
+        const hasImg = /<img/i.test(xCardHTML);
+        expect(
+          hasEmoji || hasImg,
+          'X card must contain a picture (emoji or img) for the child player'
+        ).toBe(true);
+      } },
+      { name: 'O player card ([data-bot-mark="O"]) contains both a picture and the O-mark SVG', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-  test('O player card ([data-bot-mark="O"]) contains both a picture and the O-mark SVG [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(oCard, 'O player card must exist in the panel').toBeVisible();
 
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(oCard, 'O player card must exist in the panel').toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/09-o-card.png`, fullPage: true });
 
-    await page.screenshot({ path: `${SCREENSHOTS}/09-o-card.png`, fullPage: true });
+        // Must contain the O-mark SVG (circle)
+        const oCircleCount = await oCard.locator('svg circle').count();
+        expect(oCircleCount, 'O card must contain SVG circle (O mark)').toBeGreaterThanOrEqual(1);
 
-    // Must contain the O-mark SVG (circle)
-    const oCircleCount = await oCard.locator('svg circle').count();
-    expect(oCircleCount, 'O card must contain SVG circle (O mark)').toBeGreaterThanOrEqual(1);
+        // Must contain a picture (emoji or img) for the bot player
+        const oCardText = await oCard.innerText();
+        const oCardHTML = await oCard.innerHTML();
+        const hasEmoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(oCardText);
+        const hasImg = /<img/i.test(oCardHTML);
+        expect(
+          hasEmoji || hasImg,
+          'O card must contain a picture (emoji or img) for the bot player'
+        ).toBe(true);
+      } },
+      { name: 'the picture and mark in the X card are both rendered at positive size (adjacent, visible)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    // Must contain a picture (emoji or img) for the bot player
-    const oCardText = await oCard.innerText();
-    const oCardHTML = await oCard.innerHTML();
-    const hasEmoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(oCardText);
-    const hasImg = /<img/i.test(oCardHTML);
-    expect(
-      hasEmoji || hasImg,
-      'O card must contain a picture (emoji or img) for the bot player'
-    ).toBe(true);
-  });
+        const panel = page.locator('[data-testid="identity-panel"]');
+        const xCard = panel.locator('[data-player-mark="X"]');
+        await expect(xCard).toBeVisible();
 
-  test('the picture and mark in the X card are both rendered at positive size (adjacent, visible) [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        // The card itself has positive size
+        const xCardBox = await xCard.boundingBox();
+        expect(xCardBox, 'X card must have positive bounding box').not.toBeNull();
+        expect(xCardBox!.width).toBeGreaterThan(0);
+        expect(xCardBox!.height).toBeGreaterThan(0);
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    const xCard = panel.locator('[data-player-mark="X"]');
-    await expect(xCard).toBeVisible();
+        // The SVG mark inside the card has positive size
+        const xSvgBox = await xCard.locator('svg').first().boundingBox();
+        expect(xSvgBox, 'X card SVG mark must have positive bounding box').not.toBeNull();
+        expect(xSvgBox!.width).toBeGreaterThan(0);
+        expect(xSvgBox!.height).toBeGreaterThan(0);
 
-    // The card itself has positive size
-    const xCardBox = await xCard.boundingBox();
-    expect(xCardBox, 'X card must have positive bounding box').not.toBeNull();
-    expect(xCardBox!.width).toBeGreaterThan(0);
-    expect(xCardBox!.height).toBeGreaterThan(0);
+        await page.screenshot({ path: `${SCREENSHOTS}/10-x-card-sizes.png`, fullPage: true });
+      } },
+      { name: 'the picture and mark in the O card are both rendered at positive size (adjacent, visible)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    // The SVG mark inside the card has positive size
-    const xSvgBox = await xCard.locator('svg').first().boundingBox();
-    expect(xSvgBox, 'X card SVG mark must have positive bounding box').not.toBeNull();
-    expect(xSvgBox!.width).toBeGreaterThan(0);
-    expect(xSvgBox!.height).toBeGreaterThan(0);
+        const panel = page.locator('[data-testid="identity-panel"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(oCard).toBeVisible();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/10-x-card-sizes.png`, fullPage: true });
-  });
+        const oCardBox = await oCard.boundingBox();
+        expect(oCardBox, 'O card must have positive bounding box').not.toBeNull();
+        expect(oCardBox!.width).toBeGreaterThan(0);
+        expect(oCardBox!.height).toBeGreaterThan(0);
 
-  test('the picture and mark in the O card are both rendered at positive size (adjacent, visible) [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        const oSvgBox = await oCard.locator('svg').first().boundingBox();
+        expect(oSvgBox, 'O card SVG mark must have positive bounding box').not.toBeNull();
+        expect(oSvgBox!.width).toBeGreaterThan(0);
+        expect(oSvgBox!.height).toBeGreaterThan(0);
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(oCard).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/11-o-card-sizes.png`, fullPage: true });
+      } },
+      { name: 'the X-mark SVG is inside the X player card, not outside it or inside the O card', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const oCardBox = await oCard.boundingBox();
-    expect(oCardBox, 'O card must have positive bounding box').not.toBeNull();
-    expect(oCardBox!.width).toBeGreaterThan(0);
-    expect(oCardBox!.height).toBeGreaterThan(0);
+        const panel = page.locator('[data-testid="identity-panel"]');
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
 
-    const oSvgBox = await oCard.locator('svg').first().boundingBox();
-    expect(oSvgBox, 'O card SVG mark must have positive bounding box').not.toBeNull();
-    expect(oSvgBox!.width).toBeGreaterThan(0);
-    expect(oSvgBox!.height).toBeGreaterThan(0);
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/11-o-card-sizes.png`, fullPage: true });
-  });
+        // X-mark SVG (lines) must be in the X card
+        const xCardLineCount = await xCard.locator('svg line').count();
+        expect(xCardLineCount, 'SVG X lines must be inside the X player card').toBeGreaterThanOrEqual(2);
 
-  test('the X-mark SVG is inside the X player card, not outside it or inside the O card [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        // O card must NOT contain X lines (the X mark must not bleed into O card)
+        const oCardLineCount = await oCard.locator('svg line').count();
+        expect(oCardLineCount, 'O card must not contain SVG X lines').toBe(0);
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
+        await page.screenshot({ path: `${SCREENSHOTS}/12-mark-in-correct-card.png`, fullPage: true });
+      } },
+      { name: 'the O-mark SVG is inside the O player card, not outside it or inside the X card', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
 
-    // X-mark SVG (lines) must be in the X card
-    const xCardLineCount = await xCard.locator('svg line').count();
-    expect(xCardLineCount, 'SVG X lines must be inside the X player card').toBeGreaterThanOrEqual(2);
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-    // O card must NOT contain X lines (the X mark must not bleed into O card)
-    const oCardLineCount = await oCard.locator('svg line').count();
-    expect(oCardLineCount, 'O card must not contain SVG X lines').toBe(0);
+        // O-mark SVG (circle) must be in the O card
+        const oCardCircleCount = await oCard.locator('svg circle').count();
+        expect(oCardCircleCount, 'SVG O circle must be inside the O player card').toBeGreaterThanOrEqual(1);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/12-mark-in-correct-card.png`, fullPage: true });
-  });
+        // X card must NOT contain O circles
+        const xCardCircleCount = await xCard.locator('svg circle').count();
+        expect(xCardCircleCount, 'X card must not contain SVG O circles').toBe(0);
 
-  test('the O-mark SVG is inside the O player card, not outside it or inside the X card [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        await page.screenshot({ path: `${SCREENSHOTS}/13-o-mark-in-o-card.png`, fullPage: true });
+      } },
+      { name: 'picture (emoji) and mark (SVG) in the X card are horizontally or vertically adjacent with no gap larger than the card itself', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
+        const panel = page.locator('[data-testid="identity-panel"]');
+        const xCard = panel.locator('[data-player-mark="X"]');
+        await expect(xCard).toBeVisible();
 
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        // Both the picture (.identity-picture) and the SVG must be inside the card and rendered
+        const pictureEl = xCard.locator('.identity-picture').first();
+        const svgEl = xCard.locator('svg').first();
 
-    // O-mark SVG (circle) must be in the O card
-    const oCardCircleCount = await oCard.locator('svg circle').count();
-    expect(oCardCircleCount, 'SVG O circle must be inside the O player card').toBeGreaterThanOrEqual(1);
+        const picCount = await pictureEl.count();
+        const svgCount = await svgEl.count();
 
-    // X card must NOT contain O circles
-    const xCardCircleCount = await xCard.locator('svg circle').count();
-    expect(xCardCircleCount, 'X card must not contain SVG O circles').toBe(0);
+        if (picCount > 0 && svgCount > 0) {
+          const picBox = await pictureEl.boundingBox();
+          const svgBox = await svgEl.boundingBox();
+          const cardBox = await xCard.boundingBox();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/13-o-mark-in-o-card.png`, fullPage: true });
-  });
+          if (picBox && svgBox && cardBox) {
+            // Both must be inside the card's bounding box (with 2px tolerance)
+            expect(picBox.x, 'X picture left must be >= card left').toBeGreaterThanOrEqual(cardBox.x - 2);
+            expect(picBox.x + picBox.width, 'X picture right must be <= card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
+            expect(svgBox.x, 'X SVG left must be >= card left').toBeGreaterThanOrEqual(cardBox.x - 2);
+            expect(svgBox.x + svgBox.width, 'X SVG right must be <= card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
+          }
+        }
 
-  test('picture (emoji) and mark (SVG) in the X card are horizontally or vertically adjacent with no gap larger than the card itself [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        await page.screenshot({ path: `${SCREENSHOTS}/14-x-picture-adjacent-to-mark.png`, fullPage: true });
+      } },
+      { name: 'picture (emoji) and mark (SVG) in the O card are inside the O card bounds', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    const xCard = panel.locator('[data-player-mark="X"]');
-    await expect(xCard).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(oCard).toBeVisible();
 
-    // Both the picture (.identity-picture) and the SVG must be inside the card and rendered
-    const pictureEl = xCard.locator('.identity-picture').first();
-    const svgEl = xCard.locator('svg').first();
+        const pictureEl = oCard.locator('.identity-picture').first();
+        const svgEl = oCard.locator('svg').first();
 
-    const picCount = await pictureEl.count();
-    const svgCount = await svgEl.count();
+        const picCount = await pictureEl.count();
+        const svgCount = await svgEl.count();
 
-    if (picCount > 0 && svgCount > 0) {
-      const picBox = await pictureEl.boundingBox();
-      const svgBox = await svgEl.boundingBox();
-      const cardBox = await xCard.boundingBox();
+        if (picCount > 0 && svgCount > 0) {
+          const picBox = await pictureEl.boundingBox();
+          const svgBox = await svgEl.boundingBox();
+          const cardBox = await oCard.boundingBox();
 
-      if (picBox && svgBox && cardBox) {
-        // Both must be inside the card's bounding box (with 2px tolerance)
-        expect(picBox.x, 'X picture left must be >= card left').toBeGreaterThanOrEqual(cardBox.x - 2);
-        expect(picBox.x + picBox.width, 'X picture right must be <= card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
-        expect(svgBox.x, 'X SVG left must be >= card left').toBeGreaterThanOrEqual(cardBox.x - 2);
-        expect(svgBox.x + svgBox.width, 'X SVG right must be <= card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
-      }
+          if (picBox && svgBox && cardBox) {
+            expect(picBox.x, 'O picture left must be >= O card left').toBeGreaterThanOrEqual(cardBox.x - 2);
+            expect(picBox.x + picBox.width, 'O picture right must be <= O card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
+            expect(svgBox.x, 'O SVG left must be >= O card left').toBeGreaterThanOrEqual(cardBox.x - 2);
+            expect(svgBox.x + svgBox.width, 'O SVG right must be <= O card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
+          }
+        }
+
+        await page.screenshot({ path: `${SCREENSHOTS}/15-o-picture-adjacent-to-mark.png`, fullPage: true });
+      } },
+      { name: 'the two player cards are distinct groupings (not interleaved — X picture and X mark in the same card)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
+
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+
+        // The X card must NOT contain the O-mark circle
+        const xHasOCircle = await xCard.locator('svg circle').count();
+        expect(xHasOCircle, 'X card must not contain O-mark circle').toBe(0);
+
+        // The O card must NOT contain the X-mark lines
+        const oHasXLines = await oCard.locator('svg line').count();
+        expect(oHasXLines, 'O card must not contain X-mark lines').toBe(0);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/19-cards-distinct-groupings.png`, fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-
-    await page.screenshot({ path: `${SCREENSHOTS}/14-x-picture-adjacent-to-mark.png`, fullPage: true });
-  });
-
-  test('picture (emoji) and mark (SVG) in the O card are inside the O card bounds [PRD-004-C14]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    const panel = page.locator('[data-testid="identity-panel"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(oCard).toBeVisible();
-
-    const pictureEl = oCard.locator('.identity-picture').first();
-    const svgEl = oCard.locator('svg').first();
-
-    const picCount = await pictureEl.count();
-    const svgCount = await svgEl.count();
-
-    if (picCount > 0 && svgCount > 0) {
-      const picBox = await pictureEl.boundingBox();
-      const svgBox = await svgEl.boundingBox();
-      const cardBox = await oCard.boundingBox();
-
-      if (picBox && svgBox && cardBox) {
-        expect(picBox.x, 'O picture left must be >= O card left').toBeGreaterThanOrEqual(cardBox.x - 2);
-        expect(picBox.x + picBox.width, 'O picture right must be <= O card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
-        expect(svgBox.x, 'O SVG left must be >= O card left').toBeGreaterThanOrEqual(cardBox.x - 2);
-        expect(svgBox.x + svgBox.width, 'O SVG right must be <= O card right').toBeLessThanOrEqual(cardBox.x + cardBox.width + 2);
-      }
-    }
-
-    await page.screenshot({ path: `${SCREENSHOTS}/15-o-picture-adjacent-to-mark.png`, fullPage: true });
   });
 
 });
@@ -518,146 +594,155 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
 
 test.describe('J-24 criterion 3 — pairs are visually separated', () => {
 
-  test('the X card and O card have a horizontal gap between them (they are not touching) [PRD-004-C15]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+  test('the two player-mark pairs are visibly separated [PRD-004-C15]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'the X card and O card have a horizontal gap between them (they are not touching)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
 
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-    const xBox = await xCard.boundingBox();
-    const oBox = await oCard.boundingBox();
+        const xBox = await xCard.boundingBox();
+        const oBox = await oCard.boundingBox();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/16-pairs-separated.png`, fullPage: true });
+        await page.screenshot({ path: `${SCREENSHOTS}/16-pairs-separated.png`, fullPage: true });
 
-    expect(xBox, 'X card must have bounding box').not.toBeNull();
-    expect(oBox, 'O card must have bounding box').not.toBeNull();
+        expect(xBox, 'X card must have bounding box').not.toBeNull();
+        expect(oBox, 'O card must have bounding box').not.toBeNull();
 
-    // The two cards must not overlap — there must be a gap between them.
-    // In a left-to-right layout: xBox.right < oBox.left (or some gap)
-    // In a right-to-left layout: oBox.right < xBox.left
-    // We just require they do NOT overlap in the horizontal axis.
-    const xRight = xBox!.x + xBox!.width;
-    const oLeft = oBox!.x;
-    const oRight = oBox!.x + oBox!.width;
-    const xLeft = xBox!.x;
+        // The two cards must not overlap — there must be a gap between them.
+        // In a left-to-right layout: xBox.right < oBox.left (or some gap)
+        // In a right-to-left layout: oBox.right < xBox.left
+        // We just require they do NOT overlap in the horizontal axis.
+        const xRight = xBox!.x + xBox!.width;
+        const oLeft = oBox!.x;
+        const oRight = oBox!.x + oBox!.width;
+        const xLeft = xBox!.x;
 
-    // No horizontal overlap between the two cards
-    const noOverlap = xRight <= oLeft || oRight <= xLeft;
-    expect(noOverlap, 'X card and O card must not horizontally overlap').toBe(true);
-  });
+        // No horizontal overlap between the two cards
+        const noOverlap = xRight <= oLeft || oRight <= xLeft;
+        expect(noOverlap, 'X card and O card must not horizontally overlap').toBe(true);
+      } },
+      { name: 'there is a measurable gap (spacing or divider) between the X and O player-mark pairs', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-  test('there is a measurable gap (spacing or divider) between the X and O player-mark pairs [PRD-004-C15]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
 
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
+        const xBox = await xCard.boundingBox();
+        const oBox = await oCard.boundingBox();
 
-    const xBox = await xCard.boundingBox();
-    const oBox = await oCard.boundingBox();
+        await page.screenshot({ path: `${SCREENSHOTS}/17-gap-between-pairs.png`, fullPage: true });
 
-    await page.screenshot({ path: `${SCREENSHOTS}/17-gap-between-pairs.png`, fullPage: true });
+        expect(xBox).not.toBeNull();
+        expect(oBox).not.toBeNull();
 
-    expect(xBox).not.toBeNull();
-    expect(oBox).not.toBeNull();
+        // Determine which card is left and which is right
+        const leftBox = xBox!.x < oBox!.x ? xBox! : oBox!;
+        const rightBox = xBox!.x < oBox!.x ? oBox! : xBox!;
 
-    // Determine which card is left and which is right
-    const leftBox = xBox!.x < oBox!.x ? xBox! : oBox!;
-    const rightBox = xBox!.x < oBox!.x ? oBox! : xBox!;
+        // There must be a gap > 0 pixels between the right edge of the left card
+        // and the left edge of the right card
+        const gap = rightBox.x - (leftBox.x + leftBox.width);
+        expect(gap, 'There must be a positive gap between the X and O player cards').toBeGreaterThan(0);
+      } },
+      { name: 'if a divider element exists between the two cards, it has positive rendered size', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    // There must be a gap > 0 pixels between the right edge of the left card
-    // and the left edge of the right card
-    const gap = rightBox.x - (leftBox.x + leftBox.width);
-    expect(gap, 'There must be a positive gap between the X and O player cards').toBeGreaterThan(0);
-  });
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-  test('if a divider element exists between the two cards, it has positive rendered size [PRD-004-C15]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        // Check if any element with class identity-vs (or similar divider) is present
+        const vsEl = panel.locator('.identity-vs').first();
+        const vsCount = await vsEl.count();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/18-divider-element.png`, fullPage: true });
 
-    // Check if any element with class identity-vs (or similar divider) is present
-    const vsEl = panel.locator('.identity-vs').first();
-    const vsCount = await vsEl.count();
+        if (vsCount > 0) {
+          // If a divider exists, it must be positioned BETWEEN the two cards
+          const isVisible = await vsEl.isVisible();
+          if (isVisible) {
+            const vsBox = await vsEl.boundingBox();
+            expect(vsBox, 'Divider must have positive bounding box').not.toBeNull();
+            expect(vsBox!.width, 'Divider must have positive width').toBeGreaterThan(0);
+            expect(vsBox!.height, 'Divider must have positive height').toBeGreaterThan(0);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/18-divider-element.png`, fullPage: true });
+            // The divider must NOT be a text connector symbol
+            const vsText = await vsEl.innerText();
+            const word = vsText.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            expect(word, 'Divider must not contain connector word "vs"').not.toBe('vs');
+            expect(vsText, 'Divider must not contain "="').not.toContain('=');
+          }
+        }
+        // Even if no .identity-vs exists, the gap test above ensures visual separation
+      } },
+      { name: 'the two player cards are distinct groupings (not interleaved — X picture and X mark in the same card)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    if (vsCount > 0) {
-      // If a divider exists, it must be positioned BETWEEN the two cards
-      const isVisible = await vsEl.isVisible();
-      if (isVisible) {
-        const vsBox = await vsEl.boundingBox();
-        expect(vsBox, 'Divider must have positive bounding box').not.toBeNull();
-        expect(vsBox!.width, 'Divider must have positive width').toBeGreaterThan(0);
-        expect(vsBox!.height, 'Divider must have positive height').toBeGreaterThan(0);
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-        // The divider must NOT be a text connector symbol
-        const vsText = await vsEl.innerText();
-        const word = vsText.replace(/[^a-zA-Z]/g, '').toLowerCase();
-        expect(word, 'Divider must not contain connector word "vs"').not.toBe('vs');
-        expect(vsText, 'Divider must not contain "="').not.toContain('=');
-      }
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+
+        // The X card must NOT contain the O-mark circle
+        const xHasOCircle = await xCard.locator('svg circle').count();
+        expect(xHasOCircle, 'X card must not contain O-mark circle').toBe(0);
+
+        // The O card must NOT contain the X-mark lines
+        const oHasXLines = await oCard.locator('svg line').count();
+        expect(oHasXLines, 'O card must not contain X-mark lines').toBe(0);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/19-cards-distinct-groupings.png`, fullPage: true });
+      } },
+      { name: 'the gap between the X and O cards is at least as wide as 4px (meaningful visual separation)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
+
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+
+        const xBox = await xCard.boundingBox();
+        const oBox = await oCard.boundingBox();
+
+        expect(xBox).not.toBeNull();
+        expect(oBox).not.toBeNull();
+
+        const leftBox = xBox!.x < oBox!.x ? xBox! : oBox!;
+        const rightBox = xBox!.x < oBox!.x ? oBox! : xBox!;
+        const gap = rightBox.x - (leftBox.x + leftBox.width);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/20-gap-width.png`, fullPage: true });
+
+        // Gap must be at least 4px — a gap of 0 means cards are touching with no separator
+        expect(gap, 'Gap between player cards must be at least 4px').toBeGreaterThanOrEqual(4);
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-    // Even if no .identity-vs exists, the gap test above ensures visual separation
-  });
-
-  test('the two player cards are distinct groupings (not interleaved — X picture and X mark in the same card) [PRD-004-C14, PRD-004-C15]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
-
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-
-    // The X card must NOT contain the O-mark circle
-    const xHasOCircle = await xCard.locator('svg circle').count();
-    expect(xHasOCircle, 'X card must not contain O-mark circle').toBe(0);
-
-    // The O card must NOT contain the X-mark lines
-    const oHasXLines = await oCard.locator('svg line').count();
-    expect(oHasXLines, 'O card must not contain X-mark lines').toBe(0);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/19-cards-distinct-groupings.png`, fullPage: true });
-  });
-
-  test('the gap between the X and O cards is at least as wide as 4px (meaningful visual separation) [PRD-004-C15]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
-
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-
-    const xBox = await xCard.boundingBox();
-    const oBox = await oCard.boundingBox();
-
-    expect(xBox).not.toBeNull();
-    expect(oBox).not.toBeNull();
-
-    const leftBox = xBox!.x < oBox!.x ? xBox! : oBox!;
-    const rightBox = xBox!.x < oBox!.x ? oBox! : xBox!;
-    const gap = rightBox.x - (leftBox.x + leftBox.width);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/20-gap-width.png`, fullPage: true });
-
-    // Gap must be at least 4px — a gap of 0 means cards are touching with no separator
-    expect(gap, 'Gap between player cards must be at least 4px').toBeGreaterThanOrEqual(4);
   });
 
 });
@@ -668,161 +753,166 @@ test.describe('J-24 criterion 3 — pairs are visually separated', () => {
 
 test.describe('J-24 criterion 4 — panel remains visible throughout the game', () => {
 
-  test('panel is visible at game start (before any move) [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+  test('the identity panel stays visible through the whole game [PRD-004-C16]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'panel is visible at game start (before any move)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const box = await panel.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
+        const box = await panel.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/21-panel-visible-start.png`, fullPage: true });
-  });
+        await page.screenshot({ path: `${SCREENSHOTS}/21-panel-visible-start.png`, fullPage: true });
+      } },
+      { name: 'panel is visible after first move', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
 
-  test('panel is visible after first move [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-    await page.goto('/');
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
 
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/22-panel-visible-after-first-move.png`, fullPage: true });
+      } },
+      { name: 'panel is visible during mid-game play', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
 
-    await page.screenshot({ path: `${SCREENSHOTS}/22-panel-visible-after-first-move.png`, fullPage: true });
-  });
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
+        await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
 
-  test('panel is visible during mid-game play [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-    await page.goto('/');
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-    await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
+        const box = await panel.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.height).toBeGreaterThan(0);
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/23-panel-visible-mid-game.png`, fullPage: true });
+      } },
+      { name: 'panel is visible and structurally intact after player wins', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
 
-    const box = await panel.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThan(0);
-    expect(box!.height).toBeGreaterThan(0);
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/23-panel-visible-mid-game.png`, fullPage: true });
-  });
+        // Structural integrity: both cards still present
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-  test('panel is visible and structurally intact after player wins [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/24-panel-visible-after-player-win.png`, fullPage: true });
+      } },
+      { name: 'panel is visible and structurally intact after bot wins', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachBotWin(page);
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    // Structural integrity: both cards still present
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-    await page.screenshot({ path: `${SCREENSHOTS}/24-panel-visible-after-player-win.png`, fullPage: true });
-  });
+        await page.screenshot({ path: `${SCREENSHOTS}/25-panel-visible-after-bot-win.png`, fullPage: true });
+      } },
+      { name: 'panel is visible and structurally intact after a draw', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachDraw(page);
 
-  test('panel is visible and structurally intact after bot wins [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/26-panel-visible-after-draw.png`, fullPage: true });
+      } },
+      { name: 'panel is visible after play-again (panel is not removed by reset)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachPlayerWin(page);
 
-    await page.screenshot({ path: `${SCREENSHOTS}/25-panel-visible-after-bot-win.png`, fullPage: true });
-  });
+        await page.locator('[data-testid="new-game"]').click();
+        await page.waitForTimeout(200);
 
-  test('panel is visible and structurally intact after a draw [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachDraw(page);
+        const panel = page.locator('[data-testid="identity-panel"]');
+        await expect(panel).toBeVisible();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        // Both cards still present and structurally intact
+        const xCard = panel.locator('[data-player-mark="X"]');
+        const oCard = panel.locator('[data-bot-mark="O"]');
+        await expect(xCard).toBeVisible();
+        await expect(oCard).toBeVisible();
 
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/27-panel-visible-after-play-again.png`, fullPage: true });
+      } },
+      { name: 'panel display/visibility style is not none/hidden at any game state', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    await page.screenshot({ path: `${SCREENSHOTS}/26-panel-visible-after-draw.png`, fullPage: true });
-  });
+        const panel = page.locator('[data-testid="identity-panel"]');
 
-  test('panel is visible after play-again (panel is not removed by reset) [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
+        // Before first move
+        let styles = await panel.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { display: s.display, visibility: s.visibility };
+        });
+        expect(styles.display, 'Panel display must not be none before first move').not.toBe('none');
+        expect(styles.visibility, 'Panel visibility must not be hidden before first move').not.toBe('hidden');
 
-    await page.locator('[data-testid="new-game"]').click();
-    await page.waitForTimeout(200);
+        // After first move
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-    await expect(panel).toBeVisible();
+        styles = await panel.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { display: s.display, visibility: s.visibility };
+        });
+        expect(styles.display, 'Panel display must not be none after first move').not.toBe('none');
+        expect(styles.visibility, 'Panel visibility must not be hidden after first move').not.toBe('hidden');
 
-    // Both cards still present and structurally intact
-    const xCard = panel.locator('[data-player-mark="X"]');
-    const oCard = panel.locator('[data-bot-mark="O"]');
-    await expect(xCard).toBeVisible();
-    await expect(oCard).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/28-panel-styles-visible.png`, fullPage: true });
+      } },
+      { name: 'panel element stays in the DOM throughout the entire game lifecycle', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-    await page.screenshot({ path: `${SCREENSHOTS}/27-panel-visible-after-play-again.png`, fullPage: true });
-  });
+        // Before
+        expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
 
-  test('panel display/visibility style is not none/hidden at any game state [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
+        // After first move
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
+        expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
 
-    const panel = page.locator('[data-testid="identity-panel"]');
-
-    // Before first move
-    let styles = await panel.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { display: s.display, visibility: s.visibility };
-    });
-    expect(styles.display, 'Panel display must not be none before first move').not.toBe('none');
-    expect(styles.visibility, 'Panel visibility must not be hidden before first move').not.toBe('hidden');
-
-    // After first move
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-
-    styles = await panel.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { display: s.display, visibility: s.visibility };
-    });
-    expect(styles.display, 'Panel display must not be none after first move').not.toBe('none');
-    expect(styles.visibility, 'Panel visibility must not be hidden after first move').not.toBe('hidden');
-
-    await page.screenshot({ path: `${SCREENSHOTS}/28-panel-styles-visible.png`, fullPage: true });
-  });
-
-  test('panel element stays in the DOM throughout the entire game lifecycle [PRD-004-C16]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await page.goto('/');
-
-    // Before
-    expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
-
-    // After first move
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
-    expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
-
-    await page.screenshot({ path: `${SCREENSHOTS}/29-panel-in-dom.png`, fullPage: true });
+        await page.screenshot({ path: `${SCREENSHOTS}/29-panel-in-dom.png`, fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
 });

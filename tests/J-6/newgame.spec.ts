@@ -9,6 +9,35 @@
 
 import { test, expect } from '@playwright/test';
 
+// From tests/J-23 (PRD-004-C12 was culled into PRD-001-C37, 2026-12-24).
+
+const VIEWPORT_J23 = { width: 375, height: 667 };
+
+async function loadPageJ23(page: import('@playwright/test').Page) {
+  await page.addInitScript(() => {
+    // Bot always picks the lowest-index empty cell.
+    Math.random = () => 0;
+  });
+  await page.setViewportSize(VIEWPORT_J23);
+  await page.goto('/');
+}
+
+async function reachGameOverJ23(page: import('@playwright/test').Page) {
+  const cells = page.locator('[data-testid="cell"]');
+
+  await cells.nth(0).click();
+  await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  await cells.nth(2).click();
+  await expect(cells.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  await cells.nth(4).click();
+  await expect(cells.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  await cells.nth(6).click();
+  await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible({ timeout: 2000 });
+}
+
 // From tests/J-13 (PRD-002-C29 and C30 were culled into this file's criteria, 2026-12-24).
 // Helper: reach a finished game by pinning Math.random so the bot always
 // picks the first available empty cell, then playing moves until someone wins
@@ -160,6 +189,70 @@ test.describe('J-6: new-game and rematch controls', () => {
         const count = await cells.count();
         expect(count).toBe(9);
         for (let i = 0; i < count; i++) {
+          await expect(cells.nth(i)).toHaveAttribute('data-mark', '');
+        }
+      } },
+      { name: '3a. clicking button after game ends resets the board to all empty (was PRD-004-C12)', run: async (page) => {
+        await loadPageJ23(page);
+        await reachGameOverJ23(page);
+
+        await page.screenshot({ path: 'tests/J-23/screenshots/03a-before-reset.png' });
+
+        const btn = page.locator('[data-testid="new-game"]');
+        await btn.click();
+
+        await page.screenshot({ path: 'tests/J-23/screenshots/03a-after-reset.png' });
+
+        // All 9 cells must be empty.
+        const cells = page.locator('[data-testid="cell"]');
+        await expect(cells).toHaveCount(9);
+        for (let i = 0; i < 9; i++) {
+          await expect(cells.nth(i)).toHaveAttribute('data-mark', '');
+        }
+      } },
+      { name: '3b. clicking button hides the result announcement (was PRD-004-C12)', run: async (page) => {
+        await loadPageJ23(page);
+        await reachGameOverJ23(page);
+
+        const result = page.locator('[data-testid="result-announcement"]');
+        await expect(result).toBeVisible();
+
+        const btn = page.locator('[data-testid="new-game"]');
+        await btn.click();
+
+        await page.screenshot({ path: 'tests/J-23/screenshots/03b-result-hidden.png' });
+        await expect(result).toBeHidden();
+      } },
+      { name: '3c. after clicking button a new game can be played (player can click a cell) (was PRD-004-C12)', run: async (page) => {
+        await loadPageJ23(page);
+        await reachGameOverJ23(page);
+
+        const btn = page.locator('[data-testid="new-game"]');
+        await btn.click();
+
+        // The player should be able to click a cell and have it marked X.
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(4).click();
+        await expect(cells.nth(4)).toHaveAttribute('data-mark', 'X', { timeout: 2000 });
+
+        await page.screenshot({ path: 'tests/J-23/screenshots/03c-new-game-playable.png' });
+      } },
+      { name: '3d. button is also functional during an in-progress game (mid-game reset) (was PRD-004-C12)', run: async (page) => {
+        await loadPageJ23(page);
+
+        // Play one move.
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(4).click();
+        await expect(cells.nth(4)).toHaveAttribute('data-mark', 'X', { timeout: 2000 });
+
+        const btn = page.locator('[data-testid="new-game"]');
+        await expect(btn).toBeVisible();
+        await btn.click();
+
+        await page.screenshot({ path: 'tests/J-23/screenshots/03d-mid-game-reset.png' });
+
+        // Board should be cleared.
+        for (let i = 0; i < 9; i++) {
           await expect(cells.nth(i)).toHaveAttribute('data-mark', '');
         }
       } },

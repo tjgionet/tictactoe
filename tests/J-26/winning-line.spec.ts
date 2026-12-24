@@ -211,296 +211,64 @@ function hasNonColourDifference(winning: CellVisuals, normal: CellVisuals): bool
 
 test.describe('J-26 — winning-line non-colour indicator', () => {
 
-  test('criterion 1 – player-wins: all three winning cells have a non-colour structural change [PRD-004-C22]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/01-player-win.png`, fullPage: true });
-
-    // Winning cells: X wins anti-diagonal [2,4,6] in this scenario
-    const winningIndices = [2, 4, 6];
-    // A reference non-winning cell that has been played (O at 1)
-    const normalPlayedIndex = 1; // O
-    const normalEmpty = 7; // empty after the game ends
-
-    const normalVisuals = await getCellVisuals(page, normalPlayedIndex);
-
-    for (const idx of winningIndices) {
-      const winVisuals = await getCellVisuals(page, idx);
-      const diff = hasNonColourDifference(winVisuals, normalVisuals);
-      expect(diff, `Winning cell ${idx} must have a structural non-colour difference vs cell ${normalPlayedIndex}`).toBe(true);
-    }
-  });
-
-  test('criterion 1 – player-wins: winning cells look different from each other only by their mark, not by winning treatment varying between them [PRD-004-C22]', async ({ page }) => {
-    // All three winning cells must receive the SAME treatment
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/02-player-win-consistent.png`, fullPage: true });
-
-    const winningIndices = [2, 4, 6];
-    const v2 = await getCellVisuals(page, winningIndices[0]);
-    const v4 = await getCellVisuals(page, winningIndices[1]);
-    const v6 = await getCellVisuals(page, winningIndices[2]);
-
-    // border widths must be the same across all three winning cells
-    expect(v2.borderTopWidth).toBe(v4.borderTopWidth);
-    expect(v4.borderTopWidth).toBe(v6.borderTopWidth);
-  });
-
   // ── Criterion 2: greyscale / high-contrast visibility ─────────────────────
-
-  test('criterion 2 – non-colour indicator is a shape/size change that survives greyscale [PRD-004-C23]', async ({ page }) => {
-    // We can't programmatically apply a greyscale filter and measure colour changes,
-    // but we CAN verify that the indicator IS a structural/spatial change
-    // (border-width, transform scale, outline drawn) that does not rely on colour.
-    // This is the same assertion as criterion 1 but we also confirm it is a true
-    // shape change, not only a colour change.
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/03-greyscale-check.png`, fullPage: true });
-
-    const winIdx = 2; // first winning cell
-    const normalIdx = 1; // non-winning played cell
-
-    const winBox = await page.locator('[data-testid="cell"]').nth(winIdx).boundingBox();
-    const normalBox = await page.locator('[data-testid="cell"]').nth(normalIdx).boundingBox();
-    expect(winBox).not.toBeNull();
-    expect(normalBox).not.toBeNull();
-
-    const winV = await getCellVisuals(page, winIdx);
-    const normalV = await getCellVisuals(page, normalIdx);
-
-    // Structural / spatial difference must exist
-    const hasStructural = hasNonColourDifference(winV, normalV);
-
-    // OR the winning cell has an overlay child element (SVG line / stroke)
-    const hasOverlay = await page.locator('[data-testid="cell"]').nth(winIdx).evaluate((el) => {
-      // Look for any extra child that could be an overlay (a second SVG, a div, a canvas)
-      const svgs = el.querySelectorAll('svg');
-      const divs = el.querySelectorAll('div');
-      return svgs.length > 1 || divs.length > 0;
-    });
-
-    expect(hasStructural || hasOverlay, 'Winning cell must have a structural spatial change or overlay — not colour only').toBe(true);
-  });
 
   // ── Criterion 3: non-winning cells do NOT receive the treatment ────────────
 
-  test('criterion 3 – non-winning cells do not get winning-cell class after player wins [PRD-004-C24]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/04-non-winning-cells.png`, fullPage: true });
-
-    // Winning cells are [2,4,6]. Non-winning cells: all others.
-    const nonWinningIndices = [0, 1, 3, 5, 7, 8];
-    const cells = page.locator('[data-testid="cell"]');
-
-    for (const idx of nonWinningIndices) {
-      const cls = await cells.nth(idx).getAttribute('class');
-      expect(cls ?? '', `Non-winning cell ${idx} must NOT have class winning-cell`).not.toContain('winning-cell');
-    }
-  });
-
-  test('criterion 3 – non-winning cells do not have data-winning="true" after player wins [PRD-004-C24]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-
-    const nonWinningIndices = [0, 1, 3, 5, 7, 8];
-    const cells = page.locator('[data-testid="cell"]');
-
-    for (const idx of nonWinningIndices) {
-      const attr = await cells.nth(idx).getAttribute('data-winning');
-      expect(attr, `Non-winning cell ${idx} must not have data-winning="true"`).not.toBe('true');
-    }
-  });
-
-  test('criterion 3 – exactly three cells have the winning treatment after player wins [PRD-004-C24]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/05-exactly-three.png`, fullPage: true });
-
-    // Count cells with the winning class
-    const count = await page.locator('[data-testid="cell"].winning-cell').count();
-    // Fallback: data-winning="true"
-    const countAttr = await page.locator('[data-testid="cell"][data-winning="true"]').count();
-    // Exactly 3 must be marked (via class, attribute, or both)
-    const marked = Math.max(count, countAttr);
-    expect(marked).toBe(3);
-  });
-
-  test('criterion 3 – non-winning cells do not get structural change compared with pre-game-over state [PRD-004-C24]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-
-    // A non-winning played cell (O at index 1) must look the same as an empty cell
-    // in terms of structural treatment (border width, transform, outline)
-    const playedNonWinning = await getCellVisuals(page, 1); // O
-    const emptyNonWinning = await getCellVisuals(page, 7);  // empty
-
-    // Both should lack any winning structural property; they may differ from each other
-    // but neither should match the winning treatment.
-    // We verify they do NOT have a transform scale (a common winning treatment).
-    // A pure scale(1) matrix is the identity: "matrix(1, 0, 0, 1, 0, 0)"
-    const isIdentityOrNone = (t: string) =>
-      t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
-
-    // Non-winning cells may have any transform as long as winning cells differ
-    // We only need winning cells to differ — already tested above.
-    // Additional check: non-winning cells do NOT have the winning-cell class:
-    const cls1 = await page.locator('[data-testid="cell"]').nth(1).getAttribute('class');
-    const cls7 = await page.locator('[data-testid="cell"]').nth(7).getAttribute('class');
-    expect(cls1 ?? '').not.toContain('winning-cell');
-    expect(cls7 ?? '').not.toContain('winning-cell');
-
-    // And visuals confirm: played non-winning and empty cells share same transform
-    // (neither is scaled up)
-    expect(isIdentityOrNone(playedNonWinning.transform)).toBe(true);
-    expect(isIdentityOrNone(emptyNonWinning.transform)).toBe(true);
-  });
-
   // ── Criterion 4a: treatment applied for player-X-wins ─────────────────────
-
-  test('criterion 4a – player wins: winning cells have class "winning-cell" or data-winning="true" [PRD-004-C25]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/06-player-wins-attr.png`, fullPage: true });
-
-    const winningIndices = [2, 4, 6];
-    const cells = page.locator('[data-testid="cell"]');
-
-    for (const idx of winningIndices) {
-      const cls = await cells.nth(idx).getAttribute('class') ?? '';
-      const attr = await cells.nth(idx).getAttribute('data-winning') ?? '';
-      const hasMarker = cls.includes('winning-cell') || attr === 'true';
-      expect(hasMarker, `Winning cell ${idx} must have winning-cell class or data-winning=true`).toBe(true);
-    }
-  });
 
   // ── Criterion 4b: treatment applied for bot-O-wins ────────────────────────
 
-  test('criterion 4b – bot wins: winning cells receive non-colour treatment [PRD-004-C25]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/07-bot-wins.png`, fullPage: true });
-
-    // O wins bottom row [6,7,8]
-    const winningIndices = [6, 7, 8];
-    const cells = page.locator('[data-testid="cell"]');
-
-    for (const idx of winningIndices) {
-      const cls = await cells.nth(idx).getAttribute('class') ?? '';
-      const attr = await cells.nth(idx).getAttribute('data-winning') ?? '';
-      const hasMarker = cls.includes('winning-cell') || attr === 'true';
-      expect(hasMarker, `Bot-win: winning cell ${idx} must have winning-cell class or data-winning=true`).toBe(true);
-    }
-  });
-
-  test('criterion 4b – bot wins: exactly three cells marked as winning [PRD-004-C25]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/08-bot-wins-count.png`, fullPage: true });
-
-    const count = await page.locator('[data-testid="cell"].winning-cell').count();
-    const countAttr = await page.locator('[data-testid="cell"][data-winning="true"]').count();
-    expect(Math.max(count, countAttr)).toBe(3);
-  });
-
-  test('criterion 4b – bot wins: non-winning cells do not receive the treatment [PRD-004-C25]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/09-bot-wins-non-winning.png`, fullPage: true });
-
-    // Non-winning cells: 0,1,2,3,4,5 (X plays 0,1,3; cells 2,4,5 are empty)
-    const nonWinningIndices = [0, 1, 2, 3, 4, 5];
-    const cells = page.locator('[data-testid="cell"]');
-
-    for (const idx of nonWinningIndices) {
-      const cls = await cells.nth(idx).getAttribute('class') ?? '';
-      const attr = await cells.nth(idx).getAttribute('data-winning') ?? '';
-      expect(cls).not.toContain('winning-cell');
-      expect(attr).not.toBe('true');
-    }
-  });
-
-  test('criterion 4b – bot wins: winning cells have a structural non-colour difference vs non-winning cells [PRD-004-C25]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachBotWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/10-bot-wins-structural.png`, fullPage: true });
-
-    // O wins [6,7,8]. Non-winning played cell: X at 0
-    const winV = await getCellVisuals(page, 6);
-    const normalV = await getCellVisuals(page, 0); // X cell, non-winning
-
-    const hasStructural = hasNonColourDifference(winV, normalV);
-    const hasOverlay = await page.locator('[data-testid="cell"]').nth(6).evaluate((el) => {
-      const svgs = el.querySelectorAll('svg');
-      const divs = el.querySelectorAll('div');
-      return svgs.length > 1 || divs.length > 0;
-    });
-
-    expect(hasStructural || hasOverlay, 'Bot-win: winning cell 6 must differ structurally from non-winning cell 0').toBe(true);
-  });
-
   // ── Criterion 5: draw — no winning-line treatment ─────────────────────────
 
-  test('criterion 5 – draw: no cell receives the winning-cell class [PRD-004-C26]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachDraw(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/11-draw.png`, fullPage: true });
+  test('on a draw no cell gets the winning-line treatment [PRD-004-C26]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'criterion 5 – draw: no cell receives the winning-cell class', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachDraw(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/11-draw.png`, fullPage: true });
 
-    const count = await page.locator('[data-testid="cell"].winning-cell').count();
-    expect(count, 'Draw: no cell must have class winning-cell').toBe(0);
-  });
+        const count = await page.locator('[data-testid="cell"].winning-cell').count();
+        expect(count, 'Draw: no cell must have class winning-cell').toBe(0);
+      } },
+      { name: 'criterion 5 – draw: no cell has data-winning="true"', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachDraw(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/12-draw-attr.png`, fullPage: true });
 
-  test('criterion 5 – draw: no cell has data-winning="true" [PRD-004-C26]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachDraw(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/12-draw-attr.png`, fullPage: true });
+        const count = await page.locator('[data-testid="cell"][data-winning="true"]').count();
+        expect(count, 'Draw: no cell must have data-winning=true').toBe(0);
+      } },
+      { name: 'criterion 5 – draw: no cell has an unexpected structural change indicating a winner', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await reachDraw(page);
+        await page.screenshot({ path: `${SCREENSHOTS}/13-draw-structural.png`, fullPage: true });
 
-    const count = await page.locator('[data-testid="cell"][data-winning="true"]').count();
-    expect(count, 'Draw: no cell must have data-winning=true').toBe(0);
-  });
-
-  test('criterion 5 – draw: no cell has an unexpected structural change indicating a winner [PRD-004-C26]', async ({ page }) => {
-    await page.setViewportSize(VIEWPORT);
-    await reachDraw(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/13-draw-structural.png`, fullPage: true });
-
-    // In a draw all 9 cells are filled. Check that none have a scale transform
-    // (which the winning treatment may apply)
-    for (let i = 0; i < 9; i++) {
-      const v = await getCellVisuals(page, i);
-      // A scale transform would look like matrix(1.08, 0, 0, 1.08, ...) or similar
-      // The identity matrix is "none" or "matrix(1, 0, 0, 1, 0, 0)"
-      const isIdentityOrNone = v.transform === 'none' || v.transform === 'matrix(1, 0, 0, 1, 0, 0)';
-      // We only fail if the transform deviates AND the cell has the winning class/attr
-      const cls = await page.locator('[data-testid="cell"]').nth(i).getAttribute('class') ?? '';
-      expect(cls).not.toContain('winning-cell');
+        // In a draw all 9 cells are filled. Check that none have a scale transform
+        // (which the winning treatment may apply)
+        for (let i = 0; i < 9; i++) {
+          const v = await getCellVisuals(page, i);
+          // A scale transform would look like matrix(1.08, 0, 0, 1.08, ...) or similar
+          // The identity matrix is "none" or "matrix(1, 0, 0, 1, 0, 0)"
+          const isIdentityOrNone = v.transform === 'none' || v.transform === 'matrix(1, 0, 0, 1, 0, 0)';
+          // We only fail if the transform deviates AND the cell has the winning class/attr
+          const cls = await page.locator('[data-testid="cell"]').nth(i).getAttribute('class') ?? '';
+          expect(cls).not.toContain('winning-cell');
+        }
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
   });
 
   // ── Comparison: winning vs non-winning cells bounding box (scale) ─────────
-
-  test('winning cells are as large as or larger than non-winning played cells (scale treatment) [PRD-004-C22]', async ({ page }) => {
-    // If the treatment is a CSS scale transform, winning cells will appear larger.
-    // If the treatment is a border-width change, their bounding-box may be the same.
-    // We verify that the STRUCTURAL snapshot differs — already done above.
-    // Here we additionally confirm the bounding box relationship is not reversed
-    // (winning cells must not be smaller than normal cells).
-    await page.setViewportSize(VIEWPORT);
-    await reachPlayerWin(page);
-    await page.screenshot({ path: `${SCREENSHOTS}/14-size-comparison.png`, fullPage: true });
-
-    const winBox = await page.locator('[data-testid="cell"]').nth(2).boundingBox(); // winning
-    const normalBox = await page.locator('[data-testid="cell"]').nth(1).boundingBox(); // non-winning
-
-    expect(winBox).not.toBeNull();
-    expect(normalBox).not.toBeNull();
-
-    // Winning cells must not be smaller than normal cells
-    expect(winBox!.width).toBeGreaterThanOrEqual(normalBox!.width - 1); // 1px tolerance
-    expect(winBox!.height).toBeGreaterThanOrEqual(normalBox!.height - 1);
-  });
 
   // ── Reset clears the winning treatment ────────────────────────────────────
 
