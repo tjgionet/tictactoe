@@ -6,7 +6,6 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 ## Done when
 - No title or game name is shown anywhere on screen, before, during or after a game
 - With the title gone, the rest of the screen still fits a phone without scrolling
-- Everything else version 7, version 6, version 5, version 4, version 3, version 2 and version 1 do still works
 
 ## Criteria
 - PRD-008-C1 Owner: change locked test tests/J-7/welcome.spec.ts "game name is visible before first move" — the test asserts that [data-testid="game-title"] is visible and contains 'tic tac toe'; v8 removes the title entirely, so this assertion must be replaced with one that checks the element is absent or not visible [subject: game name; replaces PRD-002-C1; serves 1]
