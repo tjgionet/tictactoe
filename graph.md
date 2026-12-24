@@ -52,6 +52,7 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-31 | Rotate the pre-game invitation hand graphic so it points down towards the board | J-21 | `src/`, `index.html` | open |
 | J-32 | Remove the game title from the screen so nothing needs reading anywhere | J-7 | `src/`, `index.html` | open |
 | J-33 | Confirm the layout still fits a 375×667 px phone after the title is removed | J-32, J-19 | `src/`, `index.html` | open |
+| J-34 | Prove the robot's delay is one fixed value, not drawn at random | J-28 | `src/` | open |
 
 ## Aliases
 

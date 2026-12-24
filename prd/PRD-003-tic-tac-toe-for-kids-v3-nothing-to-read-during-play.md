@@ -11,7 +11,6 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 - Filled squares are told apart by their mark's shape alone; any background tint is the same for X and O or absent
 - On a phone-sized screen (375 by 667 px), the whole board and the play-again button fit without scrolling, before, during and after a game
 - After a game ends, the play-again button looks different from the result message, in colour or shape, and is the most prominent control
-- Everything version 2 and version 1 do still works
 
 ## Criteria
 - PRD-003-C1 The turn indicator displays a picture of the current player (child or robot) alongside their mark symbol [subject: turn indicator picture; serves 1]
