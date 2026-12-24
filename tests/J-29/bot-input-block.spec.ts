@@ -108,7 +108,7 @@ async function waitForBotOrGameOver(page: import('@playwright/test').Page, prevO
 
 test.describe('J-29 criterion 1 — board input blocked during bot delay', () => {
 
-  test('tapping any empty cell immediately after child move does not place a second X', async ({ page }) => {
+  test('tapping any empty cell immediately after child move does not place a second X [J-29#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -136,7 +136,7 @@ test.describe('J-29 criterion 1 — board input blocked during bot delay', () =>
     await page.screenshot({ path: `${SCREENSHOTS}/01-no-extra-x-during-delay.png` });
   });
 
-  test('tapping the same cell multiple times during delay still places only one mark', async ({ page }) => {
+  test('tapping the same cell multiple times during delay still places only one mark [J-29#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -158,7 +158,7 @@ test.describe('J-29 criterion 1 — board input blocked during bot delay', () =>
     await page.screenshot({ path: `${SCREENSHOTS}/02-spam-click-only-one-x.png` });
   });
 
-  test('tapping during delay does NOT shorten the delay (bot fires no sooner than 0.8 s)', async ({ page }) => {
+  test('tapping during delay does NOT shorten the delay (bot fires no sooner than 0.8 s) [J-29#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -191,7 +191,7 @@ test.describe('J-29 criterion 1 — board input blocked during bot delay', () =>
     await page.screenshot({ path: `${SCREENSHOTS}/03-delay-not-shortened.png` });
   });
 
-  test('after bot fires, next tap places X (board re-enabled)', async ({ page }) => {
+  test('after bot fires, next tap places X (board re-enabled) [J-29#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -221,7 +221,7 @@ test.describe('J-29 criterion 1 — board input blocked during bot delay', () =>
     await page.screenshot({ path: `${SCREENSHOTS}/04-board-re-enabled-after-bot.png` });
   });
 
-  test('during bot delay the cell the child tapped is marked X and no second X appears', async ({ page }) => {
+  test('during bot delay the cell the child tapped is marked X and no second X appears [J-29#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // Suppress bot timer so we have full control of mid-delay state
     await suppressBotTimer(page);
@@ -261,7 +261,7 @@ test.describe('J-29 criterion 1 — board input blocked during bot delay', () =>
 
 test.describe('J-29 criterion 2 — robot indicator shown for full delay', () => {
 
-  test('indicator switches to robot (circle SVG) the instant the child tap is processed', async ({ page }) => {
+  test('indicator switches to robot (circle SVG) the instant the child tap is processed [J-29#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -286,7 +286,7 @@ test.describe('J-29 criterion 2 — robot indicator shown for full delay', () =>
     expect(linesAfter).toBe(0);
   });
 
-  test('indicator shows robot (circle SVG) throughout the bot delay (not just at start)', async ({ page }) => {
+  test('indicator shows robot (circle SVG) throughout the bot delay (not just at start) [J-29#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // Slow the bot timer way down so we can sample mid-delay
     await page.addInitScript(() => {
@@ -344,7 +344,7 @@ test.describe('J-29 criterion 2 — robot indicator shown for full delay', () =>
     }
   });
 
-  test('indicator shows robot picture (robot emoji) during bot delay', async ({ page }) => {
+  test('indicator shows robot picture (robot emoji) during bot delay [J-29#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // Suppress bot timer
     await suppressBotTimer(page);
@@ -370,7 +370,7 @@ test.describe('J-29 criterion 2 — robot indicator shown for full delay', () =>
     await page.screenshot({ path: `${SCREENSHOTS}/09-robot-picture-during-delay.png` });
   });
 
-  test('indicator is visible (not hidden) throughout the bot delay', async ({ page }) => {
+  test('indicator is visible (not hidden) throughout the bot delay [J-29#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await suppressBotTimer(page);
     await page.goto('/');
@@ -398,7 +398,7 @@ test.describe('J-29 criterion 2 — robot indicator shown for full delay', () =>
 
 test.describe('J-29 criterion 3 — revert to child after bot moves', () => {
 
-  test('indicator shows child picture + X mark after bot places O', async ({ page }) => {
+  test('indicator shows child picture + X mark after bot places O [J-29#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -432,7 +432,7 @@ test.describe('J-29 criterion 3 — revert to child after bot moves', () => {
     }
   });
 
-  test('board accepts child tap after bot places O', async ({ page }) => {
+  test('board accepts child tap after bot places O [J-29#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -456,7 +456,7 @@ test.describe('J-29 criterion 3 — revert to child after bot moves', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/12-child-can-tap-after-bot.png` });
   });
 
-  test('board is blocked again during second bot delay', async ({ page }) => {
+  test('board is blocked again during second bot delay [J-29#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -505,7 +505,7 @@ test.describe('J-29 criterion 3 — revert to child after bot moves', () => {
 
 test.describe('J-29 criterion 4 — game outcome detection after delayed moves', () => {
 
-  test('child win (X) is detected and announced after the delayed sequence of moves', async ({ page }) => {
+  test('child win (X) is detected and announced after the delayed sequence of moves [J-29#4]', async ({ page }) => {
     // With Math.random=0, bot picks the first empty cell.
     // X: 0 → bot: 1
     // X: 2 → bot: 3
@@ -536,7 +536,7 @@ test.describe('J-29 criterion 4 — game outcome detection after delayed moves',
     await page.screenshot({ path: `${SCREENSHOTS}/14-child-win-detected.png` });
   });
 
-  test('bot win (O) is detected and announced after the delayed sequence of moves', async ({ page }) => {
+  test('bot win (O) is detected and announced after the delayed sequence of moves [J-29#4]', async ({ page }) => {
     // With Math.random=0.9999, bot picks the last empty cell.
     // X:0 → O:8, X:1 → O:7, X:3 → O:6 → O wins bottom row [6,7,8].
     await page.addInitScript(() => { (window as any).Math.random = () => 0.9999; });
@@ -558,7 +558,7 @@ test.describe('J-29 criterion 4 — game outcome detection after delayed moves',
     await page.screenshot({ path: `${SCREENSHOTS}/15-bot-win-detected.png` });
   });
 
-  test('draw is detected and announced correctly after delayed bot moves', async ({ page }) => {
+  test('draw is detected and announced correctly after delayed bot moves [J-29#4]', async ({ page }) => {
     // With Math.random=0 and X plays: 4,1,6,5,8 → draw
     // O gets: 0,2,3,7
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
@@ -584,7 +584,7 @@ test.describe('J-29 criterion 4 — game outcome detection after delayed moves',
     await page.screenshot({ path: `${SCREENSHOTS}/16-draw-detected.png` });
   });
 
-  test('after child wins, no further O is placed by the bot', async ({ page }) => {
+  test('after child wins, no further O is placed by the bot [J-29#4]', async ({ page }) => {
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
@@ -610,7 +610,7 @@ test.describe('J-29 criterion 4 — game outcome detection after delayed moves',
     await page.screenshot({ path: `${SCREENSHOTS}/17-no-o-after-win.png` });
   });
 
-  test('after game ends, board input remains blocked (no new marks can be placed)', async ({ page }) => {
+  test('after game ends, board input remains blocked (no new marks can be placed) [J-29#4]', async ({ page }) => {
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
@@ -657,7 +657,7 @@ test.describe('J-29 criterion 4 — game outcome detection after delayed moves',
 
 test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved', () => {
 
-  test('child tap places X in the tapped cell (PRD-001 player move)', async ({ page }) => {
+  test('child tap places X in the tapped cell (PRD-001 player move) [J-29#5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -668,7 +668,7 @@ test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved',
     await page.screenshot({ path: `${SCREENSHOTS}/19-prd001-player-move.png` });
   });
 
-  test('bot places O after delay (PRD-002 bot move)', async ({ page }) => {
+  test('bot places O after delay (PRD-002 bot move) [J-29#5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -691,7 +691,7 @@ test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved',
     await page.screenshot({ path: `${SCREENSHOTS}/20-prd002-bot-move.png` });
   });
 
-  test('turn indicator shows child picture (PRD-003 turn indicator)', async ({ page }) => {
+  test('turn indicator shows child picture (PRD-003 turn indicator) [J-29#5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -705,7 +705,7 @@ test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved',
     await page.screenshot({ path: `${SCREENSHOTS}/21-prd003-turn-indicator.png` });
   });
 
-  test('identity panel is visible at all times (PRD-004 picture-only UI)', async ({ page }) => {
+  test('identity panel is visible at all times (PRD-004 picture-only UI) [J-29#5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -728,7 +728,7 @@ test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved',
     await page.screenshot({ path: `${SCREENSHOTS}/22-prd004-identity-panel-visible.png` });
   });
 
-  test('the board has exactly 9 cells at all times (structural sanity)', async ({ page }) => {
+  test('the board has exactly 9 cells at all times (structural sanity) [J-29#5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -738,7 +738,7 @@ test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved',
     await page.screenshot({ path: `${SCREENSHOTS}/23-nine-cells.png` });
   });
 
-  test('play-again resets the board and both players can play again', async ({ page }) => {
+  test('play-again resets the board and both players can play again [J-29#5]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -775,7 +775,7 @@ test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved',
     await page.screenshot({ path: `${SCREENSHOTS}/24-new-game-resets-board.png` });
   });
 
-  test('accessibility: identity panel and turn indicator have no forbidden words visible', async ({ page }) => {
+  test('accessibility: identity panel and turn indicator have no forbidden words visible [J-29#5]', async ({ page }) => {
     // PRD-004: picture-only UI — no alphabetic text words visible in key panels
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');

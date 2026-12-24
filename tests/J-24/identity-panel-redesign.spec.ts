@@ -175,7 +175,7 @@ async function reachDraw(page: import('@playwright/test').Page) {
 
 test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
 
-  test('identity panel has no visible "vs" text between the player pairs', async ({ page }) => {
+  test('identity panel has no visible "vs" text between the player pairs [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -191,7 +191,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
     }
   });
 
-  test('identity panel has no visible "=" symbol between the player pairs', async ({ page }) => {
+  test('identity panel has no visible "=" symbol between the player pairs [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -203,7 +203,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
     }
   });
 
-  test('identity panel has no visible arrow characters (→, →, >, =>, etc.) between pairs', async ({ page }) => {
+  test('identity panel has no visible arrow characters (→, →, >, =>, etc.) between pairs [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -219,7 +219,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
     }
   });
 
-  test('the .identity-vs element (if present) does NOT render any connector text', async ({ page }) => {
+  test('the .identity-vs element (if present) does NOT render any connector text [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -238,7 +238,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
     }
   });
 
-  test('no readable multi-letter word (connector) is visible in the panel', async ({ page }) => {
+  test('no readable multi-letter word (connector) is visible in the panel [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -256,7 +256,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
     ).toHaveLength(0);
   });
 
-  test('no connector symbol appears mid-game (after a move is made)', async ({ page }) => {
+  test('no connector symbol appears mid-game (after a move is made) [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -279,7 +279,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
     expect(forbiddenMultiLetterWords).toHaveLength(0);
   });
 
-  test('no connector symbol appears after game ends', async ({ page }) => {
+  test('no connector symbol appears after game ends [J-24#1]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -306,7 +306,7 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
 
 test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
 
-  test('X player card ([data-player-mark="X"]) contains both a picture and the X-mark SVG', async ({ page }) => {
+  test('X player card ([data-player-mark="X"]) contains both a picture and the X-mark SVG [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -333,7 +333,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     ).toBe(true);
   });
 
-  test('O player card ([data-bot-mark="O"]) contains both a picture and the O-mark SVG', async ({ page }) => {
+  test('O player card ([data-bot-mark="O"]) contains both a picture and the O-mark SVG [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -360,7 +360,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     ).toBe(true);
   });
 
-  test('the picture and mark in the X card are both rendered at positive size (adjacent, visible)', async ({ page }) => {
+  test('the picture and mark in the X card are both rendered at positive size (adjacent, visible) [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -383,7 +383,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/10-x-card-sizes.png`, fullPage: true });
   });
 
-  test('the picture and mark in the O card are both rendered at positive size (adjacent, visible)', async ({ page }) => {
+  test('the picture and mark in the O card are both rendered at positive size (adjacent, visible) [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -404,7 +404,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/11-o-card-sizes.png`, fullPage: true });
   });
 
-  test('the X-mark SVG is inside the X player card, not outside it or inside the O card', async ({ page }) => {
+  test('the X-mark SVG is inside the X player card, not outside it or inside the O card [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -426,7 +426,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/12-mark-in-correct-card.png`, fullPage: true });
   });
 
-  test('the O-mark SVG is inside the O player card, not outside it or inside the X card', async ({ page }) => {
+  test('the O-mark SVG is inside the O player card, not outside it or inside the X card [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -448,7 +448,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/13-o-mark-in-o-card.png`, fullPage: true });
   });
 
-  test('picture (emoji) and mark (SVG) in the X card are horizontally or vertically adjacent with no gap larger than the card itself', async ({ page }) => {
+  test('picture (emoji) and mark (SVG) in the X card are horizontally or vertically adjacent with no gap larger than the card itself [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -480,7 +480,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/14-x-picture-adjacent-to-mark.png`, fullPage: true });
   });
 
-  test('picture (emoji) and mark (SVG) in the O card are inside the O card bounds', async ({ page }) => {
+  test('picture (emoji) and mark (SVG) in the O card are inside the O card bounds [J-24#2]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -518,7 +518,7 @@ test.describe('J-24 criterion 2 — picture directly beside own mark', () => {
 
 test.describe('J-24 criterion 3 — pairs are visually separated', () => {
 
-  test('the X card and O card have a horizontal gap between them (they are not touching)', async ({ page }) => {
+  test('the X card and O card have a horizontal gap between them (they are not touching) [J-24#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -553,7 +553,7 @@ test.describe('J-24 criterion 3 — pairs are visually separated', () => {
     expect(noOverlap, 'X card and O card must not horizontally overlap').toBe(true);
   });
 
-  test('there is a measurable gap (spacing or divider) between the X and O player-mark pairs', async ({ page }) => {
+  test('there is a measurable gap (spacing or divider) between the X and O player-mark pairs [J-24#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -581,7 +581,7 @@ test.describe('J-24 criterion 3 — pairs are visually separated', () => {
     expect(gap, 'There must be a positive gap between the X and O player cards').toBeGreaterThan(0);
   });
 
-  test('if a divider element exists between the two cards, it has positive rendered size', async ({ page }) => {
+  test('if a divider element exists between the two cards, it has positive rendered size [J-24#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -613,7 +613,7 @@ test.describe('J-24 criterion 3 — pairs are visually separated', () => {
     // Even if no .identity-vs exists, the gap test above ensures visual separation
   });
 
-  test('the two player cards are distinct groupings (not interleaved — X picture and X mark in the same card)', async ({ page }) => {
+  test('the two player cards are distinct groupings (not interleaved — X picture and X mark in the same card) [J-24#2, J-24#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -634,7 +634,7 @@ test.describe('J-24 criterion 3 — pairs are visually separated', () => {
     await page.screenshot({ path: `${SCREENSHOTS}/19-cards-distinct-groupings.png`, fullPage: true });
   });
 
-  test('the gap between the X and O cards is at least as wide as 4px (meaningful visual separation)', async ({ page }) => {
+  test('the gap between the X and O cards is at least as wide as 4px (meaningful visual separation) [J-24#3]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -668,7 +668,7 @@ test.describe('J-24 criterion 3 — pairs are visually separated', () => {
 
 test.describe('J-24 criterion 4 — panel remains visible throughout the game', () => {
 
-  test('panel is visible at game start (before any move)', async ({ page }) => {
+  test('panel is visible at game start (before any move) [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -683,7 +683,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/21-panel-visible-start.png`, fullPage: true });
   });
 
-  test('panel is visible after first move', async ({ page }) => {
+  test('panel is visible after first move [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -697,7 +697,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/22-panel-visible-after-first-move.png`, fullPage: true });
   });
 
-  test('panel is visible during mid-game play', async ({ page }) => {
+  test('panel is visible during mid-game play [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.addInitScript(() => { (window as any).Math.random = () => 0; });
     await page.goto('/');
@@ -717,7 +717,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/23-panel-visible-mid-game.png`, fullPage: true });
   });
 
-  test('panel is visible and structurally intact after player wins', async ({ page }) => {
+  test('panel is visible and structurally intact after player wins [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -733,7 +733,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/24-panel-visible-after-player-win.png`, fullPage: true });
   });
 
-  test('panel is visible and structurally intact after bot wins', async ({ page }) => {
+  test('panel is visible and structurally intact after bot wins [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachBotWin(page);
 
@@ -748,7 +748,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/25-panel-visible-after-bot-win.png`, fullPage: true });
   });
 
-  test('panel is visible and structurally intact after a draw', async ({ page }) => {
+  test('panel is visible and structurally intact after a draw [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachDraw(page);
 
@@ -763,7 +763,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/26-panel-visible-after-draw.png`, fullPage: true });
   });
 
-  test('panel is visible after play-again (panel is not removed by reset)', async ({ page }) => {
+  test('panel is visible after play-again (panel is not removed by reset) [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await reachPlayerWin(page);
 
@@ -782,7 +782,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/27-panel-visible-after-play-again.png`, fullPage: true });
   });
 
-  test('panel display/visibility style is not none/hidden at any game state', async ({ page }) => {
+  test('panel display/visibility style is not none/hidden at any game state [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 
@@ -810,7 +810,7 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
     await page.screenshot({ path: `${SCREENSHOTS}/28-panel-styles-visible.png`, fullPage: true });
   });
 
-  test('panel element stays in the DOM throughout the entire game lifecycle', async ({ page }) => {
+  test('panel element stays in the DOM throughout the entire game lifecycle [J-24#4]', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto('/');
 

@@ -111,7 +111,7 @@ async function reachDraw(page: import('@playwright/test').Page) {
 
 // ── Criterion 1 & 3: button and result message are not styled identically ────
 
-test('play-again button and result message have different background colours after game ends', async ({ page }) => {
+test('play-again button and result message have different background colours after game ends [J-20#1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -134,7 +134,7 @@ test('play-again button and result message have different background colours aft
   expect(resultBg).not.toBe(btnBg);
 });
 
-test('play-again button and result message differ in at least one computed style property', async ({ page }) => {
+test('play-again button and result message differ in at least one computed style property [J-20#3]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -182,7 +182,7 @@ test('play-again button and result message differ in at least one computed style
 
 // ── Criterion 2: button is the most prominent interactive element ─────────────
 
-test('play-again button has the largest rendered area of all interactive elements after game ends', async ({ page }) => {
+test('play-again button has the largest rendered area of all interactive elements after game ends [J-20#2]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -207,7 +207,7 @@ test('play-again button has the largest rendered area of all interactive element
 
 // ── Criterion 1 (shape): button has distinct shape from result message ────────
 
-test('play-again button has a visually distinct border-radius from the result message', async ({ page }) => {
+test('play-again button has a visually distinct border-radius from the result message [J-20#1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -237,7 +237,7 @@ test('play-again button has a visually distinct border-radius from the result me
 
 // ── Criterion 4: result message contains a picture/icon (no reading required) ─
 
-test('win result message contains an emoji or SVG/img icon', async ({ page }) => {
+test('win result message contains an emoji or SVG/img icon [J-20#4]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -253,7 +253,7 @@ test('win result message contains an emoji or SVG/img icon', async ({ page }) =>
   expect(hasPicture).toBe(true);
 });
 
-test('loss result message contains an emoji or SVG/img icon', async ({ page }) => {
+test('loss result message contains an emoji or SVG/img icon [J-20#4]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachBotWin(page);
 
@@ -269,7 +269,7 @@ test('loss result message contains an emoji or SVG/img icon', async ({ page }) =
   expect(hasPicture).toBe(true);
 });
 
-test('draw result message contains an emoji or SVG/img icon', async ({ page }) => {
+test('draw result message contains an emoji or SVG/img icon [J-20#4]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachDraw(page);
 
@@ -287,7 +287,7 @@ test('draw result message contains an emoji or SVG/img icon', async ({ page }) =
 
 // ── Criterion 5: icons differ between win, loss, and draw (shape/image, not colour) ─
 
-test('the icon/emoji shown for win is different from the icon/emoji shown for loss', async ({ page }) => {
+test('the icon/emoji shown for win is different from the icon/emoji shown for loss [J-20#5]', async ({ page }) => {
   // Collect the leading emoji character(s) or SVG content from each state
   await page.setViewportSize(VIEWPORT);
 
@@ -320,7 +320,7 @@ test('the icon/emoji shown for win is different from the icon/emoji shown for lo
   expect(winIconSignature).not.toBe(lossIconSignature);
 });
 
-test('the icon/emoji shown for draw is different from both win and loss', async ({ page }) => {
+test('the icon/emoji shown for draw is different from both win and loss [J-20#5]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
 
   // Draw
@@ -360,7 +360,7 @@ test('the icon/emoji shown for draw is different from both win and loss', async 
 
 // ── Criterion 5 (colour-independence): icons must differ in shape, not just colour ─
 
-test('win, loss, and draw result messages each carry a unique emoji codepoint (not just colour-coded)', async ({ page }) => {
+test('win, loss, and draw result messages each carry a unique emoji codepoint (not just colour-coded) [J-20#5]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
 
   // Gather the full set of emoji codepoints for each state
@@ -393,7 +393,7 @@ test('win, loss, and draw result messages each carry a unique emoji codepoint (n
 
 // ── Criterion 6: button visually distinct from result message without colour ──
 
-test('play-again button has different shape (border-radius) from result message, so they differ without colour', async ({ page }) => {
+test('play-again button has different shape (border-radius) from result message, so they differ without colour [J-20#6]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -429,7 +429,7 @@ test('play-again button has different shape (border-radius) from result message,
   expect(radiusDiffers || aspectDiffers || heightDiffers).toBe(true);
 });
 
-test('play-again button has an interactive affordance (box-shadow, border, or min-height) that the result message lacks', async ({ page }) => {
+test('play-again button has an interactive affordance (box-shadow, border, or min-height) that the result message lacks [J-20#1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachPlayerWin(page);
 
@@ -468,7 +468,7 @@ test('play-again button has an interactive affordance (box-shadow, border, or mi
 
 // ── Criterion 1 continued: check the distinction survives all three outcomes ─
 
-test('button and result message have different background colours after a loss', async ({ page }) => {
+test('button and result message have different background colours after a loss [J-20#1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachBotWin(page);
 
@@ -483,7 +483,7 @@ test('button and result message have different background colours after a loss',
   expect(resultBg).not.toBe(btnBg);
 });
 
-test('button and result message have different background colours after a draw', async ({ page }) => {
+test('button and result message have different background colours after a draw [J-20#1]', async ({ page }) => {
   await page.setViewportSize(VIEWPORT);
   await reachDraw(page);
 

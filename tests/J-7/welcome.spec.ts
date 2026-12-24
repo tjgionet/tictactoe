@@ -11,7 +11,7 @@ import path from 'node:path';
 
 test.describe('J-7: Welcome header and tap-to-start invitation', () => {
 
-  test('invitation graphic is visible before first move', async ({ page }) => {
+  test('invitation graphic is visible before first move [J-7#2]', async ({ page }) => {
     await page.goto('/');
 
     const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -25,7 +25,7 @@ test.describe('J-7: Welcome header and tap-to-start invitation', () => {
     await page.screenshot({ path: 'tests/J-7/screenshots/02-invitation-visible-before-move.png', fullPage: true });
   });
 
-  test('invitation graphic is hidden or replaced after the first move', async ({ page }) => {
+  test('invitation graphic is hidden or replaced after the first move [J-7#3]', async ({ page }) => {
     await page.goto('/');
 
     // Confirm invitation is initially visible
@@ -44,7 +44,7 @@ test.describe('J-7: Welcome header and tap-to-start invitation', () => {
     await page.screenshot({ path: 'tests/J-7/screenshots/03-invitation-hidden-after-move.png', fullPage: true });
   });
 
-  test('invitation graphic does not reappear during ongoing play', async ({ page }) => {
+  test('invitation graphic does not reappear during ongoing play [J-7#3]', async ({ page }) => {
     await page.goto('/');
 
     const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -74,7 +74,7 @@ test.describe('J-7: Welcome header and tap-to-start invitation', () => {
     await page.screenshot({ path: 'tests/J-7/screenshots/04-invitation-stays-hidden-during-play.png', fullPage: true });
   });
 
-  test('invitation graphic reappears after play-again, before first move of new game', async ({ page }) => {
+  test('invitation graphic reappears after play-again, before first move of new game [J-7#4]', async ({ page }) => {
     await page.goto('/');
 
     const invitation = page.locator('[data-testid="tap-invitation"]');
@@ -99,7 +99,7 @@ test.describe('J-7: Welcome header and tap-to-start invitation', () => {
     await page.screenshot({ path: 'tests/J-7/screenshots/06-invitation-visible-after-new-game.png', fullPage: true });
   });
 
-  test('invitation graphic has visible dimensions before first move', async ({ page }) => {
+  test('invitation graphic has visible dimensions before first move [J-7#2]', async ({ page }) => {
     await page.goto('/');
 
     const invitation = page.locator('[data-testid="tap-invitation"]');

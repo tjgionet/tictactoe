@@ -46,13 +46,13 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 1: Nine cells in a 3×3 grid ───────────────────────────────
 
-  test('nine cells are present in the DOM', async ({ page }) => {
+  test('nine cells are present in the DOM [J-2#1]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await expect(cells).toHaveCount(9);
     await page.screenshot({ path: 'tests/J-2/screenshots/01-nine-cells.png', fullPage: true });
   });
 
-  test('cells are arranged in a 3×3 grid (3 columns, 3 rows by position)', async ({ page }) => {
+  test('cells are arranged in a 3×3 grid (3 columns, 3 rows by position) [J-2#1]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await expect(cells).toHaveCount(9);
 
@@ -79,7 +79,7 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 2: Tap targets ≥ 80×80 px on 375 px viewport ──────────────
 
-  test('each cell tap target is at least 80×80 px', async ({ page }) => {
+  test('each cell tap target is at least 80×80 px [J-2#2]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await expect(cells).toHaveCount(9);
 
@@ -95,7 +95,7 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 3 & 4: Empty vs marked cells; X vs O visually distinct ────
 
-  test('empty cells look different from marked cells after a click', async ({ page }) => {
+  test('empty cells look different from marked cells after a click [J-2#3]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await expect(cells).toHaveCount(9);
 
@@ -118,7 +118,7 @@ test.describe('J-2 – 3×3 game board', () => {
     expect(emptyCount).toBeGreaterThanOrEqual(1);
   });
 
-  test('X and O marks are rendered in visually distinct styles', async ({ page }) => {
+  test('X and O marks are rendered in visually distinct styles [J-2#4]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await expect(cells).toHaveCount(9);
 
@@ -160,7 +160,7 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 5: Symbol height ≥ 40 px ──────────────────────────────────
 
-  test('X symbol is rendered at a minimum of 40 px in height', async ({ page }) => {
+  test('X symbol is rendered at a minimum of 40 px in height [J-2#5]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
 
@@ -174,7 +174,7 @@ test.describe('J-2 – 3×3 game board', () => {
     await page.screenshot({ path: 'tests/J-2/screenshots/07-symbol-size-x.png', fullPage: true });
   });
 
-  test('O symbol is rendered at a minimum of 40 px in height', async ({ page }) => {
+  test('O symbol is rendered at a minimum of 40 px in height [J-2#5]', async ({ page }) => {
     // Click cells until bot places an O (usually after first click)
     const cells = page.locator('[data-testid="cell"]');
     await cells.nth(0).click();
@@ -195,7 +195,7 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 6: Viewport/CSS prevents pinch-to-zoom & double-tap zoom ──
 
-  test('viewport meta tag prevents user scaling', async ({ page }) => {
+  test('viewport meta tag prevents user scaling [J-2#6]', async ({ page }) => {
     const viewportContent = await page.$eval(
       'meta[name="viewport"]',
       (el: Element) => (el as HTMLMetaElement).content
@@ -211,7 +211,7 @@ test.describe('J-2 – 3×3 game board', () => {
     await page.screenshot({ path: 'tests/J-2/screenshots/09-viewport-meta.png', fullPage: true });
   });
 
-  test('the board element or body has touch-action CSS to prevent double-tap zoom', async ({ page }) => {
+  test('the board element or body has touch-action CSS to prevent double-tap zoom [J-2#6, J-2#7]', async ({ page }) => {
     // touch-action: manipulation (or none) on the board or cells prevents the
     // 300 ms delay and double-tap zoom.
     const boardTouchAction = await page.evaluate(() => {
@@ -248,7 +248,7 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 7: No 300 ms tap delay ────────────────────────────────────
 
-  test('tapping a cell fires the action in under 300 ms (no long delay)', async ({ page }) => {
+  test('tapping a cell fires the action in under 300 ms (no long delay) [J-2#7]', async ({ page }) => {
     const cells = page.locator('[data-testid="cell"]');
     await expect(cells).toHaveCount(9);
 

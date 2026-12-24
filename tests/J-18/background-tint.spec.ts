@@ -106,7 +106,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
 
   // ── Criterion 1: identical background tint ───────────────────────────────
 
-  test('X-filled and O-filled cells have exactly the same computed background colour', async ({ page }) => {
+  test('X-filled and O-filled cells have exactly the same computed background colour [J-18#1]', async ({ page }) => {
     // Pin bot to pick the first empty cell so its move is predictable.
     await pinMathRandom(page, 0);
 
@@ -136,7 +136,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
     ).toBe(true);
   });
 
-  test('X-filled cell background equals empty-cell background OR both filled cells share one colour', async ({ page }) => {
+  test('X-filled cell background equals empty-cell background OR both filled cells share one colour [J-18#1]', async ({ page }) => {
     // A second angle: if the fix removes the tint entirely, all three background
     // values (empty, X, O) should be equal. If the fix instead sets a uniform
     // non-white tint, X and O must still match each other.
@@ -171,7 +171,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
     void emptyBgBefore; // used in screenshot context only
   });
 
-  test('background colour difference between X and O cells is exactly zero across multiple rounds', async ({ page }) => {
+  test('background colour difference between X and O cells is exactly zero across multiple rounds [J-18#1]', async ({ page }) => {
     // Play two rounds on a fresh board to verify consistency.
     await pinMathRandom(page, 0);
 
@@ -215,7 +215,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
 
   // ── Criterion 2: marks remain distinguishable by shape ───────────────────
 
-  test('X mark and O mark have different SVG structure or different glyph text', async ({ page }) => {
+  test('X mark and O mark have different SVG structure or different glyph text [J-18#2]', async ({ page }) => {
     await pinMathRandom(page, 0);
 
     await page.locator('[data-testid="cell"]').nth(0).click();
@@ -238,7 +238,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
     expect(oInner.trim().length).toBeGreaterThan(0);
   });
 
-  test('X mark SVG uses line elements (cross shape) while O mark SVG uses a circle element', async ({ page }) => {
+  test('X mark SVG uses line elements (cross shape) while O mark SVG uses a circle element [J-18#2]', async ({ page }) => {
     await pinMathRandom(page, 0);
 
     await page.locator('[data-testid="cell"]').nth(0).click();
@@ -279,7 +279,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
 
   // ── Criterion 3: greyscale / colour-blind distinguishability ─────────────
 
-  test('X mark bounding box and O mark bounding box differ in aspect ratio or size (shape, not colour)', async ({ page }) => {
+  test('X mark bounding box and O mark bounding box differ in aspect ratio or size (shape, not colour) [J-18#2]', async ({ page }) => {
     await pinMathRandom(page, 0);
 
     await page.locator('[data-testid="cell"]').nth(0).click();
@@ -319,7 +319,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
     }
   });
 
-  test('X SVG contains two <line> children — a cross shape visible in greyscale', async ({ page }) => {
+  test('X SVG contains two <line> children — a cross shape visible in greyscale [J-18#3]', async ({ page }) => {
     await pinMathRandom(page, 0);
 
     await page.locator('[data-testid="cell"]').nth(0).click();
@@ -347,7 +347,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
     }
   });
 
-  test('O SVG contains a <circle> — a closed ring visible in greyscale', async ({ page }) => {
+  test('O SVG contains a <circle> — a closed ring visible in greyscale [J-18#3]', async ({ page }) => {
     await pinMathRandom(page, 0);
 
     await page.locator('[data-testid="cell"]').nth(0).click();
@@ -375,7 +375,7 @@ test.describe('J-18 – X and O cells share identical background colour', () => 
 
   // ── Combined screenshot: before-and-after contrast of the background fix ─
 
-  test('full page screenshot shows X and O cells side by side with uniform background', async ({ page }) => {
+  test('full page screenshot shows X and O cells side by side with uniform background [J-18#1]', async ({ page }) => {
     await pinMathRandom(page, 0);
 
     // Play a few moves so several X and O cells are visible.
