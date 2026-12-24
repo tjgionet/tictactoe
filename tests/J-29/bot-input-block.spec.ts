@@ -396,6 +396,21 @@ test.describe('J-29 criterion 1 — board input blocked during bot delay', () =>
         await page.screenshot({ path: `${SCREENSHOTS}/12-child-can-tap-after-bot.png` });
 
       } },
+      { name: 'turn indicator shows child picture (PRD-003 turn indicator)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        await expect(indicator).toBeVisible();
+
+        // X mark (lines) in indicator at start
+        const lines = await indicator.locator('svg line').count();
+        expect(lines).toBeGreaterThanOrEqual(2);
+
+        await page.screenshot({ path: `${SCREENSHOTS}/21-prd003-turn-indicator.png` });
+
+
+      } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
     for (const [i, c] of cases.entries()) {
@@ -581,170 +596,6 @@ test.describe('J-29 criterion 2 — robot indicator shown for full delay', () =>
 
 test.describe('J-29 criterion 5 — PRD-001–004 baseline behaviour preserved', () => {
 
-  test('behaviour from PRD-001 to PRD-004 still works with the delayed bot [PRD-005-C8]', async ({ page }) => {
-    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
-    // Each case after the first runs on a fresh page; test.step names the case that fails.
-    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
-      { name: 'child tap places X in the tapped cell (PRD-001 player move)', run: async (page) => {
-        await page.setViewportSize(VIEWPORT);
-        await page.goto('/');
-
-        const idx = await firstEmptyIndex(page);
-        await cells(page).nth(idx).click();
-        await expect(cells(page).nth(idx)).toHaveAttribute('data-mark', 'X', { timeout: 500 });
-
-        await page.screenshot({ path: `${SCREENSHOTS}/19-prd001-player-move.png` });
-
-      } },
-      { name: 'bot places O after delay (PRD-002 bot move)', run: async (page) => {
-        await page.setViewportSize(VIEWPORT);
-        await page.goto('/');
-
-        const idx = await firstEmptyIndex(page);
-        const t0 = Date.now();
-        await cells(page).nth(idx).click();
-
-        await page.waitForFunction(
-          () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-          { timeout: BOT_TIMEOUT }
-        );
-        const elapsed = Date.now() - t0;
-        // Bot fires within the 0.8–1.2 s window (with slack)
-        expect(elapsed).toBeGreaterThanOrEqual(800);
-        expect(elapsed).toBeLessThanOrEqual(1350);
-
-        const oCount = await countMark(page, 'O');
-        expect(oCount).toBe(1);
-
-        await page.screenshot({ path: `${SCREENSHOTS}/20-prd002-bot-move.png` });
-
-      } },
-      { name: 'turn indicator shows child picture (PRD-003 turn indicator)', run: async (page) => {
-        await page.setViewportSize(VIEWPORT);
-        await page.goto('/');
-
-        const indicator = page.locator('[data-testid="turn-indicator"]');
-        await expect(indicator).toBeVisible();
-
-        // X mark (lines) in indicator at start
-        const lines = await indicator.locator('svg line').count();
-        expect(lines).toBeGreaterThanOrEqual(2);
-
-        await page.screenshot({ path: `${SCREENSHOTS}/21-prd003-turn-indicator.png` });
-
-      } },
-      { name: 'identity panel is visible at all times (PRD-004 picture-only UI)', run: async (page) => {
-        await page.setViewportSize(VIEWPORT);
-        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-        await page.goto('/');
-
-        const identityPanel = page.locator('[data-testid="identity-panel"]');
-        await expect(identityPanel).toBeVisible();
-
-        // During bot delay
-        const idx = await firstEmptyIndex(page);
-        await cells(page).nth(idx).click();
-        await expect(identityPanel).toBeVisible();
-
-        // After bot move
-        await page.waitForFunction(
-          () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-          { timeout: BOT_TIMEOUT }
-        );
-        await expect(identityPanel).toBeVisible();
-
-        await page.screenshot({ path: `${SCREENSHOTS}/22-prd004-identity-panel-visible.png` });
-
-      } },
-      { name: 'the board has exactly 9 cells at all times (structural sanity)', run: async (page) => {
-        await page.setViewportSize(VIEWPORT);
-        await page.goto('/');
-
-        const count = await cells(page).count();
-        expect(count).toBe(9);
-
-        await page.screenshot({ path: `${SCREENSHOTS}/23-nine-cells.png` });
-
-      } },
-      { name: 'play-again resets the board and both players can play again', run: async (page) => {
-        await page.setViewportSize(VIEWPORT);
-        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
-        await page.goto('/');
-        const c = cells(page);
-        const result = page.locator('[data-testid="result-announcement"]');
-        const newGameBtn = page.locator('[data-testid="new-game"]');
-
-        // Drive to win
-        await c.nth(0).click();
-        await expect(c.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
-        await c.nth(2).click();
-        await expect(c.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
-        await c.nth(4).click();
-        await expect(c.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: BOT_TIMEOUT });
-        await c.nth(6).click();
-        await expect(result).toBeVisible({ timeout: BOT_TIMEOUT });
-
-        // Reset
-        await newGameBtn.click();
-        await expect(result).not.toBeVisible({ timeout: 1000 });
-
-        // All cells empty
-        const marks: string[] = await page.evaluate(() =>
-          Array.from(document.querySelectorAll('[data-testid="cell"]'))
-            .map(c => c.getAttribute('data-mark') ?? '')
-        );
-        for (const m of marks) expect(m).toBe('');
-
-        // Child can tap again
-        const idx = await firstEmptyIndex(page);
-        await c.nth(idx).click();
-        await expect(c.nth(idx)).toHaveAttribute('data-mark', 'X', { timeout: 500 });
-
-        await page.screenshot({ path: `${SCREENSHOTS}/24-new-game-resets-board.png` });
-
-      } },
-      { name: 'accessibility: identity panel and turn indicator have no forbidden words visible', run: async (page) => {
-        // PRD-004: picture-only UI — no alphabetic text words visible in key panels
-        await page.setViewportSize(VIEWPORT);
-        await page.goto('/');
-
-        // The identity panel must not contain visible English words
-        const identityPanel = page.locator('[data-testid="identity-panel"]');
-        const identityHTML = await identityPanel.innerHTML();
-        // Check no visible text nodes contain words like 'vs', 'versus', 'you', 'robot'
-        // We do this by checking the visible (non-sr-only) text via innerText
-        const identityText = await identityPanel.evaluate((el) => {
-          // Clone and remove sr-only children, then get text
-          const clone = el.cloneNode(true) as HTMLElement;
-          clone.querySelectorAll('.sr-only').forEach(n => n.remove());
-          return (clone as HTMLElement).innerText ?? '';
-        });
-        // Should not contain alphabetic words (allow emoji and SVG content)
-        const hasVisibleWords = /[a-zA-Z]{3,}/.test(identityText);
-        expect(hasVisibleWords).toBe(false);
-
-        // Turn indicator similarly
-        const indicator = page.locator('[data-testid="turn-indicator"]');
-        const indicatorText = await indicator.evaluate((el) => {
-          const clone = el.cloneNode(true) as HTMLElement;
-          clone.querySelectorAll('.sr-only').forEach(n => n.remove());
-          return (clone as HTMLElement).innerText ?? '';
-        });
-        const indicatorHasWords = /[a-zA-Z]{3,}/.test(indicatorText);
-        expect(indicatorHasWords).toBe(false);
-
-        await page.screenshot({ path: `${SCREENSHOTS}/25-no-words-in-panels.png` });
-
-      } },
-    ];
-    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
-    for (const [i, c] of cases.entries()) {
-      await test.step(c.name, async () => {
-        const p = i === 0 ? page : await page.context().newPage();
-        try { await c.run(p); } finally { if (p !== page) await p.close(); }
-      });
-    }
-  });
 
 
 

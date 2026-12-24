@@ -176,6 +176,22 @@ async function reachDraw(page: import('@playwright/test').Page) {
 //               appears between the two player-mark pairs
 // ════════════════════════════════════════════════════════════════════════════
 
+// Moved with PRD-005-C8's cases (culled by the owner, 2026-12-24; one test per criterion, kit 0.19.0).
+function cellsJ29(page: import('@playwright/test').Page) {
+  return page.locator('[data-testid="cell"]');
+}
+async function firstEmptyIndexJ29(page: import('@playwright/test').Page): Promise<number> {
+  return page.evaluate(() => {
+    const cs = Array.from(document.querySelectorAll('[data-testid="cell"]'));
+    return cs.findIndex(c => c.getAttribute('data-mark') === '');
+  });
+}
+const SCREENSHOTS_J29 = 'tests/J-29/screenshots';
+const BOT_TIMEOUT_J29 = 2000; // generous — bot fires within 0.8–1.2 s
+const VIEWPORT_J29 = { width: 375, height: 667 };
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
 test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
 
   test('no connector of any kind appears between the two player-mark pairs [PRD-004-C13]', async ({ page }) => {
@@ -336,6 +352,40 @@ test.describe('J-24 criterion 1 — no connector symbol between pairs', () => {
       expect(between.error, between.error).toBeUndefined();
       expect(between.found, `between the pairs: ${between.found?.join('; ')}`).toEqual([]);
       await panel.screenshot({ path: 'tests/J-24/screenshots/no-connector-icon.png' });
+      } },
+      { name: 'accessibility: identity panel and turn indicator have no forbidden words visible', run: async (page) => {
+        // PRD-004: picture-only UI — no alphabetic text words visible in key panels
+        await page.setViewportSize(VIEWPORT_J29);
+        await page.goto('/');
+
+        // The identity panel must not contain visible English words
+        const identityPanel = page.locator('[data-testid="identity-panel"]');
+        const identityHTML = await identityPanel.innerHTML();
+        // Check no visible text nodes contain words like 'vs', 'versus', 'you', 'robot'
+        // We do this by checking the visible (non-sr-only) text via innerText
+        const identityText = await identityPanel.evaluate((el) => {
+          // Clone and remove sr-only children, then get text
+          const clone = el.cloneNode(true) as HTMLElement;
+          clone.querySelectorAll('.sr-only').forEach(n => n.remove());
+          return (clone as HTMLElement).innerText ?? '';
+        });
+        // Should not contain alphabetic words (allow emoji and SVG content)
+        const hasVisibleWords = /[a-zA-Z]{3,}/.test(identityText);
+        expect(hasVisibleWords).toBe(false);
+
+        // Turn indicator similarly
+        const indicator = page.locator('[data-testid="turn-indicator"]');
+        const indicatorText = await indicator.evaluate((el) => {
+          const clone = el.cloneNode(true) as HTMLElement;
+          clone.querySelectorAll('.sr-only').forEach(n => n.remove());
+          return (clone as HTMLElement).innerText ?? '';
+        });
+        const indicatorHasWords = /[a-zA-Z]{3,}/.test(indicatorText);
+        expect(indicatorHasWords).toBe(false);
+
+        await page.screenshot({ path: `${SCREENSHOTS_J29}/25-no-words-in-panels.png` });
+
+
       } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
@@ -904,6 +954,30 @@ test.describe('J-24 criterion 4 — panel remains visible throughout the game', 
         expect(await page.locator('[data-testid="identity-panel"]').count()).toBe(1);
 
         await page.screenshot({ path: `${SCREENSHOTS}/29-panel-in-dom.png`, fullPage: true });
+      } },
+      { name: 'identity panel is visible at all times (PRD-004 picture-only UI)', run: async (page) => {
+        await page.setViewportSize(VIEWPORT_J29);
+        await page.addInitScript(() => { (window as any).Math.random = () => 0; });
+        await page.goto('/');
+
+        const identityPanel = page.locator('[data-testid="identity-panel"]');
+        await expect(identityPanel).toBeVisible();
+
+        // During bot delay
+        const idx = await firstEmptyIndexJ29(page);
+        await cellsJ29(page).nth(idx).click();
+        await expect(identityPanel).toBeVisible();
+
+        // After bot move
+        await page.waitForFunction(
+          () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+          { timeout: BOT_TIMEOUT_J29 }
+        );
+        await expect(identityPanel).toBeVisible();
+
+        await page.screenshot({ path: `${SCREENSHOTS_J29}/22-prd004-identity-panel-visible.png` });
+
+
       } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
