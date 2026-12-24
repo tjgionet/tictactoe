@@ -375,3 +375,4 @@
 {"op":"edge","edge":{"src":"J-32#4","dst":"J-7#1","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-32/title-hidden.spec.ts","dst":"J-32","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-33/layout-no-title.spec.ts","dst":"J-33","kind":"proves"}}
+{"op":"edge","edge":{"src":"55081b8e-468f-46dd-bc17-cc37705b3ee7","dst":"J-34","kind":"challenges"}}
