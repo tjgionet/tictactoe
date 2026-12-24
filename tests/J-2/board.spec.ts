@@ -34,7 +34,6 @@ function markHeight(el: Element): number {
   return h;
 }
 
-
 const VIEWPORT = { width: 375, height: 812 };
 
 test.describe('J-2 – 3×3 game board', () => {
@@ -46,35 +45,51 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 1: Nine cells in a 3×3 grid ───────────────────────────────
 
-  test('nine cells are present in the DOM [PRD-001-C3]', async ({ page }) => {
-    const cells = page.locator('[data-testid="cell"]');
-    await expect(cells).toHaveCount(9);
-    await page.screenshot({ path: 'tests/J-2/screenshots/01-nine-cells.png', fullPage: true });
-  });
+  test('nine cells in a 3×3 grid [PRD-001-C3]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'nine cells are present in the DOM', run: async (page) => {
+        const cells = page.locator('[data-testid="cell"]');
+        await expect(cells).toHaveCount(9);
+        await page.screenshot({ path: 'tests/J-2/screenshots/01-nine-cells.png', fullPage: true });
+      } },
+      { name: 'cells are arranged in a 3×3 grid (3 columns, 3 rows by position)', run: async (page) => {
+        const cells = page.locator('[data-testid="cell"]');
+        await expect(cells).toHaveCount(9);
 
-  test('cells are arranged in a 3×3 grid (3 columns, 3 rows by position) [PRD-001-C3]', async ({ page }) => {
-    const cells = page.locator('[data-testid="cell"]');
-    await expect(cells).toHaveCount(9);
+        const boxes = await Promise.all(
+          Array.from({ length: 9 }, (_, i) => cells.nth(i).boundingBox())
+        );
 
-    const boxes = await Promise.all(
-      Array.from({ length: 9 }, (_, i) => cells.nth(i).boundingBox())
-    );
+        // Every box must be non-null
+        for (const box of boxes) {
+          expect(box).not.toBeNull();
+        }
 
-    // Every box must be non-null
-    for (const box of boxes) {
-      expect(box).not.toBeNull();
+        const xs = boxes.map(b => b!.x);
+        const ys = boxes.map(b => b!.y);
+
+        const uniqueXs = [...new Set(xs.map(x => Math.round(x)))];
+        const uniqueYs = [...new Set(ys.map(y => Math.round(y)))];
+
+        expect(uniqueXs).toHaveLength(3); // 3 columns
+        expect(uniqueYs).toHaveLength(3); // 3 rows
+
+        await page.screenshot({ path: 'tests/J-2/screenshots/02-grid-layout.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-
-    const xs = boxes.map(b => b!.x);
-    const ys = boxes.map(b => b!.y);
-
-    const uniqueXs = [...new Set(xs.map(x => Math.round(x)))];
-    const uniqueYs = [...new Set(ys.map(y => Math.round(y)))];
-
-    expect(uniqueXs).toHaveLength(3); // 3 columns
-    expect(uniqueYs).toHaveLength(3); // 3 rows
-
-    await page.screenshot({ path: 'tests/J-2/screenshots/02-grid-layout.png', fullPage: true });
   });
 
   // ── Criterion 2: Tap targets ≥ 80×80 px on 375 px viewport ──────────────
@@ -160,111 +175,194 @@ test.describe('J-2 – 3×3 game board', () => {
 
   // ── Criterion 5: Symbol height ≥ 40 px ──────────────────────────────────
 
-  test('X symbol is rendered at a minimum of 40 px in height [PRD-001-C7]', async ({ page }) => {
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
+  test('X and O marks are at least 40 px tall [PRD-001-C7]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'X symbol is rendered at a minimum of 40 px in height', run: async (page) => {
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
 
-    const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
-    await expect(xCell).toBeVisible();
+        const xCell = page.locator('[data-testid="cell"][data-mark="X"]').first();
+        await expect(xCell).toBeVisible();
 
-    // The mark as the child sees it: a drawn shape's rendered height, or a visible letter's font size.
-    const height = await xCell.evaluate(markHeight);
-    expect(height).toBeGreaterThanOrEqual(40);
+        // The mark as the child sees it: a drawn shape's rendered height, or a visible letter's font size.
+        const height = await xCell.evaluate(markHeight);
+        expect(height).toBeGreaterThanOrEqual(40);
 
-    await page.screenshot({ path: 'tests/J-2/screenshots/07-symbol-size-x.png', fullPage: true });
-  });
+        await page.screenshot({ path: 'tests/J-2/screenshots/07-symbol-size-x.png', fullPage: true });
+      } },
+      { name: 'O symbol is rendered at a minimum of 40 px in height', run: async (page) => {
+        // Click cells until bot places an O (usually after first click)
+        const cells = page.locator('[data-testid="cell"]');
+        await cells.nth(0).click();
 
-  test('O symbol is rendered at a minimum of 40 px in height [PRD-001-C7]', async ({ page }) => {
-    // Click cells until bot places an O (usually after first click)
-    const cells = page.locator('[data-testid="cell"]');
-    await cells.nth(0).click();
+        // Allow bot to respond
+        await page.waitForTimeout(500);
 
-    // Allow bot to respond
-    await page.waitForTimeout(500);
+        const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
+        const oCount = await oCell.count();
 
-    const oCell = page.locator('[data-testid="cell"][data-mark="O"]').first();
-    const oCount = await oCell.count();
+        if (oCount > 0) {
+          const height = await oCell.evaluate(markHeight);
+          expect(height).toBeGreaterThanOrEqual(40);
+        }
 
-    if (oCount > 0) {
-      const height = await oCell.evaluate(markHeight);
-      expect(height).toBeGreaterThanOrEqual(40);
+        await page.screenshot({ path: 'tests/J-2/screenshots/08-symbol-size-o.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-
-    await page.screenshot({ path: 'tests/J-2/screenshots/08-symbol-size-o.png', fullPage: true });
   });
 
   // ── Criterion 6: Viewport/CSS prevents pinch-to-zoom & double-tap zoom ──
 
-  test('viewport meta tag prevents user scaling [PRD-001-C8]', async ({ page }) => {
-    const viewportContent = await page.$eval(
-      'meta[name="viewport"]',
-      (el: Element) => (el as HTMLMetaElement).content
-    );
+  test('the page prevents pinch-to-zoom and double-tap zoom [PRD-001-C8]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'viewport meta tag prevents user scaling', run: async (page) => {
+        const viewportContent = await page.$eval(
+          'meta[name="viewport"]',
+          (el: Element) => (el as HTMLMetaElement).content
+        );
 
-    // Must contain user-scalable=no OR maximum-scale=1
-    const preventsZoom =
-      /user-scalable\s*=\s*no/i.test(viewportContent) ||
-      /maximum-scale\s*=\s*1(\.0+)?/i.test(viewportContent);
+        // Must contain user-scalable=no OR maximum-scale=1
+        const preventsZoom =
+          /user-scalable\s*=\s*no/i.test(viewportContent) ||
+          /maximum-scale\s*=\s*1(\.0+)?/i.test(viewportContent);
 
-    expect(preventsZoom).toBe(true);
+        expect(preventsZoom).toBe(true);
 
-    await page.screenshot({ path: 'tests/J-2/screenshots/09-viewport-meta.png', fullPage: true });
+        await page.screenshot({ path: 'tests/J-2/screenshots/09-viewport-meta.png', fullPage: true });
+      } },
+      { name: 'the board element or body has touch-action CSS to prevent double-tap zoom', run: async (page) => {
+        // touch-action: manipulation (or none) on the board or cells prevents the
+        // 300 ms delay and double-tap zoom.
+        const boardTouchAction = await page.evaluate(() => {
+          const board =
+            document.querySelector('[data-testid="board"]') ||
+            document.querySelector('.board');
+          if (!board) return null;
+          return getComputedStyle(board).touchAction;
+        });
+
+        const cellTouchAction = await page.evaluate(() => {
+          const cell =
+            document.querySelector('[data-testid="cell"]') ||
+            document.querySelector('.cell');
+          if (!cell) return null;
+          return getComputedStyle(cell).touchAction;
+        });
+
+        const bodyTouchAction = await page.evaluate(() => getComputedStyle(document.body).touchAction);
+
+        // At least one of board, cell, or body must declare manipulation or none
+        const fastTap = (v: string | null) =>
+          v !== null && (v.includes('manipulation') || v === 'none');
+
+        const hasFastTap =
+          fastTap(boardTouchAction) ||
+          fastTap(cellTouchAction) ||
+          fastTap(bodyTouchAction);
+
+        expect(hasFastTap).toBe(true);
+
+        await page.screenshot({ path: 'tests/J-2/screenshots/10-touch-action.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
-  test('the board element or body has touch-action CSS to prevent double-tap zoom [PRD-001-C8, PRD-001-C9]', async ({ page }) => {
-    // touch-action: manipulation (or none) on the board or cells prevents the
-    // 300 ms delay and double-tap zoom.
-    const boardTouchAction = await page.evaluate(() => {
-      const board =
-        document.querySelector('[data-testid="board"]') ||
-        document.querySelector('.board');
-      if (!board) return null;
-      return getComputedStyle(board).touchAction;
-    });
+  test('taps on cells respond without the 300 ms delay [PRD-001-C9]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'the board element or body has touch-action CSS to prevent double-tap zoom', run: async (page) => {
+        // touch-action: manipulation (or none) on the board or cells prevents the
+        // 300 ms delay and double-tap zoom.
+        const boardTouchAction = await page.evaluate(() => {
+          const board =
+            document.querySelector('[data-testid="board"]') ||
+            document.querySelector('.board');
+          if (!board) return null;
+          return getComputedStyle(board).touchAction;
+        });
 
-    const cellTouchAction = await page.evaluate(() => {
-      const cell =
-        document.querySelector('[data-testid="cell"]') ||
-        document.querySelector('.cell');
-      if (!cell) return null;
-      return getComputedStyle(cell).touchAction;
-    });
+        const cellTouchAction = await page.evaluate(() => {
+          const cell =
+            document.querySelector('[data-testid="cell"]') ||
+            document.querySelector('.cell');
+          if (!cell) return null;
+          return getComputedStyle(cell).touchAction;
+        });
 
-    const bodyTouchAction = await page.evaluate(() => getComputedStyle(document.body).touchAction);
+        const bodyTouchAction = await page.evaluate(() => getComputedStyle(document.body).touchAction);
 
-    // At least one of board, cell, or body must declare manipulation or none
-    const fastTap = (v: string | null) =>
-      v !== null && (v.includes('manipulation') || v === 'none');
+        // At least one of board, cell, or body must declare manipulation or none
+        const fastTap = (v: string | null) =>
+          v !== null && (v.includes('manipulation') || v === 'none');
 
-    const hasFastTap =
-      fastTap(boardTouchAction) ||
-      fastTap(cellTouchAction) ||
-      fastTap(bodyTouchAction);
+        const hasFastTap =
+          fastTap(boardTouchAction) ||
+          fastTap(cellTouchAction) ||
+          fastTap(bodyTouchAction);
 
-    expect(hasFastTap).toBe(true);
+        expect(hasFastTap).toBe(true);
 
-    await page.screenshot({ path: 'tests/J-2/screenshots/10-touch-action.png', fullPage: true });
+        await page.screenshot({ path: 'tests/J-2/screenshots/10-touch-action.png', fullPage: true });
+      } },
+      { name: 'tapping a cell fires the action in under 300 ms (no long delay)', run: async (page) => {
+        const cells = page.locator('[data-testid="cell"]');
+        await expect(cells).toHaveCount(9);
+
+        const start = Date.now();
+        await cells.nth(4).tap();
+        const elapsed = Date.now() - start;
+
+        // The cell should respond (get a data-mark) in well under 300 ms
+        const mark = await cells.nth(4).getAttribute('data-mark');
+        expect(mark).toBeTruthy();
+
+        // The tap itself should not have been blocked for 300 ms by the browser
+        // (Playwright operates at Chromium level so this is a sanity bound)
+        expect(elapsed).toBeLessThan(600); // generous bound; true delay check is the touch-action CSS above
+
+        await page.screenshot({ path: 'tests/J-2/screenshots/11-fast-tap.png', fullPage: true });
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        if (i > 0) await (async (page: import('@playwright/test').Page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
+        })(p);
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
+    }
   });
 
   // ── Criterion 7: No 300 ms tap delay ────────────────────────────────────
-
-  test('tapping a cell fires the action in under 300 ms (no long delay) [PRD-001-C9]', async ({ page }) => {
-    const cells = page.locator('[data-testid="cell"]');
-    await expect(cells).toHaveCount(9);
-
-    const start = Date.now();
-    await cells.nth(4).tap();
-    const elapsed = Date.now() - start;
-
-    // The cell should respond (get a data-mark) in well under 300 ms
-    const mark = await cells.nth(4).getAttribute('data-mark');
-    expect(mark).toBeTruthy();
-
-    // The tap itself should not have been blocked for 300 ms by the browser
-    // (Playwright operates at Chromium level so this is a sanity bound)
-    expect(elapsed).toBeLessThan(600); // generous bound; true delay check is the touch-action CSS above
-
-    await page.screenshot({ path: 'tests/J-2/screenshots/11-fast-tap.png', fullPage: true });
-  });
 
 });
