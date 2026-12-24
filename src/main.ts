@@ -366,7 +366,8 @@ function handleCellClick(index: number) {
   // J-29: Disable board while bot is computing
   boardDisabled = true;
 
-  // J-28: Bot places O after a fixed delay of 1000 ms
+  // J-28 / J-34: Bot places O after a fixed delay of 1000 ms
+  // Math.random is NOT called here — only inside botMove for cell selection
   botTimerId = setTimeout(() => {
     botTimerId = null;
     botMove();
@@ -382,6 +383,7 @@ function botMove() {
     return;
   }
 
+  // Math.random is called here — only for cell selection
   const pick = empty[Math.floor(Math.random() * empty.length)];
   board[pick] = 'O';
   updateCell(pick);
