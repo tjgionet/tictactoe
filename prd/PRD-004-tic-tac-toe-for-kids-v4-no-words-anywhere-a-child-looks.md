@@ -24,7 +24,7 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 - PRD-004-C9 The three result pictures differ from one another by shape or symbol, not by colour alone, so that a child who cannot distinguish red from blue can still tell the outcomes apart [subject: result distinct without colour; refines PRD-003-C29; serves 2]
 - PRD-004-C10 The play-again button displays no visible text, only a recognisable icon such as a circular replay arrow [subject: play-again words; replaces PRD-002-C25, PRD-002-C31; serves 3]
 - PRD-004-C11 The button's accessible name attribute still contains descriptive text readable by screen readers [subject: play-again accessible label; serves 3]
-- PRD-004-C12 Activating the button still starts a new game [subject: rematch one tap; refines PRD-001-C37, PRD-002-C30; serves 3]
+- PRD-004-C12 Activating the button still starts a new game [subject: rematch one tap; refines PRD-001-C37; serves 3]
 - PRD-004-C13 No link icon, arrow, 'vs', '=', or any other connector symbol appears between the two player-mark pairs [subject: player panel connectors; refines PRD-003-C10, PRD-003-C11; serves 4]
 - PRD-004-C14 Each player's picture is placed directly beside only their own mark with no other element between them [subject: player panel pairing; replaces PRD-003-C12; serves 4]
 - PRD-004-C15 The two pairs are visually separated from each other (e.g. by spacing, a divider, or distinct grouping) [subject: player panel pair separation; serves 4]

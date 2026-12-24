@@ -11,7 +11,6 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 - X and O differ in shape, and each has enough contrast against its square to be seen at a glance; colour is never the only difference
 - Every message and button a child needs uses words a five-year-old knows or has a picture beside it; "Bot" and "New Game" are replaced or pictured
 - After a game ends, the button to play again is the most prominent thing on the screen after the result
-- Everything version 1 does still works: a single tap starts a game, the child plays first, the bot answers at random, the result is announced, and a rematch takes one tap
 
 ## Criteria
 - PRD-002-C1 Before the first move the game name is visible on screen [subject: game name; serves 1]
@@ -34,7 +33,6 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 - PRD-002-C18 When a new game starts after a rematch all empty cells regain the tappable style [subject: cell look on new game; serves 4]
 - PRD-002-C19 X and O differ in shape alone, with no reliance on colour as the sole distinguishing feature [subject: mark distinguishability; refines PRD-001-C6; serves 5]
 - PRD-002-C20 Each mark has sufficient contrast ratio against its cell background to be seen at a glance [subject: mark contrast; serves 5]
-- PRD-002-C21 A user with red-green colour blindness can tell X from O without colour cues [subject: mark distinguishability; refines PRD-001-C6; serves 5]
 - PRD-002-C22 Each mark is large enough and has sufficient stroke weight that a five-year-old can identify it instantly on a small screen without needing to look closely [subject: mark size; refines PRD-001-C7; serves 5]
 - PRD-002-C23 X and O differ in shape wherever they appear outside the board, including inside the turn indicator and the identity panel, so colour is never the sole differentiator in those elements either [subject: mark shapes outside board; refines PRD-002-C9; serves 5]
 - PRD-002-C24 The word 'Bot' does not appear alone; it is replaced with a child-friendly word or accompanied by a picture [subject: robot name word; serves 6]
@@ -42,7 +40,5 @@ Personas: young children (around age 5) who cannot read yet, children who cannot
 - PRD-002-C26 Every other message or button a child must interact with uses only familiar words or has a picture beside it [subject: child-friendly words; serves 6]
 - PRD-002-C27 The result announcement message (for example a win, loss, or draw outcome) uses only words a five-year-old is likely to know or is accompanied by a picture [subject: result in words; refines PRD-001-C28; serves 6]
 - PRD-002-C28 After the game ends the play-again button is larger or more visually prominent than any other interactive element on screen [subject: play-again prominence; serves 7]
-- PRD-002-C29 The result announcement is visible at the same time as the play-again button [subject: result stays visible; refines PRD-001-C33; serves 7]
-- PRD-002-C30 One tap on the play-again button starts a new game, satisfying the original rematch requirement [subject: rematch one tap; refines PRD-001-C37; serves 7, 8]
 - PRD-002-C31 The play-again button label uses only words a five-year-old is likely to know or is accompanied by a picture [subject: play-again words; refines PRD-002-C25; serves 6, 7]
 - PRD-002-C32 On a viewport 375 px wide the play-again button is fully visible without scrolling and remains the most visually prominent control on screen [subject: play-again prominence; serves 7]

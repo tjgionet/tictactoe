@@ -13,6 +13,46 @@
 
 import { test, expect } from '@playwright/test';
 
+// From tests/J-13 (PRD-002-C29 and C30 were culled into this file's criteria, 2026-12-24).
+// Helper: reach a finished game by pinning Math.random so the bot always
+// picks the first available empty cell, then playing moves until someone wins
+// or the board is full.
+async function reachGameOverJ13(page: import('@playwright/test').Page) {
+  // Pin Math.random to always return 0 so bot picks the lowest-index empty cell.
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto('/');
+
+  // Play moves: X always picks the lowest-index empty cell too.
+  // With random=0 the bot also picks lowest empty.
+  // Sequence (0-indexed): X→0, O→1, X→2, O→3, X→4, O→5, X→6 → X wins (0,2,4 is not a line).
+  // Let's think: lines are [0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]
+  // X:0 O:1 X:2 O:3 X:4 O:5 X:6 → check X on [0,2,4]? no. [0,3,6]? yes! X wins after move 7.
+  // Moves: click 0 (X), bot→1(O), click 2(X), bot→3(O), click 4(X), bot→5(O), click 6(X) → [0,3,6] X wins.
+
+  const cells = page.locator('[data-testid="cell"]');
+
+  // Click cell 0
+  await cells.nth(0).click();
+  // Wait for bot move (cell 1 should be O)
+  await expect(cells.nth(1)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  // Click cell 2
+  await cells.nth(2).click();
+  await expect(cells.nth(3)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  // Click cell 4
+  await cells.nth(4).click();
+  await expect(cells.nth(5)).toHaveAttribute('data-mark', 'O', { timeout: 2000 });
+
+  // Click cell 6 → X wins via [0,3,6]
+  await cells.nth(6).click();
+
+  // Wait for result to appear
+  await expect(page.locator('[data-testid="result-announcement"]')).toBeVisible({ timeout: 2000 });
+}
+
 const BOT_TIMEOUT = 2000;
 
 // Helper: fill specific cells to force a known board state
@@ -457,6 +497,34 @@ test.describe('J-5: Win/Loss/Draw detection and announcement', () => {
         // After clicking new-game, announcement should not show (game reset)
         await expect(announcement).not.toBeVisible();
         await page.screenshot({ path: 'tests/J-5/screenshots/after-rematch.png', fullPage: true });
+      } },
+      { name: 'result announcement is visible at the same time as the play-again button (was PRD-002-C29)', run: async (page) => {
+        await reachGameOverJ13(page);
+
+        const resultEl = page.locator('[data-testid="result-announcement"]');
+        const btnEl = page.locator('[data-testid="new-game"]');
+
+        await expect(resultEl).toBeVisible();
+        await expect(btnEl).toBeVisible();
+
+        await page.screenshot({ path: 'tests/J-13/screenshots/result-and-button-together.png', fullPage: true });
+
+        // Both are within the viewport simultaneously (no scrolling required to see either).
+        const resultBox = await resultEl.boundingBox();
+        const btnBox = await btnEl.boundingBox();
+        const viewportSize = page.viewportSize();
+
+        expect(resultBox).not.toBeNull();
+        expect(btnBox).not.toBeNull();
+        expect(viewportSize).not.toBeNull();
+
+        // Result must be within viewport height
+        expect(resultBox!.y).toBeGreaterThanOrEqual(0);
+        expect(resultBox!.y + resultBox!.height).toBeLessThanOrEqual(viewportSize!.height);
+
+        // Button must be within viewport height
+        expect(btnBox!.y).toBeGreaterThanOrEqual(0);
+        expect(btnBox!.y + btnBox!.height).toBeLessThanOrEqual(viewportSize!.height);
       } },
     ];
     test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own

@@ -48,73 +48,114 @@ function wordsAreChildFriendly(text: string): boolean {
 // Criterion 1 – 'Bot' does not appear alone (needs picture OR replacement word)
 // ---------------------------------------------------------------------------
 
-test('Bot label is accompanied by a picture or replaced with a child-friendly word [PRD-002-C24]', async ({ page }) => {
-  await page.goto('/');
-  await page.screenshot({ path: 'tests/J-12/screenshots/01-initial-page.png', fullPage: true });
+test("the word 'Bot' never appears alone [PRD-002-C24]", async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'Bot label is accompanied by a picture or replaced with a child-friendly word', run: async (page) => {
+      await page.goto('/');
+      await page.screenshot({ path: 'tests/J-12/screenshots/01-initial-page.png', fullPage: true });
 
-  // Collect every visible text node that contains the word "Bot" (case-insensitive)
-  const bodyText = await page.locator('body').innerText();
+      // Collect every visible text node that contains the word "Bot" (case-insensitive)
+      const bodyText = await page.locator('body').innerText();
 
-  // "Bot" may appear as part of a word (e.g. "Robot") which is fine,
-  // or alone – in which case it must be accompanied by a picture.
-  const standaloneBotRegex = /\bBot\b/i;
+      // "Bot" may appear as part of a word (e.g. "Robot") which is fine,
+      // or alone – in which case it must be accompanied by a picture.
+      const standaloneBotRegex = /\bBot\b/i;
 
-  if (standaloneBotRegex.test(bodyText)) {
-    // 'Bot' appears as a standalone word somewhere – every such element must
-    // also have an emoji picture nearby (sibling, parent, or textContent).
-    const botElements = page.locator('text=/\bBot\b/i');
-    const count = await botElements.count();
-    expect(count).toBeGreaterThan(0); // sanity
+      if (standaloneBotRegex.test(bodyText)) {
+        // 'Bot' appears as a standalone word somewhere – every such element must
+        // also have an emoji picture nearby (sibling, parent, or textContent).
+        const botElements = page.locator('text=/\bBot\b/i');
+        const count = await botElements.count();
+        expect(count).toBeGreaterThan(0); // sanity
 
-    for (let i = 0; i < count; i++) {
-      const el = botElements.nth(i);
-      // Get the nearest container that could hold both the word and a picture
-      const parentText = await el.evaluate((node: Element) => {
-        // Walk up to find the nearest block-like container
-        let cur: Element | null = node;
-        for (let j = 0; j < 4; j++) {
-          if (cur?.parentElement) cur = cur.parentElement;
+        for (let i = 0; i < count; i++) {
+          const el = botElements.nth(i);
+          // Get the nearest container that could hold both the word and a picture
+          const parentText = await el.evaluate((node: Element) => {
+            // Walk up to find the nearest block-like container
+            let cur: Element | null = node;
+            for (let j = 0; j < 4; j++) {
+              if (cur?.parentElement) cur = cur.parentElement;
+            }
+            return cur?.textContent ?? '';
+          });
+          expect(hasEmoji(parentText)).toBe(true);
         }
-        return cur?.textContent ?? '';
+      }
+      // If 'Bot' does not appear standalone at all, the criterion is satisfied
+      // by replacement – nothing more to assert.
+    } },
+    { name: 'Identity panel opponent label is not bare "Bot" text without a picture', run: async (page) => {
+      await page.goto('/');
+      await page.screenshot({ path: 'tests/J-12/screenshots/02-identity-panel.png', fullPage: true });
+
+      const panel = page.locator('[data-testid="identity-panel"]');
+      await expect(panel).toBeVisible();
+
+      const panelText = await panel.innerText();
+      const panelHTML = await panel.innerHTML();
+
+      // If the panel contains the bare word 'Bot' it must also carry an emoji
+      const standaloneBotRegex = /\bBot\b/i;
+      if (standaloneBotRegex.test(panelText)) {
+        expect(hasEmoji(panelText)).toBe(true);
+      }
+
+      // Alternatively, the word 'Bot' should not appear as the ONLY text label
+      // (i.e. the label for O player must not be exactly 'Bot' with no decoration).
+      const oCard = panel.locator('[data-bot-mark="O"]');
+      const oCardExists = await oCard.count();
+      if (oCardExists > 0) {
+        const oText = await oCard.innerText();
+        const oContainsStandaloneBot = standaloneBotRegex.test(oText);
+        if (oContainsStandaloneBot) {
+          // must be accompanied by emoji
+          expect(hasEmoji(panelHTML)).toBe(true);
+        }
+        // The card should not read *only* 'Bot' with nothing else
+        const stripped = oText.replace(/\s+/g, '').replace(/[^a-zA-Z]/g, '');
+        expect(stripped.toLowerCase()).not.toBe('bot');
+      }
+    } },
+    { name: 'Loss message does not contain bare "Bot" without a picture', run: async (page) => {
+      // Play a real loss, as J-5's tests do: with Math.random near 1 the bot takes
+      // the last empty cell, so X=0, O=8; X=1, O=7; X=3, O=6 and the bot wins the
+      // bottom row. The message checked is the one the app shows, not one this test
+      // writes.
+      await page.goto('/');
+      await page.evaluate(() => {
+        Math.random = () => 0.9999;
       });
-      expect(hasEmoji(parentText)).toBe(true);
-    }
-  }
-  // If 'Bot' does not appear standalone at all, the criterion is satisfied
-  // by replacement – nothing more to assert.
-});
+      const cells = page.locator('[data-testid="cell"]');
+      for (const [mine, bots] of [[0, 8], [1, 7], [3, 6]] as const) {
+        await cells.nth(mine).click();
+        await expect(cells.nth(bots)).not.toHaveAttribute('data-mark', '', { timeout: 3000 });
+      }
 
-// Verify identity panel specifically does not label the opponent as bare 'Bot'
-test('Identity panel opponent label is not bare "Bot" text without a picture [PRD-002-C24]', async ({ page }) => {
-  await page.goto('/');
-  await page.screenshot({ path: 'tests/J-12/screenshots/02-identity-panel.png', fullPage: true });
+      const resultEl = page.locator('[data-testid="result-announcement"]');
+      await expect(resultEl).toHaveAttribute('data-result', 'loss', { timeout: 3000 });
+      await expect(resultEl).toBeVisible();
+      const resultText = await resultEl.innerText();
 
-  const panel = page.locator('[data-testid="identity-panel"]');
-  await expect(panel).toBeVisible();
+      await page.screenshot({ path: 'tests/J-12/screenshots/10-loss-result-bot-check.png', fullPage: true });
 
-  const panelText = await panel.innerText();
-  const panelHTML = await panel.innerHTML();
-
-  // If the panel contains the bare word 'Bot' it must also carry an emoji
-  const standaloneBotRegex = /\bBot\b/i;
-  if (standaloneBotRegex.test(panelText)) {
-    expect(hasEmoji(panelText)).toBe(true);
-  }
-
-  // Alternatively, the word 'Bot' should not appear as the ONLY text label
-  // (i.e. the label for O player must not be exactly 'Bot' with no decoration).
-  const oCard = panel.locator('[data-bot-mark="O"]');
-  const oCardExists = await oCard.count();
-  if (oCardExists > 0) {
-    const oText = await oCard.innerText();
-    const oContainsStandaloneBot = standaloneBotRegex.test(oText);
-    if (oContainsStandaloneBot) {
-      // must be accompanied by emoji
-      expect(hasEmoji(panelHTML)).toBe(true);
-    }
-    // The card should not read *only* 'Bot' with nothing else
-    const stripped = oText.replace(/\s+/g, '').replace(/[^a-zA-Z]/g, '');
-    expect(stripped.toLowerCase()).not.toBe('bot');
+      // If the word 'Bot' appears standalone in the loss message, a picture must accompany it
+      const standaloneBotRegex = /\bBot\b/i;
+      if (standaloneBotRegex.test(resultText)) {
+        const resultHTML = await resultEl.innerHTML();
+        const hasEmojiOrImg = hasEmoji(resultText) || /<img|<svg/i.test(resultHTML);
+        expect(hasEmojiOrImg).toBe(true);
+      }
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
 });
 
@@ -178,38 +219,50 @@ test('New-game button picture/icon is rendered with visible size [PRD-002-C25]',
 // Criterion 3 – Every interactive message/button uses familiar words or has a picture
 // ---------------------------------------------------------------------------
 
-test('Tap-invitation message uses only familiar words or is accompanied by a picture [PRD-002-C26]', async ({ page }) => {
-  await page.goto('/');
-  await page.screenshot({ path: 'tests/J-12/screenshots/04-tap-invitation.png', fullPage: true });
+test('every other message a child reads uses familiar words or a picture [PRD-002-C26]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'Tap-invitation message uses only familiar words or is accompanied by a picture', run: async (page) => {
+      await page.goto('/');
+      await page.screenshot({ path: 'tests/J-12/screenshots/04-tap-invitation.png', fullPage: true });
 
-  const inv = page.locator('[data-testid="tap-invitation"]');
-  await expect(inv).toBeVisible();
+      const inv = page.locator('[data-testid="tap-invitation"]');
+      await expect(inv).toBeVisible();
 
-  const invText = await inv.innerText();
-  // The message should use simple words OR contain an emoji picture
-  const isChildFriendly = wordsAreChildFriendly(invText) || hasEmoji(invText);
-  expect(isChildFriendly).toBe(true);
-});
+      const invText = await inv.innerText();
+      // The message should use simple words OR contain an emoji picture
+      const isChildFriendly = wordsAreChildFriendly(invText) || hasEmoji(invText);
+      expect(isChildFriendly).toBe(true);
+    } },
+    { name: 'Turn-indicator message uses only familiar words or is accompanied by a picture', run: async (page) => {
+      await page.goto('/');
 
-test('Turn-indicator message uses only familiar words or is accompanied by a picture [PRD-002-C26]', async ({ page }) => {
-  await page.goto('/');
+      // Make a move so the turn indicator shows
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.first().click();
 
-  // Make a move so the turn indicator shows
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.first().click();
+      const indicator = page.locator('[data-testid="turn-indicator"]');
+      await expect(indicator).toBeVisible();
 
-  const indicator = page.locator('[data-testid="turn-indicator"]');
-  await expect(indicator).toBeVisible();
+      const indicatorText = await indicator.innerText();
+      const indicatorHTML = await indicator.innerHTML();
 
-  const indicatorText = await indicator.innerText();
-  const indicatorHTML = await indicator.innerHTML();
+      await page.screenshot({ path: 'tests/J-12/screenshots/05-turn-indicator.png', fullPage: true });
 
-  await page.screenshot({ path: 'tests/J-12/screenshots/05-turn-indicator.png', fullPage: true });
-
-  // "Turn" is a familiar concept but we also accept SVG/emoji accompaniment
-  const hasSvgOrEmoji = /<svg/i.test(indicatorHTML) || hasEmoji(indicatorText);
-  const usesSimpleWords = wordsAreChildFriendly(indicatorText);
-  expect(hasSvgOrEmoji || usesSimpleWords).toBe(true);
+      // "Turn" is a familiar concept but we also accept SVG/emoji accompaniment
+      const hasSvgOrEmoji = /<svg/i.test(indicatorHTML) || hasEmoji(indicatorText);
+      const usesSimpleWords = wordsAreChildFriendly(indicatorText);
+      expect(hasSvgOrEmoji || usesSimpleWords).toBe(true);
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -447,37 +500,6 @@ test('All three result messages (win, loss, draw) in the page source are child-f
 // ---------------------------------------------------------------------------
 // Criterion 4 continued – Loss message specifics
 // ---------------------------------------------------------------------------
-
-test('Loss message does not contain bare "Bot" without a picture [PRD-002-C24, PRD-002-C27]', async ({ page }) => {
-  // Play a real loss, as J-5's tests do: with Math.random near 1 the bot takes
-  // the last empty cell, so X=0, O=8; X=1, O=7; X=3, O=6 and the bot wins the
-  // bottom row. The message checked is the one the app shows, not one this test
-  // writes.
-  await page.goto('/');
-  await page.evaluate(() => {
-    Math.random = () => 0.9999;
-  });
-  const cells = page.locator('[data-testid="cell"]');
-  for (const [mine, bots] of [[0, 8], [1, 7], [3, 6]] as const) {
-    await cells.nth(mine).click();
-    await expect(cells.nth(bots)).not.toHaveAttribute('data-mark', '', { timeout: 3000 });
-  }
-
-  const resultEl = page.locator('[data-testid="result-announcement"]');
-  await expect(resultEl).toHaveAttribute('data-result', 'loss', { timeout: 3000 });
-  await expect(resultEl).toBeVisible();
-  const resultText = await resultEl.innerText();
-
-  await page.screenshot({ path: 'tests/J-12/screenshots/10-loss-result-bot-check.png', fullPage: true });
-
-  // If the word 'Bot' appears standalone in the loss message, a picture must accompany it
-  const standaloneBotRegex = /\bBot\b/i;
-  if (standaloneBotRegex.test(resultText)) {
-    const resultHTML = await resultEl.innerHTML();
-    const hasEmojiOrImg = hasEmoji(resultText) || /<img|<svg/i.test(resultHTML);
-    expect(hasEmojiOrImg).toBe(true);
-  }
-});
 
 // ---------------------------------------------------------------------------
 // Screenshot of the full initial state for the owner

@@ -85,97 +85,212 @@ test.describe('J-10: Tappable cell styles', () => {
     expect(tappableCount).toBe(9);
   });
 
-  test('Criterion 2 – after game ends all cells lose the tappable style [PRD-002-C16]', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector(CELL);
+  test('after the game ends all cells lose the tappable style [PRD-002-C16]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'Criterion 2 – after game ends all cells lose the tappable style', run: async (page) => {
+        await page.goto('/');
+        await page.waitForSelector(CELL);
 
-    // Force a quick win for X: fill three cells in first row quickly
-    // We click the cells and wait for bot to respond then continue
-    // Strategy: click 0, wait for bot, click 1, wait for bot, click 2 → X wins
-    // But bot might pick 1 or 2, so we use a deterministic approach:
-    // We'll play enough to reach a game-over state.
-    // Approach: repeatedly click until result is announced.
-    const cells = page.locator(CELL);
+        // Force a quick win for X: fill three cells in first row quickly
+        // We click the cells and wait for bot to respond then continue
+        // Strategy: click 0, wait for bot, click 1, wait for bot, click 2 → X wins
+        // But bot might pick 1 or 2, so we use a deterministic approach:
+        // We'll play enough to reach a game-over state.
+        // Approach: repeatedly click until result is announced.
+        const cells = page.locator(CELL);
 
-    // Helper: click first available empty cell
-    async function clickFirstEmpty() {
-      const count = await cells.count();
-      for (let i = 0; i < count; i++) {
-        const cell = cells.nth(i);
-        const mark = await cell.getAttribute('data-mark');
-        if (mark === '') {
-          await cell.click();
-          return true;
+        // Helper: click first available empty cell
+        async function clickFirstEmpty() {
+          const count = await cells.count();
+          for (let i = 0; i < count; i++) {
+            const cell = cells.nth(i);
+            const mark = await cell.getAttribute('data-mark');
+            if (mark === '') {
+              await cell.click();
+              return true;
+            }
+          }
+          return false;
         }
-      }
-      return false;
+
+        // Play until game over (result-announcement appears)
+        let attempts = 0;
+        while (attempts < 10) {
+          const result = page.locator(RESULT);
+          const resultDataAttr = await result.getAttribute('data-result').catch(() => null);
+          if (resultDataAttr && ['win', 'loss', 'draw'].includes(resultDataAttr)) break;
+          const resultVisible = await result.isVisible().catch(() => false);
+          if (resultVisible) {
+            const text = await result.textContent();
+            if (text && text.trim().length > 0) break;
+          }
+          await clickFirstEmpty();
+          // Wait for bot move
+          await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
+          attempts++;
+        }
+
+        // Confirm game is over
+        const result = page.locator(RESULT);
+        await expect(result).toBeVisible({ timeout: 3000 });
+        await page.screenshot({ path: 'tests/J-10/screenshots/02-game-over-state.png' });
+
+        // Now check every cell: none should have tappable style
+        const count = await cells.count();
+        let tappableAfterGameOver = 0;
+        for (let i = 0; i < count; i++) {
+          const cell = cells.nth(i);
+          // A cell is considered to show tappable style only if it's empty AND has affordance
+          const mark = await cell.getAttribute('data-mark');
+          if (mark === '' || mark === null) {
+            const tappable = await hasTappableStyle(page, cell);
+            if (tappable) tappableAfterGameOver++;
+          }
+        }
+
+        await page.screenshot({ path: 'tests/J-10/screenshots/03-game-over-no-tappable.png' });
+        expect(tappableAfterGameOver).toBe(0);
+      } },
+      { name: 'Criterion 2 – game-over cells lack the tappable CSS class', run: async (page) => {
+        await page.goto('/');
+        await page.waitForSelector(CELL);
+
+        const cells = page.locator(CELL);
+
+        async function clickFirstEmpty() {
+          const count = await cells.count();
+          for (let i = 0; i < count; i++) {
+            const cell = cells.nth(i);
+            const mark = await cell.getAttribute('data-mark');
+            if (mark === '') {
+              await cell.click();
+              return true;
+            }
+          }
+          return false;
+        }
+
+        let attempts = 0;
+        while (attempts < 10) {
+          const result = page.locator(RESULT);
+          const resultVisible = await result.isVisible().catch(() => false);
+          if (resultVisible) {
+            const text = await result.textContent();
+            if (text && text.trim().length > 0) break;
+          }
+          await clickFirstEmpty();
+          await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
+          attempts++;
+        }
+
+        await expect(page.locator(RESULT)).toBeVisible({ timeout: 3000 });
+        await page.screenshot({ path: 'tests/J-10/screenshots/09-game-over-class-check.png' });
+
+        // All cells (empty or filled) must not have the tappable class after game over
+        const count = await cells.count();
+        for (let i = 0; i < count; i++) {
+          const cell = cells.nth(i);
+          const hasTappableClass = await cell.evaluate((el: HTMLElement) =>
+            el.className.includes('tappable')
+          );
+          expect(hasTappableClass).toBe(false);
+        }
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-
-    // Play until game over (result-announcement appears)
-    let attempts = 0;
-    while (attempts < 10) {
-      const result = page.locator(RESULT);
-      const resultDataAttr = await result.getAttribute('data-result').catch(() => null);
-      if (resultDataAttr && ['win', 'loss', 'draw'].includes(resultDataAttr)) break;
-      const resultVisible = await result.isVisible().catch(() => false);
-      if (resultVisible) {
-        const text = await result.textContent();
-        if (text && text.trim().length > 0) break;
-      }
-      await clickFirstEmpty();
-      // Wait for bot move
-      await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
-      attempts++;
-    }
-
-    // Confirm game is over
-    const result = page.locator(RESULT);
-    await expect(result).toBeVisible({ timeout: 3000 });
-    await page.screenshot({ path: 'tests/J-10/screenshots/02-game-over-state.png' });
-
-    // Now check every cell: none should have tappable style
-    const count = await cells.count();
-    let tappableAfterGameOver = 0;
-    for (let i = 0; i < count; i++) {
-      const cell = cells.nth(i);
-      // A cell is considered to show tappable style only if it's empty AND has affordance
-      const mark = await cell.getAttribute('data-mark');
-      if (mark === '' || mark === null) {
-        const tappable = await hasTappableStyle(page, cell);
-        if (tappable) tappableAfterGameOver++;
-      }
-    }
-
-    await page.screenshot({ path: 'tests/J-10/screenshots/03-game-over-no-tappable.png' });
-    expect(tappableAfterGameOver).toBe(0);
   });
 
-  test('Criterion 3 – already-filled cells do not show tappable style during play [PRD-002-C17]', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector(CELL);
+  test('already-filled cells do not show the tappable style during play [PRD-002-C17]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'Criterion 3 – already-filled cells do not show tappable style during play', run: async (page) => {
+        await page.goto('/');
+        await page.waitForSelector(CELL);
 
-    const cells = page.locator(CELL);
+        const cells = page.locator(CELL);
 
-    // Click first cell (player places X)
-    await cells.nth(0).click();
-    // Wait for bot to move
-    await page.waitForTimeout(400);
+        // Click first cell (player places X)
+        await cells.nth(0).click();
+        // Wait for bot to move
+        await page.waitForTimeout(400);
 
-    await page.screenshot({ path: 'tests/J-10/screenshots/04-after-first-move.png' });
+        await page.screenshot({ path: 'tests/J-10/screenshots/04-after-first-move.png' });
 
-    const count = await cells.count();
-    for (let i = 0; i < count; i++) {
-      const cell = cells.nth(i);
-      const mark = await cell.getAttribute('data-mark');
-      if (mark === 'X' || mark === 'O') {
-        // Filled cells must NOT show the tappable style
-        // We check that filled cells don't have the tappable class/affordance
-        // They should visually look different from empty tappable cells
-        const hasTappable = await cell.evaluate((el: HTMLElement) => {
-          return el.className.includes('tappable');
-        });
-        expect(hasTappable).toBe(false);
-      }
+        const count = await cells.count();
+        for (let i = 0; i < count; i++) {
+          const cell = cells.nth(i);
+          const mark = await cell.getAttribute('data-mark');
+          if (mark === 'X' || mark === 'O') {
+            // Filled cells must NOT show the tappable style
+            // We check that filled cells don't have the tappable class/affordance
+            // They should visually look different from empty tappable cells
+            const hasTappable = await cell.evaluate((el: HTMLElement) => {
+              return el.className.includes('tappable');
+            });
+            expect(hasTappable).toBe(false);
+          }
+        }
+      } },
+      { name: 'Criterion 1+3 combined – tappable style is visually distinct from filled cells', run: async (page) => {
+        await page.goto('/');
+        await page.waitForSelector(CELL);
+
+        const cells = page.locator(CELL);
+
+        // Capture style of an empty cell before any move
+        const emptyStyle = await getTappableStyle(page, cells.nth(0));
+
+        // Click cell 0
+        await cells.nth(0).click();
+        // Wait for the bot's mark, not a fixed time: since v6 the board is dimmed during the bot's turn (owner, 2026-12-23).
+        await expect(page.locator('[data-testid="cell"][data-mark="O"]')).toHaveCount(1, { timeout: 3000 });
+
+        // Now cell 0 is filled with X. The bot has also moved, possibly into the
+        // centre, so find a cell that is still empty rather than assuming one.
+        let emptyIndex = -1;
+        for (let i = 1; i < 9; i++) {
+          if ((await cells.nth(i).getAttribute('data-mark')) === '') { emptyIndex = i; break; }
+        }
+        expect(emptyIndex).toBeGreaterThan(0);
+        const filledStyle = await getTappableStyle(page, cells.nth(0));
+        const stillEmptyStyle = await getTappableStyle(page, cells.nth(emptyIndex));
+
+        await page.screenshot({ path: 'tests/J-10/screenshots/08-filled-vs-empty-style.png' });
+
+        // The empty cell's tappable affordance must be present
+        const emptyIsTappable = await hasTappableStyle(page, cells.nth(emptyIndex));
+        expect(emptyIsTappable).toBe(true);
+
+        // The filled cell must NOT have the tappable class
+        const filledHasTappableClass = await cells.nth(0).evaluate((el: HTMLElement) =>
+          el.className.includes('tappable')
+        );
+        expect(filledHasTappableClass).toBe(false);
+
+        // Optionally: the visual properties of the empty cell during play should
+        // show some affordance (box-shadow, outline or tappable class present)
+        const hasAnyAffordance =
+          (emptyStyle.boxShadow && emptyStyle.boxShadow !== 'none') ||
+          (emptyStyle.outlineStyle && emptyStyle.outlineStyle !== 'none' && emptyStyle.outlineWidth && emptyStyle.outlineWidth !== '0px') ||
+          (emptyStyle.className && emptyStyle.className.includes('tappable'));
+        expect(hasAnyAffordance).toBeTruthy();
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
   });
 
@@ -236,97 +351,6 @@ test.describe('J-10: Tappable cell styles', () => {
 
     await page.screenshot({ path: 'tests/J-10/screenshots/07-rematch-all-tappable.png' });
     expect(tappableCount).toBe(9);
-  });
-
-  test('Criterion 1+3 combined – tappable style is visually distinct from filled cells [PRD-002-C15, PRD-002-C17]', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector(CELL);
-
-    const cells = page.locator(CELL);
-
-    // Capture style of an empty cell before any move
-    const emptyStyle = await getTappableStyle(page, cells.nth(0));
-
-    // Click cell 0
-    await cells.nth(0).click();
-    // Wait for the bot's mark, not a fixed time: since v6 the board is dimmed during the bot's turn (owner, 2026-12-23).
-    await expect(page.locator('[data-testid="cell"][data-mark="O"]')).toHaveCount(1, { timeout: 3000 });
-
-    // Now cell 0 is filled with X. The bot has also moved, possibly into the
-    // centre, so find a cell that is still empty rather than assuming one.
-    let emptyIndex = -1;
-    for (let i = 1; i < 9; i++) {
-      if ((await cells.nth(i).getAttribute('data-mark')) === '') { emptyIndex = i; break; }
-    }
-    expect(emptyIndex).toBeGreaterThan(0);
-    const filledStyle = await getTappableStyle(page, cells.nth(0));
-    const stillEmptyStyle = await getTappableStyle(page, cells.nth(emptyIndex));
-
-    await page.screenshot({ path: 'tests/J-10/screenshots/08-filled-vs-empty-style.png' });
-
-    // The empty cell's tappable affordance must be present
-    const emptyIsTappable = await hasTappableStyle(page, cells.nth(emptyIndex));
-    expect(emptyIsTappable).toBe(true);
-
-    // The filled cell must NOT have the tappable class
-    const filledHasTappableClass = await cells.nth(0).evaluate((el: HTMLElement) =>
-      el.className.includes('tappable')
-    );
-    expect(filledHasTappableClass).toBe(false);
-
-    // Optionally: the visual properties of the empty cell during play should
-    // show some affordance (box-shadow, outline or tappable class present)
-    const hasAnyAffordance =
-      (emptyStyle.boxShadow && emptyStyle.boxShadow !== 'none') ||
-      (emptyStyle.outlineStyle && emptyStyle.outlineStyle !== 'none' && emptyStyle.outlineWidth && emptyStyle.outlineWidth !== '0px') ||
-      (emptyStyle.className && emptyStyle.className.includes('tappable'));
-    expect(hasAnyAffordance).toBeTruthy();
-  });
-
-  test('Criterion 2 – game-over cells lack the tappable CSS class [PRD-002-C16]', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector(CELL);
-
-    const cells = page.locator(CELL);
-
-    async function clickFirstEmpty() {
-      const count = await cells.count();
-      for (let i = 0; i < count; i++) {
-        const cell = cells.nth(i);
-        const mark = await cell.getAttribute('data-mark');
-        if (mark === '') {
-          await cell.click();
-          return true;
-        }
-      }
-      return false;
-    }
-
-    let attempts = 0;
-    while (attempts < 10) {
-      const result = page.locator(RESULT);
-      const resultVisible = await result.isVisible().catch(() => false);
-      if (resultVisible) {
-        const text = await result.textContent();
-        if (text && text.trim().length > 0) break;
-      }
-      await clickFirstEmpty();
-      await page.waitForTimeout(1300); // past the bot's turn of about 1 s (owner, 2026-12-22)
-      attempts++;
-    }
-
-    await expect(page.locator(RESULT)).toBeVisible({ timeout: 3000 });
-    await page.screenshot({ path: 'tests/J-10/screenshots/09-game-over-class-check.png' });
-
-    // All cells (empty or filled) must not have the tappable class after game over
-    const count = await cells.count();
-    for (let i = 0; i < count; i++) {
-      const cell = cells.nth(i);
-      const hasTappableClass = await cell.evaluate((el: HTMLElement) =>
-        el.className.includes('tappable')
-      );
-      expect(hasTappableClass).toBe(false);
-    }
   });
 
 });
