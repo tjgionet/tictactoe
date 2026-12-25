@@ -870,3 +870,4 @@
 {"op":"node","node":{"id":"tests/J-34/bot-delay-fixed.spec.ts","graph":"exploration","kind":"test","title":"tests/J-34/bot-delay-fixed.spec.ts","payload":{"job":"J-34"},"status":"open"}}
 {"op":"node","node":{"id":"606e585d-4ebf-4058-886c-222815d43f81","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 55081b8e-468f-46dd-bc17-cc37705b3ee7","payload":{"challengeId":"55081b8e-468f-46dd-bc17-cc37705b3ee7","by":"tjgionet","reason":"The owner, 2026-12-24: excused as repository restructure work. J-34 only adds proof for PRD-005-C2, which J-28's fixed 1000 ms delay already met, so there is no code to write. Tests that pass before their code still come to the owner every time (ADR-0039).","at":"2026-12-24T15:26:45.287Z"},"status":"open"}}
 {"op":"status","id":"55081b8e-468f-46dd-bc17-cc37705b3ee7","status":"superseded"}
+{"op":"status","id":"tests/J-24/no-connector-icon.spec.ts","status":"superseded"}
