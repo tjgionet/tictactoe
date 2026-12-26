@@ -1,6 +1,6 @@
 // Contract: src/main.ts renders into #app.
 // J-32 removes the game title entirely.
-// Tests in this file replace the two locked tests in tests/J-7/welcome.spec.ts:
+// Two cases of the PRD-008-C3 test replace the two locked tests in tests/J-7/welcome.spec.ts:
 //   "game name is visible before first move"
 //   "game title is visible at all times (during and after play)"
 // and add further checks for each acceptance criterion.
@@ -8,10 +8,10 @@
 // The locked tests in tests/J-7/welcome.spec.ts that J-32 must rewrite:
 //   1. "game name is visible before first move"
 //      Original: asserts [data-testid="game-title"] is visible and contains 'tic tac toe'
-//      Replacement (this file): asserts [data-testid="game-title"] is absent or not visible
+//      Replacement (a case of PRD-008-C3): asserts [data-testid="game-title"] is absent or not visible
 //   2. "game title is visible at all times (during and after play)"
 //      Original: asserts [data-testid="game-title"] is visible during and after play
-//      Replacement (this file): asserts no visible game title at any game state
+//      Replacement (a case of PRD-008-C3): asserts no visible game title at any game state
 
 import { test, expect, type Page, type Locator } from '@playwright/test';
 
@@ -108,91 +108,6 @@ async function findVisibleBrandingText(page: Page): Promise<string[]> {
     return hits;
   });
 }
-
-// ── Test: replacement for "game name is visible before first move" ────────
-// Original locked test asserted [data-testid="game-title"] is visible and
-// contains 'tic tac toe'. J-32 requires the opposite.
-test('game name is NOT visible before first move (replaces J-7 locked test) [PRD-008-C1]', async ({ page }) => {
-  await loadGame(page);
-
-  await page.screenshot({
-    path: 'tests/J-32/screenshots/01-initial-state.png',
-    fullPage: true,
-  });
-
-  // The element may still exist in the DOM but must be hidden
-  const titleEl = page.locator('[data-testid="game-title"]');
-  const count = await titleEl.count();
-  if (count > 0) {
-    // If present in DOM, it must not be visible
-    await expect(titleEl.first()).not.toBeVisible();
-  }
-  // If count === 0 it was removed entirely — that also satisfies the criterion
-
-  // No branding text must be visible anywhere on the screen
-  const hits = await findVisibleBrandingText(page);
-  expect(hits, `Branding text visible before first move: ${JSON.stringify(hits)}`).toHaveLength(0);
-});
-
-// ── Test: replacement for "game title is visible at all times" ────────────
-// Original asserted [data-testid="game-title"] visible during/after play.
-// J-32 requires no visible game title at any game state.
-test('no visible game title during play (replaces J-7 locked test) [PRD-008-C2]', async ({ page }) => {
-  await loadGame(page);
-
-  // — during play (after first move) —
-  const cell = await firstEmptyCell(page);
-  await cell.click();
-  await waitForBotMove(page);
-
-  await page.screenshot({
-    path: 'tests/J-32/screenshots/02-during-play.png',
-    fullPage: true,
-  });
-
-  const titleEl = page.locator('[data-testid="game-title"]');
-  const countDuring = await titleEl.count();
-  if (countDuring > 0) {
-    await expect(titleEl.first()).not.toBeVisible();
-  }
-  const hitsDuring = await findVisibleBrandingText(page);
-  expect(hitsDuring, `Branding visible during play: ${JSON.stringify(hitsDuring)}`).toHaveLength(0);
-
-  // — after game ends — play through to completion
-  const deadline = Date.now() + 30000;
-  while (Date.now() < deadline) {
-    const result = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
-    if (result) break;
-    // find an empty cell and click it
-    const cells = page.locator('[data-testid="cell"]');
-    const cnt = await cells.count();
-    let moved = false;
-    for (let i = 0; i < cnt; i++) {
-      const mark = await cells.nth(i).getAttribute('data-mark');
-      if (mark === '') {
-        await cells.nth(i).click();
-        moved = true;
-        break;
-      }
-    }
-    if (!moved) break;
-    await waitForBotMove(page).catch(() => {});
-  }
-
-  await waitForGameOver(page);
-
-  await page.screenshot({
-    path: 'tests/J-32/screenshots/03-after-game-ends.png',
-    fullPage: true,
-  });
-
-  const countAfter = await titleEl.count();
-  if (countAfter > 0) {
-    await expect(titleEl.first()).not.toBeVisible();
-  }
-  const hitsAfter = await findVisibleBrandingText(page);
-  expect(hitsAfter, `Branding visible after game ends: ${JSON.stringify(hitsAfter)}`).toHaveLength(0);
-});
 
 // ── Criterion: no branding at every game state ────────────────────────────
 test.describe('No branding text visible at every game state', () => {

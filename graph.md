@@ -212,8 +212,8 @@ Old criterion IDs and the IDs they have had since the move to criteria by source
 | J-31#4 | PRD-007-C4 |
 | J-31#5 | PRD-007-C5 |
 | J-31#6 | PRD-007-C6 |
-| J-32#1 | PRD-008-C1 |
-| J-32#2 | PRD-008-C2 |
+| J-32#1 | PRD-008-C3 |
+| J-32#2 | PRD-008-C3 |
 | J-32#3 | PRD-008-C3 |
 | J-32#4 | PRD-008-C4 |
 | J-33#1 | PRD-008-C5 |
