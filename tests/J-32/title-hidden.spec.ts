@@ -112,7 +112,7 @@ async function findVisibleBrandingText(page: Page): Promise<string[]> {
 // ── Test: replacement for "game name is visible before first move" ────────
 // Original locked test asserted [data-testid="game-title"] is visible and
 // contains 'tic tac toe'. J-32 requires the opposite.
-test('game name is NOT visible before first move (replaces J-7 locked test) [PRD-008-C1, PRD-008-C3]', async ({ page }) => {
+test('game name is NOT visible before first move (replaces J-7 locked test) [PRD-008-C1]', async ({ page }) => {
   await loadGame(page);
 
   await page.screenshot({
@@ -137,7 +137,7 @@ test('game name is NOT visible before first move (replaces J-7 locked test) [PRD
 // ── Test: replacement for "game title is visible at all times" ────────────
 // Original asserted [data-testid="game-title"] visible during/after play.
 // J-32 requires no visible game title at any game state.
-test('no visible game title during play (replaces J-7 locked test) [PRD-008-C2, PRD-008-C3]', async ({ page }) => {
+test('no visible game title during play (replaces J-7 locked test) [PRD-008-C2]', async ({ page }) => {
   await loadGame(page);
 
   // — during play (after first move) —
@@ -197,82 +197,174 @@ test('no visible game title during play (replaces J-7 locked test) [PRD-008-C2, 
 // ── Criterion: no branding at every game state ────────────────────────────
 test.describe('No branding text visible at every game state', () => {
 
-  test('no branding text before first move [PRD-008-C3]', async ({ page }) => {
-    await loadGame(page);
-    const hits = await findVisibleBrandingText(page);
-    expect(hits, `Branding visible before first move: ${JSON.stringify(hits)}`).toHaveLength(0);
-    await page.screenshot({ path: 'tests/J-32/screenshots/04-no-branding-initial.png', fullPage: true });
-  });
+  test('no game name or branding is visible at any game state [PRD-008-C3]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'game name is NOT visible before first move (replaces J-7 locked test)', run: async (page) => {
+        await loadGame(page);
 
-  test('no branding text after first move (during play) [PRD-008-C3]', async ({ page }) => {
-    await loadGame(page);
-    const cell = await firstEmptyCell(page);
-    await cell.click();
-    await waitForBotMove(page);
-    const hits = await findVisibleBrandingText(page);
-    expect(hits, `Branding visible mid-game: ${JSON.stringify(hits)}`).toHaveLength(0);
-    await page.screenshot({ path: 'tests/J-32/screenshots/05-no-branding-mid-game.png', fullPage: true });
-  });
+        await page.screenshot({
+          path: 'tests/J-32/screenshots/01-initial-state.png',
+          fullPage: true,
+        });
 
-  test('no branding text after game ends [PRD-008-C3]', async ({ page }) => {
-    await loadGame(page);
+        // The element may still exist in the DOM but must be hidden
+        const titleEl = page.locator('[data-testid="game-title"]');
+        const count = await titleEl.count();
+        if (count > 0) {
+          // If present in DOM, it must not be visible
+          await expect(titleEl.first()).not.toBeVisible();
+        }
+        // If count === 0 it was removed entirely — that also satisfies the criterion
 
-    // Play until game over
-    const deadline = Date.now() + 30000;
-    while (Date.now() < deadline) {
-      const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
-      if (over) break;
-      const cells = page.locator('[data-testid="cell"]');
-      const cnt = await cells.count();
-      let moved = false;
-      for (let i = 0; i < cnt; i++) {
-        const mark = await cells.nth(i).getAttribute('data-mark');
-        if (mark === '') { await cells.nth(i).click(); moved = true; break; }
-      }
-      if (!moved) break;
-      await waitForBotMove(page).catch(() => {});
+        // No branding text must be visible anywhere on the screen
+        const hits = await findVisibleBrandingText(page);
+        expect(hits, `Branding text visible before first move: ${JSON.stringify(hits)}`).toHaveLength(0);
+      } },
+      { name: 'no visible game title during play (replaces J-7 locked test)', run: async (page) => {
+        await loadGame(page);
+
+        // — during play (after first move) —
+        const cell = await firstEmptyCell(page);
+        await cell.click();
+        await waitForBotMove(page);
+
+        await page.screenshot({
+          path: 'tests/J-32/screenshots/02-during-play.png',
+          fullPage: true,
+        });
+
+        const titleEl = page.locator('[data-testid="game-title"]');
+        const countDuring = await titleEl.count();
+        if (countDuring > 0) {
+          await expect(titleEl.first()).not.toBeVisible();
+        }
+        const hitsDuring = await findVisibleBrandingText(page);
+        expect(hitsDuring, `Branding visible during play: ${JSON.stringify(hitsDuring)}`).toHaveLength(0);
+
+        // — after game ends — play through to completion
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline) {
+          const result = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
+          if (result) break;
+          // find an empty cell and click it
+          const cells = page.locator('[data-testid="cell"]');
+          const cnt = await cells.count();
+          let moved = false;
+          for (let i = 0; i < cnt; i++) {
+            const mark = await cells.nth(i).getAttribute('data-mark');
+            if (mark === '') {
+              await cells.nth(i).click();
+              moved = true;
+              break;
+            }
+          }
+          if (!moved) break;
+          await waitForBotMove(page).catch(() => {});
+        }
+
+        await waitForGameOver(page);
+
+        await page.screenshot({
+          path: 'tests/J-32/screenshots/03-after-game-ends.png',
+          fullPage: true,
+        });
+
+        const countAfter = await titleEl.count();
+        if (countAfter > 0) {
+          await expect(titleEl.first()).not.toBeVisible();
+        }
+        const hitsAfter = await findVisibleBrandingText(page);
+        expect(hitsAfter, `Branding visible after game ends: ${JSON.stringify(hitsAfter)}`).toHaveLength(0);
+      } },
+      { name: 'no branding text before first move', run: async (page) => {
+        await loadGame(page);
+        const hits = await findVisibleBrandingText(page);
+        expect(hits, `Branding visible before first move: ${JSON.stringify(hits)}`).toHaveLength(0);
+        await page.screenshot({ path: 'tests/J-32/screenshots/04-no-branding-initial.png', fullPage: true });
+
+      } },
+      { name: 'no branding text after first move (during play)', run: async (page) => {
+        await loadGame(page);
+        const cell = await firstEmptyCell(page);
+        await cell.click();
+        await waitForBotMove(page);
+        const hits = await findVisibleBrandingText(page);
+        expect(hits, `Branding visible mid-game: ${JSON.stringify(hits)}`).toHaveLength(0);
+        await page.screenshot({ path: 'tests/J-32/screenshots/05-no-branding-mid-game.png', fullPage: true });
+
+      } },
+      { name: 'no branding text after game ends', run: async (page) => {
+        await loadGame(page);
+
+        // Play until game over
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline) {
+          const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
+          if (over) break;
+          const cells = page.locator('[data-testid="cell"]');
+          const cnt = await cells.count();
+          let moved = false;
+          for (let i = 0; i < cnt; i++) {
+            const mark = await cells.nth(i).getAttribute('data-mark');
+            if (mark === '') { await cells.nth(i).click(); moved = true; break; }
+          }
+          if (!moved) break;
+          await waitForBotMove(page).catch(() => {});
+        }
+        await waitForGameOver(page);
+
+        const hits = await findVisibleBrandingText(page);
+        expect(hits, `Branding visible after game ends: ${JSON.stringify(hits)}`).toHaveLength(0);
+        await page.screenshot({ path: 'tests/J-32/screenshots/06-no-branding-game-over.png', fullPage: true });
+
+      } },
+      { name: 'no branding text after play-again', run: async (page) => {
+        await loadGame(page);
+
+        // Play until game over
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline) {
+          const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
+          if (over) break;
+          const cells = page.locator('[data-testid="cell"]');
+          const cnt = await cells.count();
+          let moved = false;
+          for (let i = 0; i < cnt; i++) {
+            const mark = await cells.nth(i).getAttribute('data-mark');
+            if (mark === '') { await cells.nth(i).click(); moved = true; break; }
+          }
+          if (!moved) break;
+          await waitForBotMove(page).catch(() => {});
+        }
+        await waitForGameOver(page);
+
+        // Click play-again
+        await page.locator('[data-testid="new-game"]').click();
+        // Wait for board to reset
+        await page.waitForFunction(
+          () => Array.from(document.querySelectorAll('[data-testid="cell"]')).every(
+            (c) => (c as HTMLElement).getAttribute('data-mark') === ''
+          ),
+          { timeout: 5000 }
+        );
+
+        const hits = await findVisibleBrandingText(page);
+        expect(hits, `Branding visible after play-again: ${JSON.stringify(hits)}`).toHaveLength(0);
+        await page.screenshot({ path: 'tests/J-32/screenshots/07-no-branding-after-play-again.png', fullPage: true });
+
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-    await waitForGameOver(page);
-
-    const hits = await findVisibleBrandingText(page);
-    expect(hits, `Branding visible after game ends: ${JSON.stringify(hits)}`).toHaveLength(0);
-    await page.screenshot({ path: 'tests/J-32/screenshots/06-no-branding-game-over.png', fullPage: true });
   });
 
-  test('no branding text after play-again [PRD-008-C3]', async ({ page }) => {
-    await loadGame(page);
-
-    // Play until game over
-    const deadline = Date.now() + 30000;
-    while (Date.now() < deadline) {
-      const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
-      if (over) break;
-      const cells = page.locator('[data-testid="cell"]');
-      const cnt = await cells.count();
-      let moved = false;
-      for (let i = 0; i < cnt; i++) {
-        const mark = await cells.nth(i).getAttribute('data-mark');
-        if (mark === '') { await cells.nth(i).click(); moved = true; break; }
-      }
-      if (!moved) break;
-      await waitForBotMove(page).catch(() => {});
-    }
-    await waitForGameOver(page);
-
-    // Click play-again
-    await page.locator('[data-testid="new-game"]').click();
-    // Wait for board to reset
-    await page.waitForFunction(
-      () => Array.from(document.querySelectorAll('[data-testid="cell"]')).every(
-        (c) => (c as HTMLElement).getAttribute('data-mark') === ''
-      ),
-      { timeout: 5000 }
-    );
-
-    const hits = await findVisibleBrandingText(page);
-    expect(hits, `Branding visible after play-again: ${JSON.stringify(hits)}`).toHaveLength(0);
-    await page.screenshot({ path: 'tests/J-32/screenshots/07-no-branding-after-play-again.png', fullPage: true });
-  });
 });
 
 // ── Criterion: [data-testid="game-title"] hidden at every state ───────────
@@ -300,63 +392,78 @@ test.describe('[data-testid="game-title"] hidden at every game state', () => {
     expect(hidden).toBe(true);
   }
 
-  test('game-title hidden before first move [PRD-008-C4]', async ({ page }) => {
-    await loadGame(page);
-    await assertTitleHidden(page, 'tests/J-32/screenshots/08-title-hidden-initial.png');
-  });
+  test('the game-title element is hidden at every game state [PRD-008-C4]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'game-title hidden before first move', run: async (page) => {
+        await loadGame(page);
+        await assertTitleHidden(page, 'tests/J-32/screenshots/08-title-hidden-initial.png');
 
-  test('game-title hidden during play [PRD-008-C4]', async ({ page }) => {
-    await loadGame(page);
-    const cell = await firstEmptyCell(page);
-    await cell.click();
-    await waitForBotMove(page);
-    await assertTitleHidden(page, 'tests/J-32/screenshots/09-title-hidden-during-play.png');
-  });
+      } },
+      { name: 'game-title hidden during play', run: async (page) => {
+        await loadGame(page);
+        const cell = await firstEmptyCell(page);
+        await cell.click();
+        await waitForBotMove(page);
+        await assertTitleHidden(page, 'tests/J-32/screenshots/09-title-hidden-during-play.png');
 
-  test('game-title hidden after game ends [PRD-008-C4]', async ({ page }) => {
-    await loadGame(page);
-    const deadline = Date.now() + 30000;
-    while (Date.now() < deadline) {
-      const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
-      if (over) break;
-      const cells = page.locator('[data-testid="cell"]');
-      const cnt = await cells.count();
-      let moved = false;
-      for (let i = 0; i < cnt; i++) {
-        const mark = await cells.nth(i).getAttribute('data-mark');
-        if (mark === '') { await cells.nth(i).click(); moved = true; break; }
-      }
-      if (!moved) break;
-      await waitForBotMove(page).catch(() => {});
+      } },
+      { name: 'game-title hidden after game ends', run: async (page) => {
+        await loadGame(page);
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline) {
+          const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
+          if (over) break;
+          const cells = page.locator('[data-testid="cell"]');
+          const cnt = await cells.count();
+          let moved = false;
+          for (let i = 0; i < cnt; i++) {
+            const mark = await cells.nth(i).getAttribute('data-mark');
+            if (mark === '') { await cells.nth(i).click(); moved = true; break; }
+          }
+          if (!moved) break;
+          await waitForBotMove(page).catch(() => {});
+        }
+        await waitForGameOver(page);
+        await assertTitleHidden(page, 'tests/J-32/screenshots/10-title-hidden-game-over.png');
+
+      } },
+      { name: 'game-title hidden after play-again', run: async (page) => {
+        await loadGame(page);
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline) {
+          const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
+          if (over) break;
+          const cells = page.locator('[data-testid="cell"]');
+          const cnt = await cells.count();
+          let moved = false;
+          for (let i = 0; i < cnt; i++) {
+            const mark = await cells.nth(i).getAttribute('data-mark');
+            if (mark === '') { await cells.nth(i).click(); moved = true; break; }
+          }
+          if (!moved) break;
+          await waitForBotMove(page).catch(() => {});
+        }
+        await waitForGameOver(page);
+        await page.locator('[data-testid="new-game"]').click();
+        await page.waitForFunction(
+          () => Array.from(document.querySelectorAll('[data-testid="cell"]')).every(
+            (c) => (c as HTMLElement).getAttribute('data-mark') === ''
+          ),
+          { timeout: 5000 }
+        );
+        await assertTitleHidden(page, 'tests/J-32/screenshots/11-title-hidden-after-play-again.png');
+
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-    await waitForGameOver(page);
-    await assertTitleHidden(page, 'tests/J-32/screenshots/10-title-hidden-game-over.png');
   });
 
-  test('game-title hidden after play-again [PRD-008-C4]', async ({ page }) => {
-    await loadGame(page);
-    const deadline = Date.now() + 30000;
-    while (Date.now() < deadline) {
-      const over = await page.locator('[data-testid="result-announcement"]').isVisible().catch(() => false);
-      if (over) break;
-      const cells = page.locator('[data-testid="cell"]');
-      const cnt = await cells.count();
-      let moved = false;
-      for (let i = 0; i < cnt; i++) {
-        const mark = await cells.nth(i).getAttribute('data-mark');
-        if (mark === '') { await cells.nth(i).click(); moved = true; break; }
-      }
-      if (!moved) break;
-      await waitForBotMove(page).catch(() => {});
-    }
-    await waitForGameOver(page);
-    await page.locator('[data-testid="new-game"]').click();
-    await page.waitForFunction(
-      () => Array.from(document.querySelectorAll('[data-testid="cell"]')).every(
-        (c) => (c as HTMLElement).getAttribute('data-mark') === ''
-      ),
-      { timeout: 5000 }
-    );
-    await assertTitleHidden(page, 'tests/J-32/screenshots/11-title-hidden-after-play-again.png');
-  });
 });
