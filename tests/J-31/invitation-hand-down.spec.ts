@@ -208,494 +208,605 @@ async function invitationHasAnimation(page: import('@playwright/test').Page): Pr
 // Criterion 1 — hand points DOWNWARD before the first move
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation hand points downward before the first move [PRD-007-C1]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('before the first move, the invitation hand points down [PRD-007-C1]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation hand points downward before the first move', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+        const invitation = page.locator('[data-testid="tap-invitation"]');
+        await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/01-invitation-hand-down-before-move.png` });
+        await page.screenshot({ path: `${SCREENSHOTS}/01-invitation-hand-down-before-move.png` });
 
-  const result = await handPointsDown(page);
+        const result = await handPointsDown(page);
 
-  expect(
-    result.pointsDown,
-    `Hand must point downward before the first move.
-` +
-    `  hasPointDownEmoji: ${result.hasPointDownEmoji}\n` +
-    `  hasPointUpEmoji:   ${result.hasPointUpEmoji}\n` +
-    `  handTransform:     "${result.handTransform}"\n` +
-    `  handRotation:      ${result.handRotation}°`
-  ).toBe(true);
-});
+        expect(
+          result.pointsDown,
+          `Hand must point downward before the first move.
+      ` +
+          `  hasPointDownEmoji: ${result.hasPointDownEmoji}\n` +
+          `  hasPointUpEmoji:   ${result.hasPointUpEmoji}\n` +
+          `  handTransform:     "${result.handTransform}"\n` +
+          `  handRotation:      ${result.handRotation}°`
+        ).toBe(true);
+    } },
+    { name: 'invitation does NOT show a pointing-up hand without a corrective rotation', run: async (page) => {
+        await page.setViewportSize(VIEWPORT);
+        await page.goto('/');
 
-test('invitation does NOT show a pointing-up hand without a corrective rotation [PRD-007-C1]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+        const invitation = page.locator('[data-testid="tap-invitation"]');
+        await expect(invitation).toBeVisible();
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+        await page.screenshot({ path: `${SCREENSHOTS}/02-not-pointing-up.png` });
 
-  await page.screenshot({ path: `${SCREENSHOTS}/02-not-pointing-up.png` });
+        const result = await handPointsDown(page);
 
-  const result = await handPointsDown(page);
+        // If a pointing-up emoji is present without a corrective ~180° rotation,
+        // the hand is pointing up — which is NOT allowed by J-31.
+        if (result.hasPointUpEmoji) {
+          // A pointing-up emoji is only acceptable if it is rotated ~180° to face down.
+          expect(
+            result.pointsDown,
+            `Pointing-up emoji 👆 found but no corrective ~180° rotation detected.
+      ` +
+            `  handTransform: "${result.handTransform}"\n` +
+            `  handRotation:  ${result.handRotation}°\n` +
+            `  The hand must rotate ~180° to face down when using 👆, or use 👇 instead.`
+          ).toBe(true);
+        }
+        // If no pointing-up emoji is used (e.g. 👇 directly), no rotation check needed.
+    } },
+    { name: 'hand graphic is visually below the invitation container top (pointing toward cells)', run: async (page) => {
+      // As a spatial check: the hand element should be positioned towards the bottom
+      // half of its SVG/container (or the SVG viewBox should not be flipped-Y).
+      // We verify this by checking the bounding box of the hand element vs its container.
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  // If a pointing-up emoji is present without a corrective ~180° rotation,
-  // the hand is pointing up — which is NOT allowed by J-31.
-  if (result.hasPointUpEmoji) {
-    // A pointing-up emoji is only acceptable if it is rotated ~180° to face down.
-    expect(
-      result.pointsDown,
-      `Pointing-up emoji 👆 found but no corrective ~180° rotation detected.
-` +
-      `  handTransform: "${result.handTransform}"\n` +
-      `  handRotation:  ${result.handRotation}°\n` +
-      `  The hand must rotate ~180° to face down when using 👆, or use 👇 instead.`
-    ).toBe(true);
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
+
+      // Also confirm invitation appears above the board (which is correct for pointing down)
+      const boardBox = await page.locator('[data-testid="board"]').boundingBox();
+      const invBox = await invitation.boundingBox();
+
+      expect(invBox).not.toBeNull();
+      expect(boardBox).not.toBeNull();
+
+      // The invitation should be above the board (invitation's bottom < board's top)
+      // so the hand pointing down points TOWARD the board cells below it.
+      expect(
+        invBox!.y + invBox!.height,
+        'invitation bottom must be above the board top (hand points toward board)'
+      ).toBeLessThanOrEqual(boardBox!.y + 10); // allow 10px tolerance for overlap
+
+      await page.screenshot({ path: `${SCREENSHOTS}/03-invitation-above-board.png` });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
-  // If no pointing-up emoji is used (e.g. 👇 directly), no rotation check needed.
-});
-
-test('hand graphic is visually below the invitation container top (pointing toward cells) [PRD-007-C1]', async ({ page }) => {
-  // As a spatial check: the hand element should be positioned towards the bottom
-  // half of its SVG/container (or the SVG viewBox should not be flipped-Y).
-  // We verify this by checking the bounding box of the hand element vs its container.
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
-
-  // Also confirm invitation appears above the board (which is correct for pointing down)
-  const boardBox = await page.locator('[data-testid="board"]').boundingBox();
-  const invBox = await invitation.boundingBox();
-
-  expect(invBox).not.toBeNull();
-  expect(boardBox).not.toBeNull();
-
-  // The invitation should be above the board (invitation's bottom < board's top)
-  // so the hand pointing down points TOWARD the board cells below it.
-  expect(
-    invBox!.y + invBox!.height,
-    'invitation bottom must be above the board top (hand points toward board)'
-  ).toBeLessThanOrEqual(boardBox!.y + 10); // allow 10px tolerance for overlap
-
-  await page.screenshot({ path: `${SCREENSHOTS}/03-invitation-above-board.png` });
 });
 
 // ════════════════════════════════════════════════════════════════════════════
 // Criterion 2 — graphic is still animated
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation graphic is still animated (CSS animation still present) [PRD-007-C2]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the invitation is still animated [PRD-007-C2]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation graphic is still animated (CSS animation still present)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/04-animated-invitation.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/04-animated-invitation.png` });
 
-  const isAnimated = await invitationHasAnimation(page);
-  expect(isAnimated, 'invitation must still have an active CSS animation after J-31 rotation change').toBe(true);
-});
+      const isAnimated = await invitationHasAnimation(page);
+      expect(isAnimated, 'invitation must still have an active CSS animation after J-31 rotation change').toBe(true);
+    } },
+    { name: 'the animated hand element has a non-zero animation duration', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('the animated hand element has a non-zero animation duration [PRD-007-C2]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const animDuration = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
+        if (!el) return '0s';
+        const all = [el, ...Array.from(el.querySelectorAll('*'))] as HTMLElement[];
+        for (const node of all) {
+          const st = getComputedStyle(node);
+          if (st.animationName && st.animationName !== 'none') {
+            return st.animationDuration;
+          }
+        }
+        return '0s';
+      });
 
-  const animDuration = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
-    if (!el) return '0s';
-    const all = [el, ...Array.from(el.querySelectorAll('*'))] as HTMLElement[];
-    for (const node of all) {
-      const st = getComputedStyle(node);
-      if (st.animationName && st.animationName !== 'none') {
-        return st.animationDuration;
-      }
-    }
-    return '0s';
-  });
+      // Animation duration must be non-zero
+      expect(animDuration, 'animated element must have a non-zero animation-duration').not.toBe('0s');
+      expect(animDuration, 'animated element must have a non-zero animation-duration').not.toBe('');
 
-  // Animation duration must be non-zero
-  expect(animDuration, 'animated element must have a non-zero animation-duration').not.toBe('0s');
-  expect(animDuration, 'animated element must have a non-zero animation-duration').not.toBe('');
+      await page.screenshot({ path: `${SCREENSHOTS}/05-animation-duration.png` });
+    } },
+    { name: 'after play-again, the invitation is still animated', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  await page.screenshot({ path: `${SCREENSHOTS}/05-animation-duration.png` });
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      const cells = page.locator('[data-testid="cell"]');
+      const newGameBtn = page.locator('[data-testid="new-game"]');
+
+      await cells.nth(0).click();
+      await newGameBtn.click();
+      await expect(invitation).toBeVisible({ timeout: 1000 });
+
+      const isAnimated = await invitationHasAnimation(page);
+      expect(isAnimated, 'invitation must still be animated after play-again').toBe(true);
+
+      await page.screenshot({ path: `${SCREENSHOTS}/14-animated-after-play-again.png` });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ════════════════════════════════════════════════════════════════════════════
 // Criterion 3 — no visible words before the first move
 // ════════════════════════════════════════════════════════════════════════════
 
-test('no visible words appear in the invitation before the first move [PRD-007-C3]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the invitation shows no visible words before the first move [PRD-007-C3]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'no visible words appear in the invitation before the first move', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/06-no-words-before-move.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/06-no-words-before-move.png` });
 
-  const visibleText = await visibleTextInInvitation(page);
+      const visibleText = await visibleTextInInvitation(page);
 
-  // Strip emoji and non-letter characters; what remains must be empty
-  const withoutEmojiAndSymbols = visibleText
-    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
-    .replace(/[^\p{L}]/gu, '')
-    .trim();
+      // Strip emoji and non-letter characters; what remains must be empty
+      const withoutEmojiAndSymbols = visibleText
+        .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
+        .replace(/[^\p{L}]/gu, '')
+        .trim();
 
-  expect(
-    withoutEmojiAndSymbols.length,
-    `Visible alphabetic text found in invitation: "${withoutEmojiAndSymbols}"`
-  ).toBe(0);
-});
+      expect(
+        withoutEmojiAndSymbols.length,
+        `Visible alphabetic text found in invitation: "${withoutEmojiAndSymbols}"`
+      ).toBe(0);
+    } },
+    { name: 'invitation svg/img does not render visible English words via SVG text nodes', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('invitation svg/img does not render visible English words via SVG text nodes [PRD-007-C3]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      // Check SVG text elements for any words
+      const svgTextContent = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="tap-invitation"]');
+        if (!el) return '';
+        const textNodes = Array.from(el.querySelectorAll('text, tspan'));
+        return textNodes.map(t => t.textContent ?? '').join('');
+      });
 
-  // Check SVG text elements for any words
-  const svgTextContent = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="tap-invitation"]');
-    if (!el) return '';
-    const textNodes = Array.from(el.querySelectorAll('text, tspan'));
-    return textNodes.map(t => t.textContent ?? '').join('');
-  });
+      // Strip emoji from SVG text; remaining letters must be absent or hidden
+      const svgWords = svgTextContent
+        .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
+        .trim();
 
-  // Strip emoji from SVG text; remaining letters must be absent or hidden
-  const svgWords = svgTextContent
-    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
-    .trim();
-
-  // If there are alphabetic characters in SVG text nodes they would be visible
-  // (SVG text is not hidden like CSS sr-only patterns) — check rendered size > 0
-  if (svgWords.length > 0) {
-    // Any visible SVG text node must have positive rendered height > 0
-    // (if it's purely emoji it's fine; we already stripped emoji)
-    // For the test to fail, the SVG text must render visible alphabet letters
-    const svgTextVisible = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="tap-invitation"]');
-      if (!el) return false;
-      const textNodes = Array.from(el.querySelectorAll('text, tspan')) as SVGTextElement[];
-      for (const t of textNodes) {
-        const content = (t.textContent ?? '')
-          .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
-          .trim();
-        if (content.length > 0) {
-          const rect = t.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) return true;
-        }
+      // If there are alphabetic characters in SVG text nodes they would be visible
+      // (SVG text is not hidden like CSS sr-only patterns) — check rendered size > 0
+      if (svgWords.length > 0) {
+        // Any visible SVG text node must have positive rendered height > 0
+        // (if it's purely emoji it's fine; we already stripped emoji)
+        // For the test to fail, the SVG text must render visible alphabet letters
+        const svgTextVisible = await page.evaluate(() => {
+          const el = document.querySelector('[data-testid="tap-invitation"]');
+          if (!el) return false;
+          const textNodes = Array.from(el.querySelectorAll('text, tspan')) as SVGTextElement[];
+          for (const t of textNodes) {
+            const content = (t.textContent ?? '')
+              .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
+              .trim();
+            if (content.length > 0) {
+              const rect = t.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) return true;
+            }
+          }
+          return false;
+        });
+        expect(
+          svgTextVisible,
+          `SVG text nodes contain visible alphabetic content: "${svgWords}"`
+        ).toBe(false);
       }
-      return false;
-    });
-    expect(
-      svgTextVisible,
-      `SVG text nodes contain visible alphabetic content: "${svgWords}"`
-    ).toBe(false);
-  }
 
-  await page.screenshot({ path: `${SCREENSHOTS}/07-no-svg-words.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/07-no-svg-words.png` });
+    } },
+    { name: 'after play-again, the reappeared invitation still has no visible words', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
+
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      const cells = page.locator('[data-testid="cell"]');
+      const newGameBtn = page.locator('[data-testid="new-game"]');
+
+      await cells.nth(0).click();
+      await expect(invitation).not.toBeVisible({ timeout: 1000 });
+
+      await newGameBtn.click();
+      await expect(invitation).toBeVisible({ timeout: 1000 });
+
+      const visibleText = await visibleTextInInvitation(page);
+      const withoutEmojiAndSymbols = visibleText
+        .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
+        .replace(/[^\p{L}]/gu, '')
+        .trim();
+
+      expect(
+        withoutEmojiAndSymbols.length,
+        `After play-again, visible words found in invitation: "${withoutEmojiAndSymbols}"`
+      ).toBe(0);
+
+      await page.screenshot({ path: `${SCREENSHOTS}/13-no-words-after-play-again.png` });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ════════════════════════════════════════════════════════════════════════════
 // Criterion 4 — invitation hidden after first move
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation is hidden immediately after the first move [PRD-007-C4]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the invitation is hidden after the first move [PRD-007-C4]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation is hidden immediately after the first move', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/08-before-first-move.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/08-before-first-move.png` });
 
-  // Click first empty cell
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
+      // Click first empty cell
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
 
-  // Invitation must now not be visible
-  await expect(invitation).not.toBeVisible({ timeout: 1000 });
+      // Invitation must now not be visible
+      await expect(invitation).not.toBeVisible({ timeout: 1000 });
 
-  await page.screenshot({ path: `${SCREENSHOTS}/09-after-first-move-hidden.png` });
-});
+      await page.screenshot({ path: `${SCREENSHOTS}/09-after-first-move-hidden.png` });
+    } },
+    { name: 'invitation stays hidden after subsequent moves (not just after one move)', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('invitation stays hidden after subsequent moves (not just after one move) [PRD-007-C4]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      const cells = page.locator('[data-testid="cell"]');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
+      await expect(invitation).not.toBeVisible({ timeout: 1000 });
 
-  await cells.nth(0).click();
-  await expect(invitation).not.toBeVisible({ timeout: 1000 });
+      // Wait for bot, then make another move
+      await page.waitForFunction(
+        () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
+        { timeout: 3000 }
+      ).catch(() => {/* game may have ended */});
 
-  // Wait for bot, then make another move
-  await page.waitForFunction(
-    () => document.querySelectorAll('[data-testid="cell"][data-mark="O"]').length >= 1,
-    { timeout: 3000 }
-  ).catch(() => {/* game may have ended */});
+      const isOver = await page.evaluate(() => {
+        const r = document.querySelector('[data-testid="result-announcement"]') as HTMLElement | null;
+        return r !== null && r.style.display !== 'none';
+      });
 
-  const isOver = await page.evaluate(() => {
-    const r = document.querySelector('[data-testid="result-announcement"]') as HTMLElement | null;
-    return r !== null && r.style.display !== 'none';
-  });
+      if (!isOver) {
+        // Find an empty cell for second player move
+        const emptyIdx: number = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('[data-testid="cell"]'))
+            .findIndex(c => c.getAttribute('data-mark') === '')
+        );
+        if (emptyIdx >= 0) {
+          await cells.nth(emptyIdx).click();
+        }
+      }
 
-  if (!isOver) {
-    // Find an empty cell for second player move
-    const emptyIdx: number = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('[data-testid="cell"]'))
-        .findIndex(c => c.getAttribute('data-mark') === '')
-    );
-    if (emptyIdx >= 0) {
-      await cells.nth(emptyIdx).click();
-    }
+      await expect(invitation).not.toBeVisible({ timeout: 500 });
+
+      await page.screenshot({ path: `${SCREENSHOTS}/10-still-hidden-mid-game.png` });
+    } },
+    { name: 'visual diff: invitation is visible before move and hidden after', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
+
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
+
+      const boxBefore = await invitation.boundingBox();
+      expect(boxBefore).not.toBeNull();
+      expect(boxBefore!.width).toBeGreaterThan(0);
+      expect(boxBefore!.height).toBeGreaterThan(0);
+
+      await page.screenshot({ path: `${SCREENSHOTS}/17-before-move.png` });
+
+      // Make first move
+      const cells = page.locator('[data-testid="cell"]');
+      await cells.nth(0).click();
+
+      // Invitation must be hidden (not visible)
+      await expect(invitation).not.toBeVisible({ timeout: 1000 });
+
+      await page.screenshot({ path: `${SCREENSHOTS}/18-after-move.png` });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
   }
-
-  await expect(invitation).not.toBeVisible({ timeout: 500 });
-
-  await page.screenshot({ path: `${SCREENSHOTS}/10-still-hidden-mid-game.png` });
 });
 
 // ════════════════════════════════════════════════════════════════════════════
 // Criterion 5 — after play-again, downward-pointing invitation reappears
 // ════════════════════════════════════════════════════════════════════════════
 
-test('after play-again, the invitation reappears with hand pointing downward [PRD-007-C5]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('after play-again, the downward-pointing invitation reappears [PRD-007-C5]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'after play-again, the invitation reappears with hand pointing downward', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  const cells = page.locator('[data-testid="cell"]');
-  const newGameBtn = page.locator('[data-testid="new-game"]');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      const cells = page.locator('[data-testid="cell"]');
+      const newGameBtn = page.locator('[data-testid="new-game"]');
 
-  // Make first move to hide invitation
-  await cells.nth(0).click();
-  await expect(invitation).not.toBeVisible({ timeout: 1000 });
+      // Make first move to hide invitation
+      await cells.nth(0).click();
+      await expect(invitation).not.toBeVisible({ timeout: 1000 });
 
-  await page.screenshot({ path: `${SCREENSHOTS}/11-hidden-before-play-again.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/11-hidden-before-play-again.png` });
 
-  // Press play-again
-  await newGameBtn.click();
+      // Press play-again
+      await newGameBtn.click();
 
-  // Invitation must reappear
-  await expect(invitation).toBeVisible({ timeout: 1000 });
+      // Invitation must reappear
+      await expect(invitation).toBeVisible({ timeout: 1000 });
 
-  await page.screenshot({ path: `${SCREENSHOTS}/12-invitation-reappears.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/12-invitation-reappears.png` });
 
-  // The reappeared invitation must still point downward
-  const result = await handPointsDown(page);
-  expect(
-    result.pointsDown,
-    `After play-again, the hand must still point downward.\n` +
-    `  hasPointDownEmoji: ${result.hasPointDownEmoji}\n` +
-    `  hasPointUpEmoji:   ${result.hasPointUpEmoji}\n` +
-    `  handTransform:     "${result.handTransform}"\n` +
-    `  handRotation:      ${result.handRotation}°`
-  ).toBe(true);
-});
+      // The reappeared invitation must still point downward
+      const result = await handPointsDown(page);
+      expect(
+        result.pointsDown,
+        `After play-again, the hand must still point downward.\n` +
+        `  hasPointDownEmoji: ${result.hasPointDownEmoji}\n` +
+        `  hasPointUpEmoji:   ${result.hasPointUpEmoji}\n` +
+        `  handTransform:     "${result.handTransform}"\n` +
+        `  handRotation:      ${result.handRotation}°`
+      ).toBe(true);
+    } },
+    { name: 'after play-again, the reappeared invitation still has no visible words', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-test('after play-again, the reappeared invitation still has no visible words [PRD-007-C5, PRD-007-C3]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      const cells = page.locator('[data-testid="cell"]');
+      const newGameBtn = page.locator('[data-testid="new-game"]');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  const cells = page.locator('[data-testid="cell"]');
-  const newGameBtn = page.locator('[data-testid="new-game"]');
+      await cells.nth(0).click();
+      await expect(invitation).not.toBeVisible({ timeout: 1000 });
 
-  await cells.nth(0).click();
-  await expect(invitation).not.toBeVisible({ timeout: 1000 });
+      await newGameBtn.click();
+      await expect(invitation).toBeVisible({ timeout: 1000 });
 
-  await newGameBtn.click();
-  await expect(invitation).toBeVisible({ timeout: 1000 });
+      const visibleText = await visibleTextInInvitation(page);
+      const withoutEmojiAndSymbols = visibleText
+        .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
+        .replace(/[^\p{L}]/gu, '')
+        .trim();
 
-  const visibleText = await visibleTextInInvitation(page);
-  const withoutEmojiAndSymbols = visibleText
-    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '')
-    .replace(/[^\p{L}]/gu, '')
-    .trim();
+      expect(
+        withoutEmojiAndSymbols.length,
+        `After play-again, visible words found in invitation: "${withoutEmojiAndSymbols}"`
+      ).toBe(0);
 
-  expect(
-    withoutEmojiAndSymbols.length,
-    `After play-again, visible words found in invitation: "${withoutEmojiAndSymbols}"`
-  ).toBe(0);
+      await page.screenshot({ path: `${SCREENSHOTS}/13-no-words-after-play-again.png` });
+    } },
+    { name: 'after play-again, the invitation is still animated', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  await page.screenshot({ path: `${SCREENSHOTS}/13-no-words-after-play-again.png` });
-});
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      const cells = page.locator('[data-testid="cell"]');
+      const newGameBtn = page.locator('[data-testid="new-game"]');
 
-test('after play-again, the invitation is still animated [PRD-007-C5, PRD-007-C2]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+      await cells.nth(0).click();
+      await newGameBtn.click();
+      await expect(invitation).toBeVisible({ timeout: 1000 });
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  const cells = page.locator('[data-testid="cell"]');
-  const newGameBtn = page.locator('[data-testid="new-game"]');
+      const isAnimated = await invitationHasAnimation(page);
+      expect(isAnimated, 'invitation must still be animated after play-again').toBe(true);
 
-  await cells.nth(0).click();
-  await newGameBtn.click();
-  await expect(invitation).toBeVisible({ timeout: 1000 });
-
-  const isAnimated = await invitationHasAnimation(page);
-  expect(isAnimated, 'invitation must still be animated after play-again').toBe(true);
-
-  await page.screenshot({ path: `${SCREENSHOTS}/14-animated-after-play-again.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/14-animated-after-play-again.png` });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
+    });
+  }
 });
 
 // ════════════════════════════════════════════════════════════════════════════
 // Criterion 6 — accessible name contains descriptive text
 // ════════════════════════════════════════════════════════════════════════════
 
-test('invitation has an accessible name with descriptive alphabetic text [PRD-007-C6]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
+test('the invitation has a descriptive accessible name [PRD-007-C6]', async ({ page }) => {
+  // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+  // Each case after the first runs on a fresh page; test.step names the case that fails.
+  const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+    { name: 'invitation has an accessible name with descriptive alphabetic text', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
 
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
 
-  await page.screenshot({ path: `${SCREENSHOTS}/15-accessible-name.png` });
+      await page.screenshot({ path: `${SCREENSHOTS}/15-accessible-name.png` });
 
-  const accessibleLabel = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
-    if (!el) return '';
+      const accessibleLabel = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
+        if (!el) return '';
 
-    // aria-label directly
-    const ariaLabel = el.getAttribute('aria-label');
-    if (ariaLabel && ariaLabel.trim().length > 0) return ariaLabel;
+        // aria-label directly
+        const ariaLabel = el.getAttribute('aria-label');
+        if (ariaLabel && ariaLabel.trim().length > 0) return ariaLabel;
 
-    // aria-labelledby
-    const labelledBy = el.getAttribute('aria-labelledby');
-    if (labelledBy) {
-      const target = document.getElementById(labelledBy);
-      if (target && (target.textContent ?? '').trim().length > 0) return target.textContent!.trim();
-    }
-
-    // aria-describedby
-    const describedBy = el.getAttribute('aria-describedby');
-    if (describedBy) {
-      const target = document.getElementById(describedBy);
-      if (target && (target.textContent ?? '').trim().length > 0) return target.textContent!.trim();
-    }
-
-    // title
-    const title = el.getAttribute('title');
-    if (title && title.trim().length > 0) return title;
-
-    // role="img" with aria-label on an inner element
-    const inner = el.querySelector('[role="img"][aria-label], svg[aria-label], [aria-label]');
-    if (inner) {
-      const innerLabel = inner.getAttribute('aria-label');
-      if (innerLabel && innerLabel.trim().length > 0) return innerLabel;
-    }
-
-    // SVG <title> element
-    const svgTitle = el.querySelector('svg title');
-    if (svgTitle && (svgTitle.textContent ?? '').trim().length > 0) return svgTitle.textContent!.trim();
-
-    // Visually-hidden child (sr-only text)
-    const allChildren = Array.from(el.querySelectorAll('*')) as HTMLElement[];
-    for (const child of allChildren) {
-      const st = getComputedStyle(child);
-      const rect = child.getBoundingClientRect();
-      const isSROnly =
-        (st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) ||
-        st.visibility === 'hidden' ||
-        (st.overflow === 'hidden' && rect.width <= 1 && rect.height <= 1);
-      if (isSROnly && (child.textContent ?? '').trim().length > 0) {
-        return child.textContent!.trim();
-      }
-    }
-
-    return '';
-  });
-
-  expect(
-    accessibleLabel.trim().length,
-    'invitation must have a non-empty accessible name'
-  ).toBeGreaterThan(0);
-
-  expect(
-    /[a-zA-Z]/.test(accessibleLabel),
-    `accessible name must contain alphabetic text, got: "${accessibleLabel}"`
-  ).toBe(true);
-});
-
-test('the accessible label is not the same after J-31: it describes downward / tap action [PRD-007-C6]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
-
-  // The accessible label should still describe the tap action in some way.
-  // We require at minimum 3 alphabetic words (as a minimal description).
-  const ariaLabel = await invitation.getAttribute('aria-label');
-  const titleAttr = await invitation.getAttribute('title');
-  const label = (ariaLabel ?? titleAttr ?? '').trim();
-
-  if (label.length > 0) {
-    const wordCount = label.split(/\s+/).filter(w => /[a-zA-Z]/.test(w)).length;
-    expect(
-      wordCount,
-      `accessible name must have at least 3 descriptive words, got: "${label}"`
-    ).toBeGreaterThanOrEqual(3);
-  } else {
-    // Fall back to checking any accessible name source
-    const accessibleLabel = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
-      if (!el) return '';
-      const svgTitle = el.querySelector('svg title');
-      if (svgTitle && (svgTitle.textContent ?? '').trim().length > 0) return svgTitle.textContent!.trim();
-      const allChildren = Array.from(el.querySelectorAll('*')) as HTMLElement[];
-      for (const child of allChildren) {
-        const st = getComputedStyle(child);
-        const rect = child.getBoundingClientRect();
-        if ((st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) &&
-            (child.textContent ?? '').trim().length > 0) {
-          return child.textContent!.trim();
+        // aria-labelledby
+        const labelledBy = el.getAttribute('aria-labelledby');
+        if (labelledBy) {
+          const target = document.getElementById(labelledBy);
+          if (target && (target.textContent ?? '').trim().length > 0) return target.textContent!.trim();
         }
+
+        // aria-describedby
+        const describedBy = el.getAttribute('aria-describedby');
+        if (describedBy) {
+          const target = document.getElementById(describedBy);
+          if (target && (target.textContent ?? '').trim().length > 0) return target.textContent!.trim();
+        }
+
+        // title
+        const title = el.getAttribute('title');
+        if (title && title.trim().length > 0) return title;
+
+        // role="img" with aria-label on an inner element
+        const inner = el.querySelector('[role="img"][aria-label], svg[aria-label], [aria-label]');
+        if (inner) {
+          const innerLabel = inner.getAttribute('aria-label');
+          if (innerLabel && innerLabel.trim().length > 0) return innerLabel;
+        }
+
+        // SVG <title> element
+        const svgTitle = el.querySelector('svg title');
+        if (svgTitle && (svgTitle.textContent ?? '').trim().length > 0) return svgTitle.textContent!.trim();
+
+        // Visually-hidden child (sr-only text)
+        const allChildren = Array.from(el.querySelectorAll('*')) as HTMLElement[];
+        for (const child of allChildren) {
+          const st = getComputedStyle(child);
+          const rect = child.getBoundingClientRect();
+          const isSROnly =
+            (st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) ||
+            st.visibility === 'hidden' ||
+            (st.overflow === 'hidden' && rect.width <= 1 && rect.height <= 1);
+          if (isSROnly && (child.textContent ?? '').trim().length > 0) {
+            return child.textContent!.trim();
+          }
+        }
+
+        return '';
+      });
+
+      expect(
+        accessibleLabel.trim().length,
+        'invitation must have a non-empty accessible name'
+      ).toBeGreaterThan(0);
+
+      expect(
+        /[a-zA-Z]/.test(accessibleLabel),
+        `accessible name must contain alphabetic text, got: "${accessibleLabel}"`
+      ).toBe(true);
+    } },
+    { name: 'the accessible label is not the same after J-31: it describes downward / tap action', run: async (page) => {
+      await page.setViewportSize(VIEWPORT);
+      await page.goto('/');
+
+      const invitation = page.locator('[data-testid="tap-invitation"]');
+      await expect(invitation).toBeVisible();
+
+      // The accessible label should still describe the tap action in some way.
+      // We require at minimum 3 alphabetic words (as a minimal description).
+      const ariaLabel = await invitation.getAttribute('aria-label');
+      const titleAttr = await invitation.getAttribute('title');
+      const label = (ariaLabel ?? titleAttr ?? '').trim();
+
+      if (label.length > 0) {
+        const wordCount = label.split(/\s+/).filter(w => /[a-zA-Z]/.test(w)).length;
+        expect(
+          wordCount,
+          `accessible name must have at least 3 descriptive words, got: "${label}"`
+        ).toBeGreaterThanOrEqual(3);
+      } else {
+        // Fall back to checking any accessible name source
+        const accessibleLabel = await page.evaluate(() => {
+          const el = document.querySelector('[data-testid="tap-invitation"]') as HTMLElement | null;
+          if (!el) return '';
+          const svgTitle = el.querySelector('svg title');
+          if (svgTitle && (svgTitle.textContent ?? '').trim().length > 0) return svgTitle.textContent!.trim();
+          const allChildren = Array.from(el.querySelectorAll('*')) as HTMLElement[];
+          for (const child of allChildren) {
+            const st = getComputedStyle(child);
+            const rect = child.getBoundingClientRect();
+            if ((st.position === 'absolute' && rect.width <= 1 && rect.height <= 1) &&
+                (child.textContent ?? '').trim().length > 0) {
+              return child.textContent!.trim();
+            }
+          }
+          return '';
+        });
+        const wordCount = accessibleLabel.split(/\s+/).filter(w => /[a-zA-Z]/.test(w)).length;
+        expect(wordCount, `accessible name from hidden source must have at least 3 words, got: "${accessibleLabel}"`)
+          .toBeGreaterThanOrEqual(3);
       }
-      return '';
+
+      await page.screenshot({ path: `${SCREENSHOTS}/16-label-describes-action.png` });
+    } },
+  ];
+  test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+  for (const [i, c] of cases.entries()) {
+    await test.step(c.name, async () => {
+      const p = i === 0 ? page : await page.context().newPage();
+      try { await c.run(p); } finally { if (p !== page) await p.close(); }
     });
-    const wordCount = accessibleLabel.split(/\s+/).filter(w => /[a-zA-Z]/.test(w)).length;
-    expect(wordCount, `accessible name from hidden source must have at least 3 words, got: "${accessibleLabel}"`)
-      .toBeGreaterThanOrEqual(3);
   }
-
-  await page.screenshot({ path: `${SCREENSHOTS}/16-label-describes-action.png` });
 });
 
-// ════════════════════════════════════════════════════════════════════════════
-// Visual comparison: before-move vs after-move invitation state
-// ════════════════════════════════════════════════════════════════════════════
-
-test('visual diff: invitation is visible before move and hidden after [PRD-007-C4]', async ({ page }) => {
-  await page.setViewportSize(VIEWPORT);
-  await page.goto('/');
-
-  const invitation = page.locator('[data-testid="tap-invitation"]');
-  await expect(invitation).toBeVisible();
-
-  const boxBefore = await invitation.boundingBox();
-  expect(boxBefore).not.toBeNull();
-  expect(boxBefore!.width).toBeGreaterThan(0);
-  expect(boxBefore!.height).toBeGreaterThan(0);
-
-  await page.screenshot({ path: `${SCREENSHOTS}/17-before-move.png` });
-
-  // Make first move
-  const cells = page.locator('[data-testid="cell"]');
-  await cells.nth(0).click();
-
-  // Invitation must be hidden (not visible)
-  await expect(invitation).not.toBeVisible({ timeout: 1000 });
-
-  await page.screenshot({ path: `${SCREENSHOTS}/18-after-move.png` });
-});
+// The before/after visual comparison is a case of PRD-007-C4's test above (one test per criterion, kit 0.19.0).

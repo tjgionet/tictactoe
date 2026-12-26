@@ -212,66 +212,117 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
 
   // ── Criterion 3: After game ends ──────────────────────────────────────
 
-  test('criterion 3: after game ends — board, identity panel, play-again button all visible; title not occupying space [PRD-008-C7]', async ({ page }) => {
-    await loadPage(page);
+  test('after a game ends, board, identity panel and play-again fit 375x667 with no title taking space [PRD-008-C7]', async ({ page }) => {
+    // One test per criterion (kit 0.19.0): each case was a test of its own, and keeps every assertion it had.
+    // Each case after the first runs on a fresh page; test.step names the case that fails.
+    const cases: { name: string; run: (page: import('@playwright/test').Page) => Promise<void> }[] = [
+      { name: 'criterion 3: after game ends — board, identity panel, play-again button all visible; title not occupying space', run: async (page) => {
+        await loadPage(page);
 
-    await playToGameOver(page);
+        await playToGameOver(page);
 
-    // Title must be absent or hidden, not occupying space
-    await assertTitleAbsentOrHidden(page);
+        // Title must be absent or hidden, not occupying space
+        await assertTitleAbsentOrHidden(page);
 
-    // No scrolling after game over
-    await assertNoScroll(page, 'after game over');
+        // No scrolling after game over
+        await assertNoScroll(page, 'after game over');
 
-    // All 9 cells still fully visible
-    const cells = page.locator('[data-testid="cell"]');
-    for (let i = 0; i < 9; i++) {
-      await assertFullyVisible(cells.nth(i), VIEWPORT, `cell[${i}] after game over`);
+        // All 9 cells still fully visible
+        const cells = page.locator('[data-testid="cell"]');
+        for (let i = 0; i < 9; i++) {
+          await assertFullyVisible(cells.nth(i), VIEWPORT, `cell[${i}] after game over`);
+        }
+
+        // Board fully visible
+        await assertFullyVisible(page.locator('[data-testid="board"]'), VIEWPORT, 'board after game over');
+
+        // Identity panel fully visible
+        await assertFullyVisible(page.locator('[data-testid="identity-panel"]'), VIEWPORT, 'identity-panel after game over');
+
+        // Play-again button fully visible
+        const newGame = page.locator('[data-testid="new-game"]');
+        await expect(newGame).toBeVisible();
+        await assertFullyVisible(newGame, VIEWPORT, 'play-again button after game over');
+
+        await page.screenshot({
+          path: 'tests/J-33/screenshots/03-after-game-over.png',
+          fullPage: false,
+        });
+
+      } },
+      { name: 'criterion 3 (extra): title element occupies no vertical space that could crowd the board', run: async (page) => {
+        await loadPage(page);
+
+        // Measure vertical space taken by the title if it exists
+        const titleHeight = await page.evaluate((): number => {
+          const el = document.querySelector('[data-testid="game-title"]') as HTMLElement | null;
+          if (!el) return 0; // absent from DOM — contributes 0 px
+          const r = el.getBoundingClientRect();
+          const st = window.getComputedStyle(el);
+          if (st.display === 'none') return 0;
+          if (st.visibility === 'hidden') return 0;
+          return r.height;
+        });
+
+        expect(
+          titleHeight,
+          'Title must occupy 0 visible vertical pixels (hidden or removed)',
+        ).toBe(0);
+
+        await page.screenshot({
+          path: 'tests/J-33/screenshots/04-title-takes-no-space.png',
+          fullPage: false,
+        });
+
+      } },
+      { name: 'criterion 3 (comparison): board bottom edge is lower (uses more space) when title is absent than if title were shown', run: async (page) => {
+        await loadPage(page);
+
+        // Measure where the board sits with title hidden/absent
+        const boardBoxNoTitle = await page.locator('[data-testid="board"]').boundingBox();
+        expect(boardBoxNoTitle, 'board must have a bounding box').not.toBeNull();
+
+        // If a title were visible it would sit above the board, pushing the board down.
+        // With title hidden, the board's top should be closer to the top of the page
+        // than it would be with a title of meaningful height (e.g., > 20 px heading).
+        // We verify by ensuring no element above the board carries a rendered height
+        // attributable to the title element.
+        const titleRenderedHeight = await page.evaluate((): number => {
+          const el = document.querySelector('[data-testid="game-title"]') as HTMLElement | null;
+          if (!el) return 0;
+          const r = el.getBoundingClientRect();
+          const st = window.getComputedStyle(el);
+          if (st.display === 'none') return 0;
+          if (st.visibility === 'hidden') return 0;
+          return r.height;
+        });
+
+        // The title must contribute zero to layout — board can sit higher
+        expect(
+          titleRenderedHeight,
+          'Title must have zero rendered height (hidden or absent)',
+        ).toBe(0);
+
+        // Board must still be fully within viewport
+        await assertFullyVisible(page.locator('[data-testid="board"]'), VIEWPORT, 'board fully visible (no title)');
+
+        await page.screenshot({
+          path: 'tests/J-33/screenshots/06-board-higher-without-title.png',
+          fullPage: false,
+        });
+
+      } },
+    ];
+    test.setTimeout(30_000 * cases.length); // each case keeps the 30 s it had as a test of its own
+    for (const [i, c] of cases.entries()) {
+      await test.step(c.name, async () => {
+        const p = i === 0 ? page : await page.context().newPage();
+        try { await c.run(p); } finally { if (p !== page) await p.close(); }
+      });
     }
-
-    // Board fully visible
-    await assertFullyVisible(page.locator('[data-testid="board"]'), VIEWPORT, 'board after game over');
-
-    // Identity panel fully visible
-    await assertFullyVisible(page.locator('[data-testid="identity-panel"]'), VIEWPORT, 'identity-panel after game over');
-
-    // Play-again button fully visible
-    const newGame = page.locator('[data-testid="new-game"]');
-    await expect(newGame).toBeVisible();
-    await assertFullyVisible(newGame, VIEWPORT, 'play-again button after game over');
-
-    await page.screenshot({
-      path: 'tests/J-33/screenshots/03-after-game-over.png',
-      fullPage: false,
-    });
   });
 
   // ── Criterion 3 (extra): title element takes no vertical space ────────
-
-  test('criterion 3 (extra): title element occupies no vertical space that could crowd the board [PRD-008-C7]', async ({ page }) => {
-    await loadPage(page);
-
-    // Measure vertical space taken by the title if it exists
-    const titleHeight = await page.evaluate((): number => {
-      const el = document.querySelector('[data-testid="game-title"]') as HTMLElement | null;
-      if (!el) return 0; // absent from DOM — contributes 0 px
-      const r = el.getBoundingClientRect();
-      const st = window.getComputedStyle(el);
-      if (st.display === 'none') return 0;
-      if (st.visibility === 'hidden') return 0;
-      return r.height;
-    });
-
-    expect(
-      titleHeight,
-      'Title must occupy 0 visible vertical pixels (hidden or removed)',
-    ).toBe(0);
-
-    await page.screenshot({
-      path: 'tests/J-33/screenshots/04-title-takes-no-space.png',
-      fullPage: false,
-    });
-  });
 
   // ── Criterion 4: No horizontal overflow at any state ──────────────────
 
@@ -343,42 +394,5 @@ test.describe('J-33 — 375×667 layout fits without scrolling (title removed)',
   });
 
   // ── Combined: compare layout with vs without title space ─────────────
-
-  test('criterion 3 (comparison): board bottom edge is lower (uses more space) when title is absent than if title were shown [PRD-008-C7]', async ({ page }) => {
-    await loadPage(page);
-
-    // Measure where the board sits with title hidden/absent
-    const boardBoxNoTitle = await page.locator('[data-testid="board"]').boundingBox();
-    expect(boardBoxNoTitle, 'board must have a bounding box').not.toBeNull();
-
-    // If a title were visible it would sit above the board, pushing the board down.
-    // With title hidden, the board's top should be closer to the top of the page
-    // than it would be with a title of meaningful height (e.g., > 20 px heading).
-    // We verify by ensuring no element above the board carries a rendered height
-    // attributable to the title element.
-    const titleRenderedHeight = await page.evaluate((): number => {
-      const el = document.querySelector('[data-testid="game-title"]') as HTMLElement | null;
-      if (!el) return 0;
-      const r = el.getBoundingClientRect();
-      const st = window.getComputedStyle(el);
-      if (st.display === 'none') return 0;
-      if (st.visibility === 'hidden') return 0;
-      return r.height;
-    });
-
-    // The title must contribute zero to layout — board can sit higher
-    expect(
-      titleRenderedHeight,
-      'Title must have zero rendered height (hidden or absent)',
-    ).toBe(0);
-
-    // Board must still be fully within viewport
-    await assertFullyVisible(page.locator('[data-testid="board"]'), VIEWPORT, 'board fully visible (no title)');
-
-    await page.screenshot({
-      path: 'tests/J-33/screenshots/06-board-higher-without-title.png',
-      fullPage: false,
-    });
-  });
 
 });
